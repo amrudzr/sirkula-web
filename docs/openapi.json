@@ -1,0 +1,1786 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SIRKULA V1 API",
+    "version": "1.0.0",
+    "description": "Kontrak API terpadu SIRKULA V1 (Next.js App Router + Supabase + Edge AIoT NVIDIA Jetson). Mencakup 33 path unik (37 operasi HTTP) untuk User Web App, Edge AIoT RVM Machine, Admin Dashboard, dan Health Keep-Alive."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development Server"
+    },
+    {
+      "url": "https://{deploymentHost}",
+      "description": "Vercel Production Deployment",
+      "variables": {
+        "deploymentHost": {
+          "default": "sirkula.vercel.app"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth & Profile",
+      "description": "Registrasi user dan pengelolaan profil/ringkasan akun"
+    },
+    {
+      "name": "Machines & Sessions",
+      "description": "Daftar mesin RVM publik dan klaim sesi QR dinamis oleh user"
+    },
+    {
+      "name": "Rewards & Redemptions",
+      "description": "Katalog reward dan penukaran poin oleh user"
+    },
+    {
+      "name": "Edge AIoT",
+      "description": "Endpoint komunikasi mesin RVM NVIDIA Jetson (Header Machine Auth)"
+    },
+    {
+      "name": "Admin Dashboard",
+      "description": "Endpoint operasional, analitik, rule poin, batch, anomali, dan manajemen reward (Role ADMIN)"
+    },
+    {
+      "name": "System",
+      "description": "Health check & keep-alive cron endpoint"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": ["Auth & Profile"],
+        "summary": "Registrasi user baru",
+        "x-implementation-status": "planned",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User berhasil didaftarkan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegisterResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/users/me": {
+      "get": {
+        "tags": ["Auth & Profile"],
+        "summary": "Ambil profil user aktif",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Profil user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserProfile" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "patch": {
+        "tags": ["Auth & Profile"],
+        "summary": "Perbarui profil user aktif",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateProfileRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserProfile" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/users/me/summary": {
+      "get": {
+        "tags": ["Auth & Profile"],
+        "summary": "Ringkasan saldo poin, jumlah kategori sampah, dan transaksi terbaru user",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Ringkasan user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UserSummaryResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/users/me/transactions": {
+      "get": {
+        "tags": ["Auth & Profile"],
+        "summary": "Daftar riwayat transaksi setor user dengan filter dan paginasi",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/StatusFilter" },
+          { "$ref": "#/components/parameters/MaterialFilter" },
+          { "$ref": "#/components/parameters/PageParam" },
+          { "$ref": "#/components/parameters/LimitParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar transaksi user",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedTransactionsResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/users/me/transactions/{id}": {
+      "get": {
+        "tags": ["Auth & Profile"],
+        "summary": "Detail transaksi setor milik user beserta 5-stage verification",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail transaksi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TransactionDetail" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/users/me/redemptions": {
+      "get": {
+        "tags": ["Auth & Profile", "Rewards & Redemptions"],
+        "summary": "Daftar riwayat penukaran reward user beserta kode voucher",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Riwayat penukaran reward",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RedemptionItem" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/machines": {
+      "get": {
+        "tags": ["Machines & Sessions"],
+        "summary": "Daftar mesin RVM dan kapasitas wadah per kategori",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar mesin RVM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Machine" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/machines/{id}": {
+      "get": {
+        "tags": ["Machines & Sessions"],
+        "summary": "Detail satu mesin RVM berdasarkan ID",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail mesin RVM",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Machine" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/sessions/claim": {
+      "post": {
+        "tags": ["Machines & Sessions"],
+        "summary": "Klaim sesi setor aktif pada mesin RVM via token QR dinamis atau kode manual",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClaimSessionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sesi berhasil diklaim",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ClaimSessionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}": {
+      "get": {
+        "tags": ["Machines & Sessions"],
+        "summary": "Ambil status sesi aktif, daftar transaksi sesi, dan total poin sesi",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail sesi setor",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SessionDetailResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/sessions/{id}/complete": {
+      "post": {
+        "tags": ["Machines & Sessions"],
+        "summary": "Akhiri sesi setor dari web app user (closed_reason = USER_BUTTON)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sesi berhasil diselesaikan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DepositSession" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/v1/rewards": {
+      "get": {
+        "tags": ["Rewards & Redemptions"],
+        "summary": "Daftar katalog reward yang aktif",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar katalog reward",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Reward" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/redemptions": {
+      "post": {
+        "tags": ["Rewards & Redemptions"],
+        "summary": "Tukar poin dengan item reward (ACID atomic debit + generate voucher SRK-RWD-...)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseUserCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateRedemptionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Penukaran reward berhasil",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreateRedemptionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/machines/active-session": {
+      "get": {
+        "tags": ["Edge AIoT"],
+        "summary": "Ambil sesi ACTIVE saat ini pada mesin RVM (atau null jika idle)",
+        "x-implementation-status": "planned",
+        "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Sesi aktif mesin atau null",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MachineActiveSessionResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/machines/sessions/{id}/complete": {
+      "post": {
+        "tags": ["Edge AIoT"],
+        "summary": "Tutup sesi setor dari sisi mesin (tombol fisik mesin atau idle timeout)",
+        "x-implementation-status": "planned",
+        "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MachineCompleteSessionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesi berhasil ditutup oleh mesin",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DepositSession" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/machines/transactions": {
+      "post": {
+        "tags": ["Edge AIoT"],
+        "summary": "Catat hasil pemilahan item dari Jetson (idempotent via idempotencyKey)",
+        "x-implementation-status": "planned",
+        "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MachineTransactionRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Transaksi diproses dan poin dikreditkan secara atomik",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MachineTransactionResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/machines/heartbeat": {
+      "post": {
+        "tags": ["Edge AIoT"],
+        "summary": "Laporkan status kesehatan dan telemetri perangkat keras mesin RVM",
+        "x-implementation-status": "planned",
+        "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MachineHeartbeatRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Heartbeat diterima",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Machine" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Metrik agregat dashboard admin (kg/unit kategori, clean recycling rate, tren 14 hari, transaksi terbaru)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Data dashboard admin",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminDashboardResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/analytics": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Statistik material riil sensor (unit/kg), akurasi CV, dan breakdown penolakan",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Data analitik admin",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminAnalyticsResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/machines": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar seluruh mesin RVM beserta telemetri lengkap untuk admin",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar mesin untuk admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Machine" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/machines/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Ubah status mesin atau reset counter wadah mesin oleh admin",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUpdateMachineRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mesin diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Machine" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/transactions": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar seluruh transaksi untuk admin dengan pencarian, filter, dan paginasi",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/SearchFilter" },
+          { "$ref": "#/components/parameters/StatusFilter" },
+          { "$ref": "#/components/parameters/MaterialFilter" },
+          { "$ref": "#/components/parameters/PageParam" },
+          { "$ref": "#/components/parameters/LimitParam" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar transaksi admin",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PaginatedTransactionsResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/transactions/export": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Ekspor transaksi ke file CSV",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "File CSV riwayat transaksi",
+            "content": {
+              "text/csv": {
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/point-rules": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar rule poin dinamis per kategori material",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar rule poin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PointRule" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "put": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Perbarui konfigurasi poin, estimasi harga pasar per kg, dan batas berat secara batch",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/UpdatePointRuleItem" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rule poin diperbarui",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PointRule" }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/point-rules/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Aktifkan atau nonaktifkan satu rule poin kategori",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TogglePointRuleRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status rule poin diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PointRule" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/rewards": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar seluruh katalog reward untuk admin",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar reward",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Reward" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Tambah item reward baru ke katalog",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateRewardRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reward berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reward" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/rewards/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Perbarui detail, poin, stok, atau status aktif item reward",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateRewardRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reward diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Reward" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/redemptions/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Ubah status penukaran voucher (COMPLETED atau CANCELLED)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateRedemptionStatusRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status penukaran diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RedemptionItem" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/batches": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar batch sampah dan mesin prioritas penjemputan (>= 60% kapasitas)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Daftar batch dan mesin prioritas",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminBatchesResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Buat batch logistik baru untuk wadah mesin",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateBatchRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch berhasil dibuat",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Batch" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/batches/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Update status batch atau input physicalWeightG (memicu RPC close_and_verify_batch & flag anomali jika selisih > 5%)",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateBatchRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch diperbarui dan hasil rekonsiliasi berat dikembalikan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Batch" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/admin/anomalies": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Daftar kejadian anomali dan selisih berat batch",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/AnomalyStatusFilter" },
+          { "$ref": "#/components/parameters/AnomalySeverityFilter" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar anomali",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AnomalyEvent" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/v1/admin/anomalies/{id}": {
+      "patch": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Perbarui status investigasi dan catatan anomali",
+        "x-implementation-status": "planned",
+        "security": [{ "SupabaseAdminCookie": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/ResourceId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateAnomalyRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status anomali diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AnomalyEvent" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/UnprocessableEntity" }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Cek kesehatan server & konektivitas Supabase (juga dipakai Vercel Cron keep-alive)",
+        "x-implementation-status": "implemented",
+        "responses": {
+          "200": {
+            "description": "Layanan sehat atau belum dikonfigurasi pada environment lokal",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "Koneksi database terdegradasi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal pada health check",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SupabaseUserCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-access-token",
+        "description": "Supabase SSR Auth Cookie untuk akun USER"
+      },
+      "SupabaseAdminCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sb-access-token",
+        "description": "Supabase SSR Auth Cookie untuk akun dengan role ADMIN"
+      },
+      "MachineCodeAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Machine-Code",
+        "description": "Kode unik mesin RVM (misal M01)"
+      },
+      "MachineKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Machine-Key",
+        "description": "API Key rahasia perangkat Edge NVIDIA Jetson yang diverifikasi via hash"
+      }
+    },
+    "parameters": {
+      "ResourceId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      },
+      "SearchFilter": {
+        "name": "search",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "string" }
+      },
+      "StatusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "#/components/schemas/TransactionStatus" }
+      },
+      "MaterialFilter": {
+        "name": "material",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "#/components/schemas/MaterialCategory" }
+      },
+      "PageParam": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "default": 1 }
+      },
+      "LimitParam": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+      },
+      "AnomalyStatusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "#/components/schemas/AnomalyStatus" }
+      },
+      "AnomalySeverityFilter": {
+        "name": "severity",
+        "in": "query",
+        "required": false,
+        "schema": { "$ref": "#/components/schemas/AnomalySeverity" }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed JSON atau field wajib tidak ada",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Cookie Supabase tidak valid atau header X-Machine-Code / X-Machine-Key tidak valid",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "User mencoba mengakses endpoint ADMIN atau resource milik user lain",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Konflik state: sesi sudah diklaim user lain, saldo poin/stok reward kurang, atau idempotency conflict",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "Validasi schema Zod gagal (misal token QR kadaluwarsa/HMAC salah atau nilai numerik tidak valid)",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "MaterialCategory": {
+        "type": "string",
+        "enum": ["PET", "ALUMINUM", "CUP", "UNKNOWN"]
+      },
+      "MachineStatus": {
+        "type": "string",
+        "enum": ["online", "warning", "offline", "maintenance"]
+      },
+      "SessionStatus": {
+        "type": "string",
+        "enum": ["ACTIVE", "COMPLETED", "EXPIRED"]
+      },
+      "SessionClosedReason": {
+        "type": "string",
+        "enum": ["USER_BUTTON", "MACHINE_BUTTON", "IDLE_TIMEOUT", "ADMIN_FORCE"]
+      },
+      "TransactionStatus": {
+        "type": "string",
+        "enum": ["ACCEPTED", "REJECTED", "FAILED", "PENDING", "NEEDS_REVIEW", "CANCELLED"]
+      },
+      "BatchStatus": {
+        "type": "string",
+        "enum": ["OPEN", "SEALED", "IN_TRANSIT", "DELIVERED"]
+      },
+      "AnomalySeverity": {
+        "type": "string",
+        "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+      },
+      "AnomalyStatus": {
+        "type": "string",
+        "enum": ["PENDING", "INVESTIGATING", "RESOLVED"]
+      },
+      "RewardCategory": {
+        "type": "string",
+        "enum": ["Voucher", "Food", "Merchandise", "E-Wallet"]
+      },
+      "RedemptionStatus": {
+        "type": "string",
+        "enum": ["PENDING", "COMPLETED", "CANCELLED"]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {
+          "error": { "type": "string" },
+          "message": { "type": "string" },
+          "details": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "VerificationStages": {
+        "type": "object",
+        "required": [
+          "qrAuthorized",
+          "aiInspected",
+          "weightValidated",
+          "actuatorConfirmed",
+          "ledgerRecorded"
+        ],
+        "properties": {
+          "qrAuthorized": { "type": "boolean" },
+          "aiInspected": { "type": "boolean" },
+          "weightValidated": { "type": "boolean" },
+          "actuatorConfirmed": { "type": "boolean" },
+          "ledgerRecorded": { "type": "boolean" }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["name", "email", "phone", "password"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2 },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string" },
+          "password": { "type": "string", "minLength": 8 }
+        }
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "required": ["user", "profile"],
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "email": { "type": "string", "format": "email" }
+            }
+          },
+          "profile": { "$ref": "#/components/schemas/UserProfile" }
+        }
+      },
+      "UserProfile": {
+        "type": "object",
+        "required": [
+          "id",
+          "fullName",
+          "role",
+          "pointsBalance",
+          "totalTransactions",
+          "totalPetCount",
+          "totalAluCount",
+          "totalCupCount",
+          "totalWeightKg"
+        ],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "fullName": { "type": "string" },
+          "phone": { "type": "string", "nullable": true },
+          "avatarUrl": { "type": "string", "nullable": true },
+          "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+          "pointsBalance": { "type": "integer", "minimum": 0 },
+          "totalTransactions": { "type": "integer", "minimum": 0 },
+          "totalPetCount": { "type": "integer", "minimum": 0 },
+          "totalAluCount": { "type": "integer", "minimum": 0 },
+          "totalCupCount": { "type": "integer", "minimum": 0 },
+          "totalWeightKg": { "type": "number", "minimum": 0 }
+        }
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": { "type": "string", "minLength": 2 },
+          "phone": { "type": "string", "nullable": true },
+          "avatarUrl": { "type": "string", "format": "uri", "nullable": true }
+        }
+      },
+      "UserSummaryResponse": {
+        "type": "object",
+        "required": ["pointsBalance", "categoryCounts", "recentTransactions"],
+        "properties": {
+          "pointsBalance": { "type": "integer" },
+          "categoryCounts": {
+            "type": "object",
+            "required": ["PET", "ALUMINUM", "CUP"],
+            "properties": {
+              "PET": { "type": "integer" },
+              "ALUMINUM": { "type": "integer" },
+              "CUP": { "type": "integer" }
+            }
+          },
+          "recentTransactions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TransactionSummary" }
+          }
+        }
+      },
+      "TransactionSummary": {
+        "type": "object",
+        "required": ["id", "transactionCode", "materialType", "status", "weightGrams", "pointsAwarded", "createdAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "transactionCode": { "type": "string" },
+          "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
+          "status": { "$ref": "#/components/schemas/TransactionStatus" },
+          "weightGrams": { "type": "number" },
+          "pointsAwarded": { "type": "integer" },
+          "machineId": { "type": "string", "format": "uuid" },
+          "sessionId": { "type": "string", "format": "uuid", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TransactionDetail": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TransactionSummary" },
+          {
+            "type": "object",
+            "required": ["verificationStages", "modelVersion", "visionConfidence", "metalDetected"],
+            "properties": {
+              "verificationStages": { "$ref": "#/components/schemas/VerificationStages" },
+              "modelVersion": { "type": "string" },
+              "visionConfidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "metalDetected": { "type": "boolean" },
+              "cycleDurationMs": { "type": "integer", "nullable": true },
+              "rejectReason": { "type": "string", "nullable": true },
+              "machineTimestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      },
+      "PaginatedTransactionsResponse": {
+        "type": "object",
+        "required": ["items", "page", "limit", "total"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TransactionDetail" }
+          },
+          "page": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "total": { "type": "integer" }
+        }
+      },
+      "Machine": {
+        "type": "object",
+        "required": ["id", "machineCode", "name", "zone", "lat", "lng", "status", "operatingHours"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "machineCode": { "type": "string" },
+          "name": { "type": "string" },
+          "zone": { "type": "string" },
+          "lat": { "type": "number" },
+          "lng": { "type": "number" },
+          "status": { "$ref": "#/components/schemas/MachineStatus" },
+          "petCount": { "type": "integer" },
+          "petCapacity": { "type": "integer" },
+          "petWeightKg": { "type": "number" },
+          "aluCount": { "type": "integer" },
+          "aluCapacity": { "type": "integer" },
+          "aluWeightKg": { "type": "number" },
+          "cupCount": { "type": "integer" },
+          "cupCapacity": { "type": "integer" },
+          "cupWeightKg": { "type": "number" },
+          "operatingHours": { "type": "string" },
+          "tempC": { "type": "number", "nullable": true },
+          "wifiRssi": { "type": "integer", "nullable": true },
+          "cvModel": { "type": "string", "nullable": true },
+          "uptimePct": { "type": "number", "nullable": true },
+          "lastHeartbeatAt": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "ClaimSessionRequest": {
+        "type": "object",
+        "required": ["qrToken"],
+        "properties": {
+          "qrToken": {
+            "type": "string",
+            "description": "Token QR dinamis berformat M01.<ts36>.<hmac8> atau kode mesin manual"
+          }
+        }
+      },
+      "DepositSession": {
+        "type": "object",
+        "required": ["id", "machineId", "userId", "status", "startedAt", "lastActivityAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "machineId": { "type": "string", "format": "uuid" },
+          "userId": { "type": "string", "format": "uuid" },
+          "status": { "$ref": "#/components/schemas/SessionStatus" },
+          "closedReason": { "$ref": "#/components/schemas/SessionClosedReason", "nullable": true },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "lastActivityAt": { "type": "string", "format": "date-time" },
+          "endedAt": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "ClaimSessionResponse": {
+        "type": "object",
+        "required": ["session"],
+        "properties": {
+          "session": { "$ref": "#/components/schemas/DepositSession" }
+        }
+      },
+      "SessionDetailResponse": {
+        "type": "object",
+        "required": ["session", "transactions", "totalSessionPoints"],
+        "properties": {
+          "session": { "$ref": "#/components/schemas/DepositSession" },
+          "transactions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TransactionSummary" }
+          },
+          "totalSessionPoints": { "type": "integer" }
+        }
+      },
+      "Reward": {
+        "type": "object",
+        "required": ["id", "title", "description", "category", "pointsCost", "stock", "isActive"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/RewardCategory" },
+          "pointsCost": { "type": "integer", "minimum": 1 },
+          "stock": { "type": "integer", "minimum": 0 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "CreateRewardRequest": {
+        "type": "object",
+        "required": ["title", "description", "category", "pointsCost", "stock", "isActive"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "$ref": "#/components/schemas/RewardCategory" },
+          "pointsCost": { "type": "integer", "minimum": 1 },
+          "stock": { "type": "integer", "minimum": 0 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdateRewardRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "pointsCost": { "type": "integer", "minimum": 1 },
+          "stock": { "type": "integer", "minimum": 0 },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "CreateRedemptionRequest": {
+        "type": "object",
+        "required": ["rewardId"],
+        "properties": {
+          "rewardId": { "type": "string", "format": "uuid" }
+        }
+      },
+      "CreateRedemptionResponse": {
+        "type": "object",
+        "required": ["redemption_id", "voucher_code", "points_spent", "remaining_balance", "status"],
+        "properties": {
+          "redemption_id": { "type": "string", "format": "uuid" },
+          "voucher_code": { "type": "string", "example": "SRK-RWD-0001" },
+          "points_spent": { "type": "integer" },
+          "remaining_balance": { "type": "integer" },
+          "status": { "$ref": "#/components/schemas/RedemptionStatus" }
+        }
+      },
+      "RedemptionItem": {
+        "type": "object",
+        "required": ["id", "rewardId", "voucherCode", "pointsSpent", "status", "createdAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "rewardId": { "type": "string", "format": "uuid" },
+          "rewardTitle": { "type": "string" },
+          "voucherCode": { "type": "string", "example": "SRK-RWD-0001" },
+          "pointsSpent": { "type": "integer" },
+          "status": { "$ref": "#/components/schemas/RedemptionStatus" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "UpdateRedemptionStatusRequest": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["COMPLETED", "CANCELLED"] }
+        }
+      },
+      "MachineActiveSessionResponse": {
+        "type": "object",
+        "required": ["session"],
+        "properties": {
+          "session": {
+            "nullable": true,
+            "allOf": [{ "$ref": "#/components/schemas/DepositSession" }]
+          }
+        }
+      },
+      "MachineCompleteSessionRequest": {
+        "type": "object",
+        "required": ["closedReason"],
+        "properties": {
+          "closedReason": {
+            "type": "string",
+            "enum": ["MACHINE_BUTTON", "IDLE_TIMEOUT"]
+          }
+        }
+      },
+      "MachineTransactionRequest": {
+        "type": "object",
+        "required": [
+          "idempotencyKey",
+          "materialType",
+          "status",
+          "weightGrams",
+          "metalDetected",
+          "visionConfidence",
+          "modelVersion",
+          "cycleDurationMs",
+          "verificationStages",
+          "machineTimestamp"
+        ],
+        "properties": {
+          "sessionId": { "type": "string", "format": "uuid", "nullable": true },
+          "idempotencyKey": { "type": "string" },
+          "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
+          "status": { "$ref": "#/components/schemas/TransactionStatus" },
+          "weightGrams": { "type": "number", "minimum": 0 },
+          "metalDetected": { "type": "boolean" },
+          "visionConfidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "modelVersion": { "type": "string" },
+          "cycleDurationMs": { "type": "integer", "minimum": 0 },
+          "verificationStages": { "$ref": "#/components/schemas/VerificationStages" },
+          "rejectReason": { "type": "string", "nullable": true },
+          "machineTimestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "MachineTransactionResponse": {
+        "type": "object",
+        "required": [
+          "idempotent_replay",
+          "transaction_id",
+          "transaction_code",
+          "points_awarded",
+          "status",
+          "batch_id"
+        ],
+        "properties": {
+          "idempotent_replay": { "type": "boolean" },
+          "transaction_id": { "type": "string", "format": "uuid" },
+          "transaction_code": { "type": "string" },
+          "points_awarded": { "type": "integer" },
+          "status": { "$ref": "#/components/schemas/TransactionStatus" },
+          "batch_id": { "type": "string", "format": "uuid", "nullable": true }
+        }
+      },
+      "MachineHeartbeatRequest": {
+        "type": "object",
+        "required": ["status", "tempC", "wifiRssi", "cvModel", "uptimePct"],
+        "properties": {
+          "status": { "$ref": "#/components/schemas/MachineStatus" },
+          "tempC": { "type": "number" },
+          "wifiRssi": { "type": "integer" },
+          "cvModel": { "type": "string" },
+          "uptimePct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "sensorDiagnostics": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "AdminDashboardResponse": {
+        "type": "object",
+        "required": [
+          "totalPetKg",
+          "totalPetUnits",
+          "totalAluKg",
+          "totalAluUnits",
+          "totalCupKg",
+          "totalCupUnits",
+          "cleanRecyclingRatePct",
+          "trend14Days",
+          "materialSplit",
+          "recentTransactions"
+        ],
+        "properties": {
+          "totalPetKg": { "type": "number" },
+          "totalPetUnits": { "type": "integer" },
+          "totalAluKg": { "type": "number" },
+          "totalAluUnits": { "type": "integer" },
+          "totalCupKg": { "type": "number" },
+          "totalCupUnits": { "type": "integer" },
+          "cleanRecyclingRatePct": { "type": "number" },
+          "trend14Days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": { "type": "string", "format": "date" },
+                "acceptedCount": { "type": "integer" },
+                "rejectedCount": { "type": "integer" },
+                "weightKg": { "type": "number" }
+              }
+            }
+          },
+          "materialSplit": {
+            "type": "object",
+            "properties": {
+              "PET": { "type": "integer" },
+              "ALUMINUM": { "type": "integer" },
+              "CUP": { "type": "integer" }
+            }
+          },
+          "recentTransactions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TransactionSummary" }
+          }
+        }
+      },
+      "AdminAnalyticsResponse": {
+        "type": "object",
+        "required": ["materialStats", "cvAccuracyPct", "rejectionBreakdown"],
+        "properties": {
+          "materialStats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
+                "units": { "type": "integer" },
+                "kg": { "type": "number" }
+              }
+            }
+          },
+          "cvAccuracyPct": { "type": "number" },
+          "rejectionBreakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reason": { "type": "string" },
+                "count": { "type": "integer" }
+              }
+            }
+          }
+        }
+      },
+      "AdminUpdateMachineRequest": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["online", "maintenance", "offline"] },
+          "resetBins": { "type": "boolean" }
+        }
+      },
+      "PointRule": {
+        "type": "object",
+        "required": ["id", "materialType", "pointsPerUnit", "estMarketPricePerKg", "isActive"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
+          "pointsPerUnit": { "type": "integer", "minimum": 0 },
+          "estMarketPricePerKg": { "type": "number", "minimum": 0 },
+          "minWeightG": { "type": "number", "nullable": true },
+          "maxWeightG": { "type": "number", "nullable": true },
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "UpdatePointRuleItem": {
+        "type": "object",
+        "required": ["id", "pointsPerUnit", "estMarketPricePerKg"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "pointsPerUnit": { "type": "integer", "minimum": 0 },
+          "estMarketPricePerKg": { "type": "number", "minimum": 0 },
+          "minWeightG": { "type": "number", "nullable": true },
+          "maxWeightG": { "type": "number", "nullable": true }
+        }
+      },
+      "TogglePointRuleRequest": {
+        "type": "object",
+        "required": ["isActive"],
+        "properties": {
+          "isActive": { "type": "boolean" }
+        }
+      },
+      "Batch": {
+        "type": "object",
+        "required": ["id", "batchCode", "machineId", "materialType", "status", "sensorWeightG", "itemCount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "batchCode": { "type": "string" },
+          "machineId": { "type": "string", "format": "uuid" },
+          "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
+          "status": { "$ref": "#/components/schemas/BatchStatus" },
+          "sensorWeightG": { "type": "number" },
+          "physicalWeightG": { "type": "number", "nullable": true },
+          "weightDiffPct": { "type": "number", "nullable": true },
+          "isAnomaly": { "type": "boolean" },
+          "itemCount": { "type": "integer" },
+          "destinationPartner": { "type": "string", "nullable": true },
+          "notes": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "sealedAt": { "type": "string", "format": "date-time", "nullable": true },
+          "deliveredAt": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "AdminBatchesResponse": {
+        "type": "object",
+        "required": ["batches", "priorityMachines"],
+        "properties": {
+          "batches": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Batch" }
+          },
+          "priorityMachines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Machine" }
+          }
+        }
+      },
+      "CreateBatchRequest": {
+        "type": "object",
+        "required": ["machineId", "materialType"],
+        "properties": {
+          "machineId": { "type": "string", "format": "uuid" },
+          "materialType": { "type": "string", "enum": ["PET", "ALUMINUM", "CUP"] },
+          "destinationPartner": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      },
+      "UpdateBatchRequest": {
+        "type": "object",
+        "properties": {
+          "status": { "$ref": "#/components/schemas/BatchStatus" },
+          "physicalWeightG": { "type": "number", "minimum": 0 },
+          "destinationPartner": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      },
+      "AnomalyEvent": {
+        "type": "object",
+        "required": ["id", "machineId", "severity", "status", "title", "createdAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "machineId": { "type": "string", "format": "uuid" },
+          "batchId": { "type": "string", "format": "uuid", "nullable": true },
+          "transactionId": { "type": "string", "format": "uuid", "nullable": true },
+          "severity": { "$ref": "#/components/schemas/AnomalySeverity" },
+          "status": { "$ref": "#/components/schemas/AnomalyStatus" },
+          "title": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "notes": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "resolvedAt": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "UpdateAnomalyRequest": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "$ref": "#/components/schemas/AnomalyStatus" },
+          "notes": { "type": "string" }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["status", "timestamp"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok", "unconfigured", "degraded", "error"]
+          },
+          "database": { "type": "string" },
+          "message": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "x-supabase-realtime": {
+    "broadcast": {
+      "channelPattern": "session:{session_id}",
+      "events": [
+        "OBJECT_DETECTED",
+        "AI_INSPECTING",
+        "WEIGHT_MEASURING",
+        "VALIDATING",
+        "SORTING_ACTUATING"
+      ],
+      "description": "Broadcast status 5-tahap secara real-time dari Edge AIoT ke Web App user selama sesi berlangsung."
+    },
+    "postgresChanges": {
+      "tables": [
+        "deposit_sessions",
+        "point_ledger",
+        "anomaly_events"
+      ],
+      "description": "Publikasi WAL PostgreSQL untuk pembaruan sesi, saldo poin user, dan alert anomali admin secara real-time."
+    }
+  }
+}
