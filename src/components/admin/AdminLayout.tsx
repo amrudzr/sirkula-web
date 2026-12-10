@@ -1,0 +1,291 @@
+'use client';
+
+import React, { useState, Suspense } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Cpu,
+  ArrowLeftRight,
+  BarChart3,
+  Coins,
+  Truck,
+  ShieldAlert,
+  LogOut,
+  Sun,
+  Moon,
+  PanelLeft,
+  X,
+  CheckCircle2,
+  AlertTriangle,
+  Info,
+} from 'lucide-react';
+import { useAdmin } from './AdminContext';
+
+interface NavItem {
+  id: string;
+  title: string;
+  path: string;
+  icon: React.ComponentType<{ size?: number }>;
+  machineCount?: boolean;
+  alertCount?: boolean;
+}
+
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Operasional Utama',
+    items: [
+      { id: 'dashboard', title: 'Ringkasan', path: '/admin/dashboard', icon: LayoutDashboard },
+      {
+        id: 'mesin',
+        title: 'Monitoring Mesin',
+        path: '/admin/mesin',
+        icon: Cpu,
+        machineCount: true,
+      },
+      {
+        id: 'transaksi',
+        title: 'Manajemen Transaksi',
+        path: '/admin/transaksi',
+        icon: ArrowLeftRight,
+      },
+      { id: 'analitik', title: 'Analitik Material', path: '/admin/analitik', icon: BarChart3 },
+    ],
+  },
+  {
+    label: 'Tata Kelola & Keterlacakan',
+    items: [
+      { id: 'reward', title: 'Manajemen Reward', path: '/admin/reward', icon: Coins },
+      { id: 'pengumpulan', title: 'Pengumpulan & Batch', path: '/admin/pengumpulan', icon: Truck },
+      {
+        id: 'anomali',
+        title: 'Deteksi Anomali',
+        path: '/admin/anomali',
+        icon: ShieldAlert,
+        alertCount: true,
+      },
+    ],
+  },
+];
+
+function SidebarNav({
+  openAnomalies,
+  onlineMachines,
+  onNavigate,
+}: {
+  openAnomalies: number;
+  onlineMachines: number;
+  onNavigate: () => void;
+}) {
+  const pathname = usePathname() || '/admin/dashboard';
+
+  return (
+    <>
+      {NAV_GROUPS.map((group) => (
+        <div key={group.label}>
+          <div className="nav-group-label">{group.label}</div>
+          <ul className="nav-list">
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.path;
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={item.path}
+                    onClick={onNavigate}
+                    className={`nav-link ${isActive ? 'active' : ''}`}
+                  >
+                    <span className="nav-link-left">
+                      <Icon size={16} />
+                      <span>{item.title}</span>
+                    </span>
+                    {item.alertCount && openAnomalies > 0 ? (
+                      <span className="nav-count nav-count-danger">{openAnomalies}</span>
+                    ) : item.machineCount ? (
+                      <span className="nav-count nav-count-success">{onlineMachines}</span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function TopbarBreadcrumb() {
+  const pathname = usePathname() || '/admin/dashboard';
+
+  const getPageTitle = () => {
+    switch (pathname) {
+      case '/admin/dashboard':
+        return 'Ringkasan Operasional';
+      case '/admin/mesin':
+        return 'Monitoring Mesin';
+      case '/admin/peta':
+        return 'Peta Sebaran RVM';
+      case '/admin/transaksi':
+        return 'Manajemen Transaksi';
+      case '/admin/analitik':
+        return 'Analitik Material';
+      case '/admin/reward':
+        return 'Manajemen Reward';
+      case '/admin/pengumpulan':
+        return 'Pengumpulan & Batch';
+      case '/admin/anomali':
+        return 'Deteksi Anomali';
+      default:
+        return 'Ringkasan';
+    }
+  };
+
+  return (
+    <nav className="breadcrumb" aria-label="Breadcrumb">
+      <span>Sirkula Admin</span>
+      <span className="breadcrumb-sep">/</span>
+      <span className="breadcrumb-current">{getPageTitle()}</span>
+    </nav>
+  );
+}
+
+export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const openAnomalies = anomalies.filter(
+    (a) => a.actionStatus === 'Dibuka' || (a.status && a.status !== 'RESOLVED')
+  ).length;
+
+  const onlineMachines = machines.filter((m) => m.status !== 'offline').length || 3;
+
+  return (
+    <div className="app-shell">
+      {/* Mobile Backdrop Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="sheet-backdrop open"
+          style={{ zIndex: 25 }}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`app-sidebar ${mobileMenuOpen ? 'open' : ''}`} id="app-sidebar">
+        <div className="sidebar-header">
+          <img src="/logo.svg" alt="Logo Sirkula" className="brand-logo" />
+          <div className="brand-text">
+            <span className="brand-name">Sirkula Intelligence</span>
+            <span className="brand-sub">Admin &amp; Material Hub</span>
+          </div>
+        </div>
+
+        <div className="sidebar-content">
+          <Suspense fallback={null}>
+            <SidebarNav
+              openAnomalies={openAnomalies}
+              onlineMachines={onlineMachines}
+              onNavigate={() => setMobileMenuOpen(false)}
+            />
+          </Suspense>
+        </div>
+
+        <div className="sidebar-footer">
+          <div className="admin-profile">
+            <div className="admin-avatar">SR</div>
+            <div className="admin-meta">
+              <div className="admin-name">Operator Kampus UNS</div>
+              <div className="admin-role">admin@sirkula.id</div>
+            </div>
+          </div>
+          <Link href="/admin" className="btn btn-ghost btn-icon" title="Keluar ke halaman Login">
+            <LogOut size={16} />
+          </Link>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="app-main">
+        {/* Topbar */}
+        <header className="app-topbar" id="app-topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon mobile-menu-btn"
+              id="btn-mobile-menu"
+              aria-label="Buka navigasi"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <PanelLeft size={16} />
+            </button>
+            <Suspense
+              fallback={
+                <nav className="breadcrumb" aria-label="Breadcrumb">
+                  <span>Sirkula Admin</span>
+                </nav>
+              }
+            >
+              <TopbarBreadcrumb />
+            </Suspense>
+          </div>
+
+          <div className="topbar-right">
+            <span className="badge badge-outline" title="Prototipe UNS Innovation Hackathon 2026">
+              <span className="badge-dot" style={{ color: 'hsl(var(--primary))' }} />
+              Data Ilustrasi Prototipe
+            </span>
+
+            <button
+              type="button"
+              className="btn btn-outline btn-icon"
+              id="btn-theme-toggle"
+              title="Ganti tema Terang / Gelap"
+              aria-label="Ganti tema"
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+          </div>
+        </header>
+
+        {/* Page Container */}
+        <main className="page-container">{children}</main>
+      </div>
+
+      {/* Toast Notification Container */}
+      {toasts.length > 0 && (
+        <div className="toast-container" id="toast-container">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className="toast"
+              onClick={() => dismissToast(toast.id)}
+              style={{ cursor: 'pointer' }}
+            >
+              {toast.type === 'error' ? (
+                <X size={18} style={{ color: 'hsl(var(--destructive))' }} />
+              ) : toast.type === 'warning' ? (
+                <AlertTriangle size={18} style={{ color: 'hsl(var(--warning))' }} />
+              ) : toast.type === 'info' ? (
+                <Info size={18} style={{ color: 'hsl(var(--info))' }} />
+              ) : (
+                <CheckCircle2 size={18} style={{ color: 'hsl(var(--primary))' }} />
+              )}
+              <div>
+                <div className="toast-title">{toast.title}</div>
+                {toast.description && <div className="toast-desc">{toast.description}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

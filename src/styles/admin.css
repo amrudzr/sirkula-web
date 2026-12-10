@@ -1,0 +1,1767 @@
+/* ==========================================================================
+   Sirkula Intelligence — Admin Design Tokens, Shell, Components & Map
+   (shadcn/ui Zinc + Emerald Reference)
+   ========================================================================== */
+
+.sirkula-admin {
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
+
+  --primary: 142.1 76.2% 36.3%;
+  --primary-hover: 142.1 76.2% 31%;
+  --primary-foreground: 355.7 100% 97.3%;
+  --primary-soft: 141 84% 95%;
+
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 45%;
+
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 0 0% 98%;
+  --destructive-soft: 0 86% 97%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 26 83% 14%;
+  --warning-soft: 48 96% 95%;
+
+  --info: 199 89% 48%;
+  --info-soft: 204 94% 95%;
+
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 142.1 76.2% 36.3%;
+
+  --sidebar-bg: 240 4.8% 98.2%;
+  --sidebar-foreground: 240 5.3% 26.1%;
+  --sidebar-primary: 240 5.9% 10%;
+  --sidebar-accent: 240 4.8% 93.8%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 220 13% 91%;
+
+  --chart-pet: 199 89% 46%;
+  --chart-alu: 142 71% 40%;
+  --chart-reject: 0 72% 56%;
+  --chart-pending: 38 92% 50%;
+
+  --radius-sm: 0.375rem;
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
+  --sidebar-width: 260px;
+  --header-height: 56px;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.12), 0 4px 8px -2px rgb(0 0 0 / 0.06);
+
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.dark .sirkula-admin {
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+
+  --card: 240 10% 5.5%;
+  --card-foreground: 0 0% 98%;
+
+  --popover: 240 10% 5.5%;
+  --popover-foreground: 0 0% 98%;
+
+  --primary: 142.1 70.6% 45.3%;
+  --primary-hover: 142.1 70.6% 50%;
+  --primary-foreground: 144.9 80.4% 10%;
+  --primary-soft: 143 60% 13%;
+
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+
+  --muted: 240 3.7% 14.5%;
+  --muted-foreground: 240 5% 64.9%;
+
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 98%;
+  --destructive-soft: 0 50% 14%;
+
+  --warning: 38 92% 55%;
+  --warning-foreground: 48 96% 89%;
+  --warning-soft: 36 55% 14%;
+
+  --info: 199 89% 55%;
+  --info-soft: 201 60% 14%;
+
+  --border: 240 3.7% 16.5%;
+  --input: 240 3.7% 16.5%;
+  --ring: 142.4 71.8% 39.2%;
+
+  --sidebar-bg: 240 6% 6%;
+  --sidebar-foreground: 240 4.8% 85.9%;
+  --sidebar-primary: 0 0% 98%;
+  --sidebar-accent: 240 3.7% 13.5%;
+  --sidebar-accent-foreground: 240 4.8% 95.9%;
+  --sidebar-border: 240 3.7% 14.5%;
+
+  --chart-pet: 199 89% 56%;
+  --chart-alu: 142 70% 48%;
+  --chart-reject: 0 78% 62%;
+  --chart-pending: 38 92% 56%;
+
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 12px -2px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 16px 32px -4px rgb(0 0 0 / 0.6);
+}
+
+body.clean-mode .demo-only {
+  display: none !important;
+}
+
+@layer components {
+  .sirkula-admin .mono,
+  .sirkula-admin code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sirkula-admin .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ========================================================================
+     App Shell (Sidebar + Main Area)
+     ======================================================================== */
+  .sirkula-admin .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  .sirkula-admin .app-sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background-color: hsl(var(--sidebar-bg));
+    border-right: 1px solid hsl(var(--sidebar-border));
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    transition: transform 0.2s ease, width 0.2s ease;
+  }
+
+  .sirkula-admin .sidebar-header {
+    height: var(--header-height);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 1px solid hsl(var(--sidebar-border));
+  }
+
+  .sirkula-admin .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+
+  .sirkula-admin .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    overflow: hidden;
+  }
+
+  .sirkula-admin .brand-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: hsl(var(--foreground));
+  }
+
+  .sirkula-admin .brand-sub {
+    font-size: 0.7rem;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+
+  .sirkula-admin .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.75rem 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .sirkula-admin .nav-group-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: hsl(var(--muted-foreground));
+    padding: 0 0.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .sirkula-admin .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sirkula-admin .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    color: hsl(var(--sidebar-foreground));
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+
+  .sirkula-admin .nav-link-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .sirkula-admin .nav-link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: hsl(var(--muted-foreground));
+    transition: color 0.12s ease;
+  }
+
+  .sirkula-admin .nav-link:hover {
+    background-color: hsl(var(--sidebar-accent));
+    color: hsl(var(--sidebar-accent-foreground));
+  }
+
+  .sirkula-admin .nav-link:hover svg {
+    color: hsl(var(--sidebar-accent-foreground));
+  }
+
+  .sirkula-admin .nav-link.active {
+    background-color: hsl(var(--sidebar-accent));
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+
+  .sirkula-admin .nav-link.active svg {
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .nav-count {
+    font-size: 0.6875rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background-color: hsl(var(--background));
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .nav-count-danger {
+    background-color: hsl(var(--destructive-soft));
+    border-color: hsl(var(--destructive) / 0.3);
+    color: hsl(var(--destructive));
+  }
+
+  .sirkula-admin .nav-count-success {
+    background-color: #16a34a;
+    border-color: #15803d;
+    color: #ffffff;
+  }
+
+  body.sidebar-collapsed .sirkula-admin .app-sidebar {
+    transform: translateX(-100%);
+  }
+
+  body.sidebar-collapsed .sirkula-admin .app-main {
+    margin-left: 0;
+  }
+
+  .sirkula-admin .sidebar-footer {
+    padding: 0.75rem;
+    border-top: 1px solid hsl(var(--sidebar-border));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sirkula-admin .admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .sirkula-admin .admin-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background-color: hsl(var(--primary-soft));
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .sirkula-admin .admin-meta {
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .sirkula-admin .admin-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sirkula-admin .admin-role {
+    font-size: 0.6875rem;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ========================================================================
+     Main Content & Top Header
+     ======================================================================== */
+  .sirkula-admin .app-main {
+    flex: 1;
+    margin-left: var(--sidebar-width);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sirkula-admin .app-topbar {
+    height: var(--header-height);
+    padding: 0 1.5rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background-color: hsl(var(--background) / 0.85);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .sirkula-admin .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .sirkula-admin .mobile-menu-btn {
+    display: none;
+  }
+
+  .sirkula-admin .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84375rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .breadcrumb-sep {
+    color: hsl(var(--border));
+  }
+
+  .sirkula-admin .breadcrumb-current {
+    color: hsl(var(--foreground));
+    font-weight: 500;
+  }
+
+  .sirkula-admin .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sirkula-admin .page-container {
+    padding: 1.5rem 1.75rem 2.5rem;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .sirkula-admin .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .sirkula-admin .page-header > div:first-child {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .sirkula-admin .page-title {
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+
+  .sirkula-admin .page-description {
+    font-size: 0.875rem;
+    color: hsl(var(--muted-foreground));
+    margin-top: 0.2rem;
+  }
+
+  .sirkula-admin .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* ========================================================================
+     Grid & Text Utilities
+     ======================================================================== */
+  .sirkula-admin .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .sirkula-admin .grid-kpi-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .sirkula-admin .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .sirkula-admin .grid-main-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .sirkula-admin .grid-aside-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 1rem;
+  }
+
+  .sirkula-admin .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sirkula-admin .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sirkula-admin .row-gap-sm {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .sirkula-admin .row-gap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .sirkula-admin .text-muted {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .text-success {
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .text-danger {
+    color: hsl(var(--destructive));
+  }
+
+  /* --- Cards --- */
+  .sirkula-admin .card {
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sirkula-admin .card-header {
+    padding: 1.15rem 1.25rem 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sirkula-admin .card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .sirkula-admin .card-description {
+    font-size: 0.8rem;
+    color: hsl(var(--muted-foreground));
+    margin-top: 0.2rem;
+  }
+
+  .sirkula-admin .card-content {
+    padding: 0 1.25rem 1.25rem;
+    flex: 1;
+  }
+
+  .sirkula-admin .card-content.pt {
+    padding-top: 1.25rem;
+  }
+
+  .sirkula-admin .card-footer {
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid hsl(var(--border));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* KPI Stat Cards */
+  .sirkula-admin .kpi-card {
+    padding: 1.15rem 1.25rem;
+  }
+
+  .sirkula-admin .kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .sirkula-admin .kpi-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .kpi-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sirkula-admin .kpi-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sirkula-admin .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sirkula-admin .kpi-sub {
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  /* --- Buttons --- */
+  .sirkula-admin .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: 36px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    user-select: none;
+  }
+
+  .sirkula-admin .btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .sirkula-admin .btn:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .sirkula-admin .btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .sirkula-admin .btn-primary {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-xs);
+  }
+
+  .sirkula-admin .btn-primary:hover {
+    background-color: hsl(var(--primary-hover));
+  }
+
+  .sirkula-admin .btn-secondary {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+  }
+
+  .sirkula-admin .btn-secondary:hover {
+    background-color: hsl(var(--border));
+  }
+
+  .sirkula-admin .btn-outline {
+    background-color: hsl(var(--background));
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground));
+    box-shadow: var(--shadow-xs);
+  }
+
+  .sirkula-admin .btn-outline:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+  }
+
+  .sirkula-admin .btn-outline.active {
+    background-color: hsl(var(--primary-soft));
+    border-color: hsl(var(--primary) / 0.4);
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .btn-ghost {
+    background-color: transparent;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .btn-ghost:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
+  }
+
+  .sirkula-admin .btn-destructive {
+    background-color: hsl(var(--destructive));
+    color: hsl(var(--destructive-foreground));
+  }
+
+  .sirkula-admin .btn-sm {
+    height: 30px;
+    padding: 0 0.65rem;
+    font-size: 0.78125rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .sirkula-admin .btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  /* --- Badges --- */
+  .sirkula-admin .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.35;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    white-space: nowrap;
+  }
+
+  .sirkula-admin .badge svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .sirkula-admin .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+
+  .sirkula-admin .badge-success {
+    background-color: hsl(var(--primary-soft));
+    border-color: hsl(var(--primary) / 0.3);
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .badge-warning {
+    background-color: hsl(var(--warning-soft));
+    border-color: hsl(var(--warning) / 0.35);
+    color: hsl(var(--warning));
+  }
+
+  .sirkula-admin .badge-destructive {
+    background-color: hsl(var(--destructive-soft));
+    border-color: hsl(var(--destructive) / 0.3);
+    color: hsl(var(--destructive));
+  }
+
+  .sirkula-admin .badge-info {
+    background-color: hsl(var(--info-soft));
+    border-color: hsl(var(--info) / 0.3);
+    color: hsl(var(--info));
+  }
+
+  .sirkula-admin .badge-outline {
+    background-color: transparent;
+    border-color: hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* --- Inputs & Selects --- */
+  .sirkula-admin .input {
+    height: 36px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--input));
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-size: 0.84375rem;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .sirkula-admin .input:focus {
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.18);
+  }
+
+  .sirkula-admin .input::placeholder {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .select {
+    height: 36px;
+    padding: 0 2.2rem 0 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-size: 0.84375rem;
+    font-family: var(--font-sans);
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  }
+
+  .dark .sirkula-admin .select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .sirkula-admin .select:hover {
+    background-color: hsl(var(--muted) / 0.5);
+    border-color: hsl(var(--ring) / 0.5);
+  }
+
+  .sirkula-admin .select:focus {
+    outline: none;
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 2px hsl(var(--ring) / 0.18);
+  }
+
+  .sirkula-admin .select option {
+    background-color: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+    padding: 0.5rem;
+  }
+
+  .sirkula-admin .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .sirkula-admin .label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: hsl(var(--foreground));
+  }
+
+  /* --- Segmented Tabs --- */
+  .sirkula-admin .tabs-list {
+    display: inline-flex;
+    align-items: center;
+    background-color: hsl(var(--muted));
+    padding: 3px;
+    border-radius: var(--radius);
+    gap: 2px;
+  }
+
+  .sirkula-admin .tab-trigger {
+    border: none;
+    background: transparent;
+    padding: 0.28rem 0.7rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .sirkula-admin .tab-trigger:hover {
+    color: hsl(var(--foreground));
+  }
+
+  .sirkula-admin .tab-trigger.active {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* --- Progress Bar --- */
+  .sirkula-admin .progress {
+    width: 100%;
+    height: 8px;
+    background-color: hsl(var(--secondary));
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .sirkula-admin .progress-bar {
+    height: 100%;
+    background-color: hsl(var(--primary));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .sirkula-admin .progress-bar.pet {
+    background-color: hsl(var(--chart-pet));
+  }
+
+  .sirkula-admin .progress-bar.alu {
+    background-color: hsl(var(--chart-alu));
+  }
+
+  .sirkula-admin .progress-bar.warn {
+    background-color: hsl(var(--warning));
+  }
+
+  .sirkula-admin .progress-bar.danger {
+    background-color: hsl(var(--destructive));
+  }
+
+  /* --- Data Table --- */
+  .sirkula-admin .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background-color: hsl(var(--card));
+  }
+
+  .sirkula-admin .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84375rem;
+  }
+
+  .sirkula-admin .table th {
+    text-align: left;
+    height: 40px;
+    padding: 0 0.9rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
+    background-color: hsl(var(--muted) / 0.45);
+    border-bottom: 1px solid hsl(var(--border));
+    white-space: nowrap;
+  }
+
+  .sirkula-admin .table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid hsl(var(--border));
+    vertical-align: middle;
+  }
+
+  .sirkula-admin .table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .sirkula-admin .table tbody tr {
+    transition: background-color 0.1s ease;
+  }
+
+  .sirkula-admin .table tbody tr:hover {
+    background-color: hsl(var(--muted) / 0.45);
+  }
+
+  .sirkula-admin .table tbody tr.clickable {
+    cursor: pointer;
+  }
+
+  /* --- Alert Callouts --- */
+  .sirkula-admin .alert {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-size: 0.825rem;
+  }
+
+  .sirkula-admin .alert-warning {
+    border-color: hsl(var(--warning) / 0.4);
+    background-color: hsl(var(--warning-soft) / 0.6);
+  }
+
+  .sirkula-admin .alert-info {
+    border-color: hsl(var(--primary) / 0.3);
+    background-color: hsl(var(--primary-soft) / 0.55);
+  }
+
+  /* --- Chart Container --- */
+  .sirkula-admin .chart-box {
+    position: relative;
+    width: 100%;
+    height: 270px;
+  }
+
+  .sirkula-admin .chart-box-sm {
+    position: relative;
+    width: 100%;
+    height: 215px;
+  }
+
+  /* --- Slide-over Sheet / Drawer --- */
+  .sirkula-admin .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .sirkula-admin .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sirkula-admin .sheet-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 460px;
+    background-color: hsl(var(--card));
+    border-left: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-lg);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .sirkula-admin .sheet-panel.open {
+    transform: translateX(0);
+  }
+
+  .sirkula-admin .sheet-header {
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid hsl(var(--border));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sirkula-admin .sheet-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .sirkula-admin .sheet-footer {
+    padding: 0.9rem 1.25rem;
+    border-top: 1px solid hsl(var(--border));
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  /* --- Verification Pipeline Timeline --- */
+  .sirkula-admin .pipeline-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sirkula-admin .pipeline-step {
+    display: flex;
+    gap: 0.8rem;
+    position: relative;
+    padding-bottom: 1rem;
+  }
+
+  .sirkula-admin .pipeline-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .sirkula-admin .pipeline-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: 0;
+    width: 1px;
+    background-color: hsl(var(--border));
+  }
+
+  .sirkula-admin .pipeline-dot {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    z-index: 1;
+  }
+
+  .sirkula-admin .pipeline-dot svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .sirkula-admin .pipeline-dot.ok {
+    background-color: hsl(var(--primary-soft));
+    border-color: hsl(var(--primary) / 0.4);
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .pipeline-dot.fail {
+    background-color: hsl(var(--destructive-soft));
+    border-color: hsl(var(--destructive) / 0.4);
+    color: hsl(var(--destructive));
+  }
+
+  .sirkula-admin .pipeline-dot.wait {
+    background-color: hsl(var(--warning-soft));
+    border-color: hsl(var(--warning) / 0.4);
+    color: hsl(var(--warning));
+  }
+
+  .sirkula-admin .pipeline-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sirkula-admin .pipeline-title {
+    font-size: 0.825rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sirkula-admin .pipeline-desc {
+    font-size: 0.765rem;
+    color: hsl(var(--muted-foreground));
+    margin-top: 0.15rem;
+  }
+
+  /* --- Key-Value Detail Box --- */
+  .sirkula-admin .kv-list {
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .sirkula-admin .kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.8125rem;
+    border-bottom: 1px solid hsl(var(--border));
+    gap: 0.75rem;
+  }
+
+  .sirkula-admin .kv-row:last-child {
+    border-bottom: none;
+  }
+
+  .sirkula-admin .kv-key {
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .kv-val {
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* --- Toast Notification --- */
+  .sirkula-admin .toast-container {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .sirkula-admin .toast {
+    min-width: 290px;
+    max-width: 380px;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius);
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    pointer-events: auto;
+    animation: toast-in 0.2s ease forwards;
+  }
+
+  .sirkula-admin .toast svg {
+    width: 17px;
+    height: 17px;
+    color: hsl(var(--primary));
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .sirkula-admin .toast-title {
+    font-size: 0.825rem;
+    font-weight: 600;
+  }
+
+  .sirkula-admin .toast-desc {
+    font-size: 0.76rem;
+    color: hsl(var(--muted-foreground));
+    margin-top: 2px;
+  }
+
+  /* --- Legend --- */
+  .sirkula-admin .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .sirkula-admin .legend-dot.pet {
+    background-color: hsl(var(--chart-pet));
+  }
+
+  .sirkula-admin .legend-dot.alu {
+    background-color: hsl(var(--chart-alu));
+  }
+
+  .sirkula-admin .legend-dot.reject {
+    background-color: hsl(var(--chart-reject));
+  }
+
+  /* --- Login Page Styles --- */
+  .sirkula-admin .login-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+  }
+
+  .sirkula-admin .login-showcase {
+    background-color: hsl(var(--sidebar-bg));
+    border-right: 1px solid hsl(var(--border));
+    padding: 2.5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sirkula-admin .login-showcase::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .sirkula-admin .showcase-top,
+  .sirkula-admin .showcase-mid,
+  .sirkula-admin .showcase-bottom {
+    position: relative;
+    z-index: 1;
+  }
+
+  .sirkula-admin .showcase-headline {
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    max-width: 500px;
+    margin-top: 1rem;
+  }
+
+  .sirkula-admin .showcase-lead {
+    margin-top: 0.75rem;
+    font-size: 0.925rem;
+    color: hsl(var(--muted-foreground));
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  .sirkula-admin .pillar-grid {
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    max-width: 520px;
+  }
+
+  .sirkula-admin .pillar-item {
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius);
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-xs);
+  }
+
+  .sirkula-admin .pillar-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .sirkula-admin .pillar-title svg {
+    width: 14px;
+    height: 14px;
+    color: hsl(var(--primary));
+  }
+
+  .sirkula-admin .pillar-desc {
+    font-size: 0.74rem;
+    color: hsl(var(--muted-foreground));
+    margin-top: 0.25rem;
+    line-height: 1.45;
+  }
+
+  .sirkula-admin .login-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    position: relative;
+  }
+
+  .sirkula-admin .login-topbar {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sirkula-admin .login-card {
+    width: 100%;
+    max-width: 390px;
+  }
+
+  /* ========================================================================
+     Admin Interactive Map & Network Styles
+     ======================================================================== */
+  .sirkula-admin .map-card-wrapper {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    overflow: hidden;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sirkula-admin .map-container {
+    width: 100%;
+    height: 520px;
+    background-color: hsl(var(--muted));
+    outline: none;
+    z-index: 1;
+  }
+
+  .sirkula-admin .map-toolbar-floating {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    max-width: calc(100% - 2rem);
+  }
+
+  .sirkula-admin .map-legend-floating {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1rem;
+    z-index: 1000;
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .sirkula-admin .map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Leaflet overrides scoped to .sirkula-admin */
+.dark .sirkula-admin .leaflet-tile-pane {
+  filter: brightness(0.9) contrast(1.1);
+}
+
+.sirkula-admin .leaflet-bar {
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+}
+
+.sirkula-admin .leaflet-bar a {
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sirkula-admin .leaflet-bar a:hover {
+  background-color: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.sirkula-admin .leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+.sirkula-admin .leaflet-control-attribution {
+  background: hsl(var(--card) / 0.85) !important;
+  backdrop-filter: blur(4px);
+  color: hsl(var(--muted-foreground)) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.6875rem !important;
+  border-top-left-radius: var(--radius-sm);
+  padding: 2px 8px !important;
+  border: 1px solid hsl(var(--border));
+  border-right: none;
+  border-bottom: none;
+}
+
+.sirkula-admin .leaflet-control-attribution a {
+  color: hsl(var(--foreground)) !important;
+}
+
+.sirkula-admin .leaflet-popup-content-wrapper {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-md) !important;
+  padding: 0 !important;
+  overflow: hidden;
+  font-family: var(--font-sans) !important;
+}
+
+.sirkula-admin .leaflet-popup-content {
+  margin: 0 !important;
+  line-height: 1.4 !important;
+  font-size: 0.8125rem !important;
+}
+
+.sirkula-admin .leaflet-popup-tip-container {
+  display: none !important;
+}
+
+.sirkula-admin .leaflet-popup-close-button {
+  top: 10px !important;
+  right: 10px !important;
+  width: 22px !important;
+  height: 22px !important;
+  line-height: 22px !important;
+  color: hsl(var(--muted-foreground)) !important;
+  border-radius: var(--radius-sm) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 150ms ease !important;
+}
+
+.sirkula-admin .leaflet-popup-close-button:hover {
+  color: hsl(var(--foreground)) !important;
+  background-color: hsl(var(--muted)) !important;
+}
+
+.map-popup-card {
+  padding: 1rem 1.15rem;
+  min-width: 260px;
+  max-width: 320px;
+}
+
+.map-popup-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding-right: 1rem;
+}
+
+.map-popup-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  line-height: 1.25;
+}
+
+.map-popup-zone {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  margin-top: 0.15rem;
+}
+
+.map-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.rvm-marker-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rvm-node-core {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: hsl(var(--card));
+  border: 2px solid hsl(var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  z-index: 2;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.rvm-marker-wrap:hover .rvm-node-core {
+  transform: scale(1.15);
+  box-shadow: var(--shadow-md);
+}
+
+.rvm-node-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.rvm-marker-wrap.online .rvm-node-core {
+  border-color: hsl(var(--primary));
+}
+.rvm-marker-wrap.online .rvm-node-dot {
+  background-color: hsl(var(--primary));
+}
+
+.rvm-marker-wrap.warning .rvm-node-core {
+  border-color: hsl(var(--warning));
+}
+.rvm-marker-wrap.warning .rvm-node-dot {
+  background-color: hsl(var(--warning));
+}
+
+.rvm-marker-wrap.offline .rvm-node-core {
+  border-color: hsl(var(--destructive));
+  opacity: 0.85;
+}
+.rvm-marker-wrap.offline .rvm-node-dot {
+  background-color: hsl(var(--destructive));
+}
+
+.rvm-marker-wrap.hub .rvm-node-core {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
+  background-color: hsl(var(--card));
+  border: 2px solid hsl(var(--foreground));
+  color: hsl(var(--foreground));
+}
+
+.rvm-marker-wrap.hub svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rvm-pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  margin-left: -14px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rvm-marker-wrap.online .rvm-pulse-ring {
+  border: 2px solid hsl(var(--primary));
+  animation: rvm-node-pulse 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.rvm-marker-wrap.warning .rvm-pulse-ring {
+  border: 2px solid hsl(var(--warning));
+  animation: rvm-node-pulse 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.rvm-marker-wrap.hub .rvm-pulse-ring {
+  border: 2px solid hsl(var(--foreground));
+  border-radius: var(--radius);
+  animation: rvm-node-pulse 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+@keyframes rvm-node-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.net-line-pulse {
+  stroke-dasharray: 6, 6;
+  animation: net-dash-flow 1.5s linear infinite;
+}
+
+@keyframes net-dash-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rvm-pulse-ring {
+    animation: none !important;
+    display: none !important;
+  }
+  .net-line-pulse {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .sirkula-admin .grid-kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sirkula-admin .grid-main-aside,
+  .sirkula-admin .grid-aside-main,
+  .sirkula-admin .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 920px) {
+  .sirkula-admin .login-shell {
+    grid-template-columns: 1fr;
+  }
+  .sirkula-admin .login-showcase {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .sirkula-admin .app-sidebar {
+    transform: translateX(-100%);
+  }
+  .sirkula-admin .app-sidebar.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+  .sirkula-admin .app-main {
+    margin-left: 0;
+  }
+  .sirkula-admin .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .sirkula-admin .grid-kpi-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .sirkula-admin .grid-kpi {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sirkula-admin .page-container {
+    padding: 1rem;
+  }
+}
