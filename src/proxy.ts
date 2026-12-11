@@ -51,8 +51,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (pathname.startsWith('/admin/') && !user) {
-    return NextResponse.redirect(new URL('/admin', request.url));
+  if (
+    (pathname === '/admin' || pathname.startsWith('/admin/')) &&
+    pathname !== '/admin/login' &&
+    !user
+  ) {
+    return NextResponse.redirect(new URL('/admin/login', request.url));
   }
 
   return response;
