@@ -1,6 +1,6 @@
 # Plan 005: Kontrak Edge–Cloud AIoT, Endpoint Mesin, Realtime, & Mock Jetson
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§3.3, §4.1–4.3, §7.3, §7.5, §9.1), `docs/prd.md` (§5 Epic 4, §7.1), `docs/BRD-SIRKULA.md` (`BR-01..03`, §8.2#4), `docs/WorkSheet-SirkuLarp.md` (L2 B–D, L4 A, L5 A), `docs/openapi.json` (Tag: `Edge AIoT`)
 - **Acceptance Terkait:** `ACC-01`, `ACC-02`, `ACC-03`, `ACC-04`, `ACC-05`, `ACC-06`, `TKT 3b`
 
