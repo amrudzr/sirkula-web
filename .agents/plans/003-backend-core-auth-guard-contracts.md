@@ -1,6 +1,6 @@
 # Plan 003: Fondasi Backend API, Auth Guard (`src/proxy.ts`), Zod v4, & Tipe Terpadu
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§2 `ADR-0001..0004`, §5.5, §7.5, §8.1), `docs/prd.md` (§6), `docs/openapi.json`, `.agents/rules/01..03`
 - **Acceptance Terkait:** `ACC-01`, `ACC-04`, `ACC-06`
 
