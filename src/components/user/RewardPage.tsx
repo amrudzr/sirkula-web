@@ -56,16 +56,16 @@ export const RewardPage: React.FC = () => {
         </Link>
       </div>
 
-      {/* Solid Points Wallet Card */}
-      <div className="bg-emerald-700 text-white rounded-2xl p-4 shadow-card flex items-center justify-between">
+      {/* Branded Points Wallet Card */}
+      <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white rounded-2xl p-4 shadow-card flex items-center justify-between">
         <div>
-          <span className="text-[11px] text-emerald-100 font-medium block">Saldo Poin Anda</span>
+          <span className="text-[11px] text-[#D2F4EA] font-medium block">Saldo Poin Anda</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="text-2xl font-black font-mono text-white">{formatNumber(balance)}</span>
-            <span className="text-xs font-semibold text-emerald-200">Poin</span>
+            <span className="text-xs font-semibold text-[#D2F4EA]">Poin</span>
           </div>
         </div>
-        <div className="w-10 h-10 rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-2xl bg-[#063B5B]/60 text-[#72D98D] flex items-center justify-center border border-[#72D98D]/25">
           <Coins className="w-5 h-5" />
         </div>
       </div>

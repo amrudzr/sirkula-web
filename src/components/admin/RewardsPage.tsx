@@ -81,7 +81,7 @@ export const RewardsPage: React.FC = () => {
         <button
           type="button"
           onClick={handleSaveAll}
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+          className="flex items-center gap-1.5 rounded-lg bg-[#0472A2] px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
         >
           <Save className="h-4 w-4" />
           <span>Simpan Konfigurasi</span>
@@ -129,13 +129,13 @@ export const RewardsPage: React.FC = () => {
                         onClick={() => toggleRewardRule(rule.id)}
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                           rule.enabled
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                             : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
                         }`}
                       >
                         <span
                           className={`h-2 w-2 rounded-full ${
-                            rule.enabled ? 'bg-emerald-500' : 'bg-slate-400'
+                            rule.enabled ? 'bg-[#50B799]' : 'bg-slate-400'
                           }`}
                         />
                         {rule.enabled ? 'Aktif' : 'Nonaktif'}
@@ -166,7 +166,7 @@ export const RewardsPage: React.FC = () => {
                               },
                             }))
                           }
-                          className="w-24 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="w-24 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
                         <span className="text-slate-400">/kg</span>
                       </div>
@@ -186,9 +186,9 @@ export const RewardsPage: React.FC = () => {
                               },
                             }))
                           }
-                          className="w-20 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                          className="w-20 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                         />
-                        <span className="text-emerald-600 font-semibold dark:text-emerald-400">
+                        <span className="text-[#0472A2] font-semibold dark:text-[#72D98D]">
                           poin
                         </span>
                       </div>
@@ -215,7 +215,7 @@ export const RewardsPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-            <Sliders className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Sliders className="h-4 w-4 text-[#0472A2] dark:text-[#72D98D]" />
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Simulator Margin Sirkularitas
             </h2>
@@ -234,7 +234,7 @@ export const RewardsPage: React.FC = () => {
                 step="500"
                 value={simPetUnits}
                 onChange={(e) => setSimPetUnits(Math.max(0, parseInt(e.target.value) || 0))}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
               <span className="text-[11px] text-slate-400">~{estPetKg} kg massa terkumpul</span>
             </div>
@@ -248,7 +248,7 @@ export const RewardsPage: React.FC = () => {
                 step="500"
                 value={simAluUnits}
                 onChange={(e) => setSimAluUnits(Math.max(0, parseInt(e.target.value) || 0))}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
               <span className="text-[11px] text-slate-400">~{estAluKg} kg massa terkumpul</span>
             </div>
@@ -262,7 +262,7 @@ export const RewardsPage: React.FC = () => {
                 step="50000"
                 value={simOpsCost}
                 onChange={(e) => setSimOpsCost(Math.max(0, parseInt(e.target.value) || 0))}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
               <span className="text-[11px] text-slate-400">
                 Daya listrik ~120W per unit + kuota IoT
@@ -278,7 +278,7 @@ export const RewardsPage: React.FC = () => {
                 step="100000"
                 value={simCsrSupport}
                 onChange={(e) => setSimCsrSupport(Math.max(0, parseInt(e.target.value) || 0))}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50/50 p-2 font-mono text-xs font-semibold text-slate-900 focus:border-[#0472A2] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
               <span className="text-[11px] text-slate-400">Dukungan dana program keberlanjutan</span>
             </div>
@@ -294,7 +294,7 @@ export const RewardsPage: React.FC = () => {
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                   netOperatingMargin >= 0
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                     : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
                 }`}
               >
@@ -330,7 +330,7 @@ export const RewardsPage: React.FC = () => {
                   Rp {simCsrSupport.toLocaleString('id-ID')}
                 </span>
               </div>
-              <div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400 pt-1">
+              <div className="flex justify-between font-semibold text-[#0472A2] dark:text-[#72D98D] pt-1">
                 <span>Total Arus Kas Masuk</span>
                 <span className="font-mono">Rp {totalRevenue.toLocaleString('id-ID')}</span>
               </div>
@@ -361,22 +361,22 @@ export const RewardsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+          <div className="mt-6 rounded-xl border border-[#2E959F]/35 bg-gradient-to-r from-[#EAF8F2] to-[#E6F5F8] p-4 dark:border-[#2E959F]/40 dark:from-[#0B2A38]/80 dark:to-[#081F33]/80">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                <span className="text-xs font-semibold text-[#063B5B] dark:text-[#72D98D]">
                   Net Operating Margin Mandiri:
                 </span>
-                <div className="mt-1 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="mt-1 font-mono text-2xl font-bold text-[#0472A2] dark:text-[#72D98D]">
                   Rp {netOperatingMargin.toLocaleString('id-ID')}{' '}
                   <span className="text-xs font-normal">/bulan</span>
                 </div>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-white shadow">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#2E959F] to-[#0472A2] text-white shadow">
                 <TrendingUp className="h-5 w-5" />
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+            <p className="mt-2 text-[11px] text-[#063B5B]/80 dark:text-slate-300">
               Sistem memiliki cadangan kas positif untuk reinvestasi armada RVM baru dan perawatan berkala.
             </p>
           </div>
@@ -403,14 +403,14 @@ export const RewardsPage: React.FC = () => {
           {rewardItems.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 p-4 transition hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-800/30"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 p-4 transition hover:border-[#2E959F] dark:border-slate-800 dark:bg-slate-800/30"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                     {item.category}
                   </span>
-                  <span className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-xs font-bold text-[#0472A2] dark:text-[#72D98D]">
                     {item.pointsRequired} Poin
                   </span>
                 </div>
@@ -424,7 +424,7 @@ export const RewardsPage: React.FC = () => {
                 <span className="text-slate-500">
                   Stok: <strong className="text-slate-800 dark:text-slate-200">{item.stock} unit</strong>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E959F] dark:text-[#72D98D]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Aktif di App
                 </span>

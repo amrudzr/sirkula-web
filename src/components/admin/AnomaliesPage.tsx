@@ -57,7 +57,7 @@ export const AnomaliesPage: React.FC = () => {
             onClick={() => setFilterTab('all')}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
               filterTab === 'all'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-[#0472A2] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -80,7 +80,7 @@ export const AnomaliesPage: React.FC = () => {
             onClick={() => setFilterTab('resolved')}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
               filterTab === 'resolved'
-                ? 'bg-emerald-600 text-white shadow-sm'
+                ? 'bg-[#0472A2] text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
@@ -126,11 +126,11 @@ export const AnomaliesPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Berhasil Dimitiagasi
             </span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="rounded-md bg-[#E6F5F8] p-1.5 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <ShieldCheck className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[#0472A2] dark:text-[#72D98D]">
             {resolvedCount} <span className="text-xs font-normal text-slate-500">Selesai</span>
           </div>
           <p className="mt-1 text-xs text-slate-500">100% residu dialihkan ke pintu reject</p>
@@ -227,7 +227,7 @@ export const AnomaliesPage: React.FC = () => {
 
                       <td className="px-5 py-4">
                         {actionStatus === 'Selesai' && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2.5 py-1 text-[11px] font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                             <CheckCircle2 className="h-3 w-3" />
                             Selesai
                           </span>
@@ -252,7 +252,7 @@ export const AnomaliesPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleStatusChange(anom.id, 'Selesai')}
-                              className="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                              className="rounded-md bg-[#0472A2] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#004DA1]"
                             >
                               Tandai Selesai
                             </button>

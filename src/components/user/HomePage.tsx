@@ -50,13 +50,13 @@ export const HomePage: React.FC = () => {
         </Link>
       </div>
 
-      {/* 2. Solid Points Wallet Card (No glassmorphism, clean solid emerald) */}
-      <div className="bg-emerald-700 text-white rounded-2xl p-4 shadow-card space-y-3">
+      {/* 2. Branded Points Wallet Card (Sirkula Cool Gradient) */}
+      <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white rounded-2xl p-4 shadow-card space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-emerald-100 flex items-center gap-1.5">
-            <Coins className="w-4 h-4 text-amber-300" /> Saldo Poin Sirkula
+          <span className="text-xs font-medium text-[#D2F4EA] flex items-center gap-1.5">
+            <Coins className="w-4 h-4 text-[#72D98D]" /> Saldo Poin Sirkula
           </span>
-          <span className="text-[10px] bg-emerald-800/80 text-emerald-200 px-2 py-0.5 rounded-full font-mono">
+          <span className="text-[10px] bg-[#063B5B]/60 text-[#72D98D] px-2 py-0.5 rounded-full font-mono border border-[#72D98D]/25">
             {user.id}
           </span>
         </div>
@@ -65,20 +65,20 @@ export const HomePage: React.FC = () => {
           <span className="text-3xl font-black font-mono tracking-tight text-white">
             {formatNumber(user.pointsBalance)}
           </span>
-          <span className="text-xs font-semibold text-emerald-200">Poin Aktif</span>
+          <span className="text-xs font-semibold text-[#D2F4EA]">Poin Aktif</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-600/60">
+        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
           <Link
             href="/app/reward"
-            className="bg-white text-emerald-900 hover:bg-emerald-50 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition"
+            className="bg-white text-[#063B5B] hover:bg-[#E6F5F8] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition"
           >
-            <Gift className="w-4 h-4 text-emerald-700" />
+            <Gift className="w-4 h-4 text-[#0472A2]" />
             <span>Tukar Reward</span>
           </Link>
           <Link
             href="/app/riwayat"
-            className="bg-emerald-800 hover:bg-emerald-900 text-white py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-98 transition"
+            className="bg-[#063B5B]/60 hover:bg-[#063B5B] text-white py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-98 transition"
           >
             <History className="w-4 h-4" />
             <span>Riwayat Poin</span>
@@ -87,7 +87,7 @@ export const HomePage: React.FC = () => {
       </div>
 
       {/* 3. Primary Mobile Action: Setor Kemasan CTA */}
-      <div className="mobile-card p-4 flex items-center justify-between gap-3 border-emerald-200 dark:border-emerald-950 bg-card">
+      <div className="mobile-card p-4 flex items-center justify-between gap-3 border-[#2E959F]/30 dark:border-[#2E959F]/25 bg-card">
         <div className="space-y-1">
           <span className="text-[10px] font-bold text-primary uppercase tracking-wider block">
             Aksi Penyetoran

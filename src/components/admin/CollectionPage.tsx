@@ -63,7 +63,7 @@ export const CollectionPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+          className="flex items-center gap-1.5 rounded-lg bg-[#0472A2] px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
         >
           <CalendarPlus className="h-4 w-4" />
           <span>Jadwalkan Pengangkutan</span>
@@ -93,11 +93,11 @@ export const CollectionPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Siap Angkut (PET)
             </span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="rounded-md bg-[#E6F5F8] p-1.5 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Package className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[#0472A2] dark:text-[#72D98D]">
             {totalReadyPetKg.toFixed(1)}{' '}
             <span className="text-xs font-normal text-slate-500">kg</span>
           </div>
@@ -109,11 +109,11 @@ export const CollectionPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Siap Angkut (Aluminium)
             </span>
-            <span className="rounded-md bg-sky-50 p-1.5 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400">
+            <span className="rounded-md bg-[#EAF8F2] p-1.5 text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Package className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-sky-600 dark:text-sky-400">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[#2E959F] dark:text-[#72D98D]">
             {totalReadyAluKg.toFixed(1)}{' '}
             <span className="text-xs font-normal text-slate-500">kg</span>
           </div>
@@ -125,7 +125,7 @@ export const CollectionPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Batch Tersalurkan
             </span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="rounded-md bg-[#E6F5F8] p-1.5 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Truck className="h-4 w-4" />
             </span>
           </div>
@@ -189,7 +189,7 @@ export const CollectionPage: React.FC = () => {
                         setSelectedMachineId(machine.id);
                         setModalOpen(true);
                       }}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                      className="rounded-lg bg-[#0472A2] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#004DA1]"
                     >
                       Tugaskan Pengosongan
                     </button>
@@ -198,14 +198,14 @@ export const CollectionPage: React.FC = () => {
                   <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                     <div className="rounded-lg border border-amber-200/60 bg-white/70 p-2.5 dark:border-amber-900/30 dark:bg-slate-900/70">
                       <div className="text-slate-500">Wadah PET ({petPct}%)</div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                      <div className="mt-0.5 font-mono text-sm font-bold text-[#0472A2] dark:text-[#72D98D]">
                         {machine.petCount} unit · {machine.petKg.toFixed(2)} kg
                       </div>
                     </div>
 
                     <div className="rounded-lg border border-amber-200/60 bg-white/70 p-2.5 dark:border-amber-900/30 dark:bg-slate-900/70">
                       <div className="text-slate-500">Wadah Kaleng ({aluPct}%)</div>
-                      <div className="mt-0.5 font-mono text-sm font-bold text-sky-600 dark:text-sky-400">
+                      <div className="mt-0.5 font-mono text-sm font-bold text-[#2E959F] dark:text-[#50B799]">
                         {machine.aluCount} unit · {machine.aluKg.toFixed(2)} kg
                       </div>
                     </div>
@@ -275,13 +275,13 @@ export const CollectionPage: React.FC = () => {
 
                     <td className="px-5 py-3.5">
                       {batch.material === 'PET' ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#E6F5F8] px-2 py-0.5 font-medium text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#0472A2]" />
                           Plastik PET
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF8F2] px-2 py-0.5 font-medium text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#50B799]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#50B799]" />
                           Kaleng Aluminium
                         </span>
                       )}
@@ -300,7 +300,7 @@ export const CollectionPage: React.FC = () => {
 
                     <td className="px-5 py-3.5">
                       {batch.status === 'DELIVERED' && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2.5 py-1 text-[11px] font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                           <CheckCircle2 className="h-3 w-3" />
                           Tersampaikan
                         </span>
@@ -319,7 +319,7 @@ export const CollectionPage: React.FC = () => {
                       )}
                     </td>
 
-                    <td className="px-5 py-3.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                    <td className="px-5 py-3.5 text-right font-mono font-semibold text-[#0472A2] dark:text-[#72D98D]">
                       Rp {estValue.toLocaleString('id-ID')}
                     </td>
                   </tr>
@@ -336,7 +336,7 @@ export const CollectionPage: React.FC = () => {
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Truck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                <Truck className="h-5 w-5 text-[#0472A2] dark:text-[#72D98D]" />
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Jadwalkan Pengangkutan Wadah
                 </h3>
@@ -358,7 +358,7 @@ export const CollectionPage: React.FC = () => {
                 <select
                   value={selectedMachineId}
                   onChange={(e) => setSelectedMachineId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-medium text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-medium text-slate-900 focus:border-[#0472A2] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                   {machines.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -378,7 +378,7 @@ export const CollectionPage: React.FC = () => {
                     onClick={() => setSelectedMaterial('PET')}
                     className={`rounded-lg border p-2.5 text-center font-medium transition ${
                       selectedMaterial === 'PET'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        ? 'border-[#0472A2] bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
@@ -389,7 +389,7 @@ export const CollectionPage: React.FC = () => {
                     onClick={() => setSelectedMaterial('ALUMINUM')}
                     className={`rounded-lg border p-2.5 text-center font-medium transition ${
                       selectedMaterial === 'ALUMINUM'
-                        ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
+                        ? 'border-[#2E959F] bg-[#EAF8F2] text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#50B799]'
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
@@ -405,7 +405,7 @@ export const CollectionPage: React.FC = () => {
                 <select
                   value={destinationPartner}
                   onChange={(e) => setDestinationPartner(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-medium text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-medium text-slate-900 focus:border-[#0472A2] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                   <option value="Bank Sampah Induk Surakarta">Bank Sampah Induk Surakarta</option>
                   <option value="PT Solo Daur Ulang Mandiri">PT Solo Daur Ulang Mandiri</option>
@@ -421,7 +421,7 @@ export const CollectionPage: React.FC = () => {
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-slate-900 focus:border-[#0472A2] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
 
@@ -435,7 +435,7 @@ export const CollectionPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+                  className="rounded-lg bg-[#0472A2] px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
                 >
                   Konfirmasi Pengangkutan
                 </button>

@@ -26,10 +26,10 @@ export const LoginPage: React.FC = () => {
         <div className="showcase-top row-between">
           <div className="row-gap-sm">
             <img
-              src="/logo.svg"
+              src="/logo/logo%20sirkula%20-%201x1.svg"
               alt="Sirkula Intelligence"
-              className="brand-logo"
-              style={{ width: '34px', height: '34px' }}
+              className="brand-logo bg-white p-0.5 object-contain"
+              style={{ width: '36px', height: '36px' }}
             />
             <div>
               <div className="brand-name" style={{ fontSize: '1rem' }}>

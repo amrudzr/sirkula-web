@@ -15,11 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SIRKULA — Material Intelligence Berbasis AIoT untuk Pemulihan Kemasan Minuman",
+  title:
+    "Sirkula: Material Intelligence Berbasis AIoT untuk Pemulihan dan Keterlacakan Kemasan Minuman dalam Ekosistem Ekonomi Sirkular",
   description:
-    "Ekosistem cerdas pemulihan dan keterlacakan kemasan minuman PET dan aluminium berbasis AIoT & Smart Reverse Vending Machine.",
+    "Sirkula: Material Intelligence Berbasis AIoT untuk Pemulihan dan Keterlacakan Kemasan Minuman (PET & Aluminium) dalam Ekosistem Ekonomi Sirkular.",
   icons: {
-    icon: "/logo.svg",
+    icon: "/logo/logo%20sirkula%20-%201x1.svg",
   },
 };
 
@@ -35,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+      <body className="min-h-full font-sans antialiased selection:bg-[#72D98D]/30 selection:text-[#004DA1]">
         {children}
       </body>
     </html>

@@ -282,7 +282,7 @@ export const MachinesPage: React.FC = () => {
       // 3. Topology Lines
       if (showTopology) {
         filteredMachines.forEach((m) => {
-          let lineColor = '#16a34a';
+          let lineColor = '#2E959F';
           let lineClass = 'net-line-pulse';
           let opacity = 0.75;
           let dashArray = '6, 6';

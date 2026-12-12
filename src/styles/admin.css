@@ -5,27 +5,27 @@
 
 .sirkula-admin {
   --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --foreground: 205 55% 10%;
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --card-foreground: 205 55% 10%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --popover-foreground: 205 55% 10%;
 
-  --primary: 142.1 76.2% 36.3%;
-  --primary-hover: 142.1 76.2% 31%;
-  --primary-foreground: 355.7 100% 97.3%;
-  --primary-soft: 141 84% 95%;
+  --primary: 198.2 95.2% 32.5%;
+  --primary-hover: 211.3 100% 31.6%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 190 68% 94%;
 
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
+  --secondary: 198 25% 95%;
+  --secondary-foreground: 205 55% 12%;
 
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 45%;
+  --muted: 198 24% 95%;
+  --muted-foreground: 204 16% 43%;
 
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
+  --accent: 185 45% 94%;
+  --accent-foreground: 205 55% 12%;
 
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
@@ -35,22 +35,22 @@
   --warning-foreground: 26 83% 14%;
   --warning-soft: 48 96% 95%;
 
-  --info: 199 89% 48%;
-  --info-soft: 204 94% 95%;
+  --info: 198.2 95.2% 32.5%;
+  --info-soft: 190 68% 94%;
 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 142.1 76.2% 36.3%;
+  --border: 202 28% 89%;
+  --input: 202 28% 89%;
+  --ring: 198.2 95.2% 32.5%;
 
-  --sidebar-bg: 240 4.8% 98.2%;
-  --sidebar-foreground: 240 5.3% 26.1%;
-  --sidebar-primary: 240 5.9% 10%;
-  --sidebar-accent: 240 4.8% 93.8%;
-  --sidebar-accent-foreground: 240 5.9% 10%;
-  --sidebar-border: 220 13% 91%;
+  --sidebar-bg: 198 35% 97.5%;
+  --sidebar-foreground: 205 32% 24%;
+  --sidebar-primary: 211.3 100% 31.6%;
+  --sidebar-accent: 190 48% 93%;
+  --sidebar-accent-foreground: 205 55% 12%;
+  --sidebar-border: 202 28% 90%;
 
-  --chart-pet: 199 89% 46%;
-  --chart-alu: 142 71% 40%;
+  --chart-pet: 198.2 95.2% 32.5%;
+  --chart-alu: 162.5 41.7% 51.6%;
   --chart-reject: 0 72% 56%;
   --chart-pending: 38 92% 50%;
 
@@ -72,28 +72,28 @@
 }
 
 .dark .sirkula-admin {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
+  --background: 203 52% 6%;
+  --foreground: 195 33% 97%;
 
-  --card: 240 10% 5.5%;
-  --card-foreground: 0 0% 98%;
+  --card: 204 47% 9%;
+  --card-foreground: 195 33% 97%;
 
-  --popover: 240 10% 5.5%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 204 47% 9%;
+  --popover-foreground: 195 33% 97%;
 
-  --primary: 142.1 70.6% 45.3%;
-  --primary-hover: 142.1 70.6% 50%;
-  --primary-foreground: 144.9 80.4% 10%;
-  --primary-soft: 143 60% 13%;
+  --primary: 162.5 48% 55%;
+  --primary-hover: 135.7 57.5% 64.9%;
+  --primary-foreground: 203 65% 8%;
+  --primary-soft: 192 58% 14%;
 
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 203 34% 15%;
+  --secondary-foreground: 195 33% 97%;
 
-  --muted: 240 3.7% 14.5%;
-  --muted-foreground: 240 5% 64.9%;
+  --muted: 203 34% 14%;
+  --muted-foreground: 201 20% 65%;
 
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 203 34% 16%;
+  --accent-foreground: 195 33% 97%;
 
   --destructive: 0 72% 55%;
   --destructive-foreground: 0 0% 98%;
@@ -103,22 +103,22 @@
   --warning-foreground: 48 96% 89%;
   --warning-soft: 36 55% 14%;
 
-  --info: 199 89% 55%;
-  --info-soft: 201 60% 14%;
+  --info: 185.3 55.1% 50%;
+  --info-soft: 196 55% 14%;
 
-  --border: 240 3.7% 16.5%;
-  --input: 240 3.7% 16.5%;
-  --ring: 142.4 71.8% 39.2%;
+  --border: 203 38% 17%;
+  --input: 203 38% 17%;
+  --ring: 162.5 48% 55%;
 
-  --sidebar-bg: 240 6% 6%;
-  --sidebar-foreground: 240 4.8% 85.9%;
-  --sidebar-primary: 0 0% 98%;
-  --sidebar-accent: 240 3.7% 13.5%;
-  --sidebar-accent-foreground: 240 4.8% 95.9%;
-  --sidebar-border: 240 3.7% 14.5%;
+  --sidebar-bg: 203 50% 7.5%;
+  --sidebar-foreground: 198 24% 86%;
+  --sidebar-primary: 135.7 57.5% 64.9%;
+  --sidebar-accent: 203 38% 14%;
+  --sidebar-accent-foreground: 195 33% 97%;
+  --sidebar-border: 203 38% 15%;
 
-  --chart-pet: 199 89% 56%;
-  --chart-alu: 142 70% 48%;
+  --chart-pet: 198 85% 52%;
+  --chart-alu: 135.7 57.5% 64.9%;
   --chart-reject: 0 78% 62%;
   --chart-pending: 38 92% 56%;
 
@@ -294,8 +294,8 @@ body.clean-mode .demo-only {
   }
 
   .sirkula-admin .nav-count-success {
-    background-color: #16a34a;
-    border-color: #15803d;
+    background-color: #2E959F;
+    border-color: #0472A2;
     color: #ffffff;
   }
 

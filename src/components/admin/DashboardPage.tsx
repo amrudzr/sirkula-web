@@ -108,15 +108,15 @@ export const DashboardPage: React.FC = () => {
   useEffect(() => {
     const isDark = theme === 'dark';
     const palette = {
-      textMuted: isDark ? '#a1a1aa' : '#71717a',
-      textPrimary: isDark ? '#fafafa' : '#09090b',
-      grid: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(9, 9, 11, 0.06)',
-      tooltipBg: isDark ? '#18181b' : '#ffffff',
-      tooltipBorder: isDark ? '#27272a' : '#e4e4e7',
-      pet: isDark ? '#38bdf8' : '#0ea5e9',
-      petFill: isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(14, 165, 233, 0.12)',
-      alu: isDark ? '#22c55e' : '#16a34a',
-      aluFill: isDark ? 'rgba(34, 197, 94, 0.16)' : 'rgba(22, 163, 74, 0.13)',
+      textMuted: isDark ? '#8EA8B8' : '#526B7A',
+      textPrimary: isDark ? '#F1F7FA' : '#082F49',
+      grid: isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(8, 47, 73, 0.06)',
+      tooltipBg: isDark ? '#0D1B24' : '#ffffff',
+      tooltipBorder: isDark ? '#1E3A4C' : '#DCE7EE',
+      pet: isDark ? '#38BDF8' : '#0472A2',
+      petFill: isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(4, 114, 162, 0.12)',
+      alu: isDark ? '#72D98D' : '#50B799',
+      aluFill: isDark ? 'rgba(114, 217, 141, 0.16)' : 'rgba(80, 183, 153, 0.14)',
     };
 
     if (trendCanvasRef.current) {
