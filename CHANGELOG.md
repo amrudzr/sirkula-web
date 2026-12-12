@@ -1,0 +1,21 @@
+# Changelog
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Struktur `.agents/` (`plans/`, `rules/`, `executions/`, `workflows/`) untuk guardrail YAGNI V1, aturan stack Next.js 16.5 + Supabase + Bun, serta auto-enforcement SOP Git/PR/Deploy.
+- Template Pull Request `.github/PULL_REQUEST_TEMPLATE.md` dengan metadata wajib `--label` dan `--assignee` serta checklist pre-push lokal.
+- Dokumentasi proyek root: `CHANGELOG.md`, `RELEASE_NOTES.md`, `LICENSE` (All Rights Reserved — Tim SirkuLarp UNS), dan pembaruan `README.md` lengkap dengan diagram Mermaid.
+
+### Changed
+- Standarisasi package manager penuh ke **Bun** (`bun.lock` dipertahankan, `package-lock.json` dihapus).
+- Perbaikan route auth guard admin di `src/proxy.ts`: permintaan tanpa sesi ke `/admin` dan `/admin/*` (kecuali `/admin/login`) diarahkan ke `/admin/login`.
+
+## [0.1.0] - 2026-12-11
+
+### Added
+- Fondasi UI terkonsolidasi dari `b6bdcc8` (`update: clone frontend ui`) mencakup Route Groups `(landing)`, `(user)` (`/app/transaction/[id]`, `/app/reward/history`), dan `/admin` (`/admin/login`) lengkap dengan aset logo SVG & isolasi CSS tema.
+- Konfigurasi baseline Next.js `16.5.0`, React `19.3.1`, Tailwind CSS `v4`, Supabase SSR client, `.env.example`, dan cron health check di `vercel.json`.
+
