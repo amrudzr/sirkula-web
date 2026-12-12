@@ -24,7 +24,15 @@ import {
   ExternalLink,
   LayoutDashboard,
   ShieldCheck,
+  Bell,
+  Gift,
+  History,
+  Home,
+  User,
+  ChevronRight,
 } from 'lucide-react';
+import { MOCK_USER } from '@/lib/sirkula/mockData';
+import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
 
 interface LiveRvmNode {
   id: string;
@@ -338,7 +346,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Tab Switcher */}
           <div className="flex justify-center">
-            <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-1.5 border border-slate-200 max-w-md w-full">
+            <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-1.5 border border-slate-200 max-w-md sm:max-w-xl w-full">
               <button
                 onClick={() => setActiveTab('app')}
                 className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
@@ -410,70 +418,231 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Simulated Phone Frame */}
+                {/* Simulated Phone Frame (Authentic Sirkula User App Preview) */}
                 <div className="lg:col-span-7 flex justify-center">
-                  <div className="w-full max-w-sm bg-slate-900 p-3 rounded-[2.5rem] shadow-2xl border-4 border-slate-800">
-                    <div className="bg-white rounded-[2rem] overflow-hidden p-4 space-y-4 text-left">
-                      {/* Mobile Header Mock */}
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div className="flex items-center gap-2">
-                          <img
-                            src="/logo/logo%20sirkula%20-%201x1.svg"
-                            alt="Logo"
-                            className="w-8 h-8 rounded-lg bg-white p-0.5 shadow-xs object-contain"
-                          />
-                          <div>
-                            <span className="font-bold text-xs block text-slate-900 leading-none">Halo, Pengguna!</span>
-                            <span className="text-[10px] text-slate-500 font-mono">ID: USR-0082</span>
+                  <div className="w-full max-w-[348px] bg-[#0F172A] p-2.5 rounded-[2.6rem] shadow-[0_24px_60px_-15px_rgba(8,47,73,0.35)] border-[3px] border-slate-700/80 select-none">
+                    <div className="bg-[#F4F9FB] rounded-[2.05rem] overflow-hidden flex flex-col text-left border border-slate-200/30">
+                      {/* Phone Status Bar + Dynamic Island */}
+                      <div className="px-5 pt-2.5 pb-1.5 flex items-center justify-between bg-[#F4F9FB]">
+                        <span className="text-[10px] font-bold text-[#082F49] tracking-tight">09:41</span>
+                        <div className="w-16 h-3.5 bg-[#0F172A] rounded-full" />
+                        <div className="flex items-center gap-1 text-[#082F49]">
+                          <div className="flex items-end gap-[1.5px] h-2.5">
+                            <span className="w-[2px] h-1 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-1.5 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-2 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-2.5 bg-[#082F49] rounded-full" />
+                          </div>
+                          <div className="w-4 h-2 border border-[#082F49]/70 rounded-[3px] p-[1px] flex items-center">
+                            <div className="w-full h-full bg-[#082F49] rounded-[1px]" />
                           </div>
                         </div>
-                        <span className="text-[10px] font-bold bg-[#E6F5F8] text-[#0472A2] px-2 py-0.5 rounded-full font-mono">
-                          Poin Aktif
-                        </span>
                       </div>
 
-                      {/* Mock Wallet Card */}
-                      <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white p-3.5 rounded-2xl space-y-2 shadow-sm">
-                        <div className="flex items-center justify-between text-[11px] text-[#D2F4EA]">
-                          <span className="flex items-center gap-1 font-medium">
-                            <Coins className="w-3.5 h-3.5 text-amber-300" /> Saldo Poin Sirkula
-                          </span>
-                          <span className="font-mono text-[10px]">480 Poin</span>
-                        </div>
-                        <div className="text-2xl font-black font-mono">480</div>
-                        <div className="grid grid-cols-2 gap-2 pt-1 text-[10px]">
-                          <span className="bg-white text-[#063B5B] font-bold py-1.5 text-center rounded-lg">
-                            Tukar Hadiah
-                          </span>
-                          <span className="bg-[#063B5B]/60 text-white font-medium py-1.5 text-center rounded-lg">
-                            Riwayat Setor
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Mock Machine Card */}
-                      <div className="bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-1.5 text-xs">
+                      {/* App Screen Content (Matches /app HomePage) */}
+                      <div className="px-3.5 pt-2 pb-5 space-y-3">
+                        {/* 1. Mobile App Top Greeting */}
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900">Unit RVM Terdekat</span>
-                          <span className="text-[9px] bg-[#EAF8F2] text-[#0472A2] px-1.5 py-0.5 rounded font-bold">
-                            Online
-                          </span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                              src={MOCK_USER.avatarUrl}
+                              alt={MOCK_USER.name}
+                              className="w-9 h-9 rounded-full border-2 border-[#0472A2]/20 object-cover shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-[#082F49] truncate">
+                                  Halo, {MOCK_USER.name.split(' ')[0]}!
+                                </span>
+                                <span className="text-[9px] font-semibold bg-[#E6F5F8] text-[#0472A2] px-1.5 py-0.5 rounded-full shrink-0">
+                                  Member
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-[#5A7184] truncate">
+                                Siap memulihkan kemasan hari ini?
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="w-8 h-8 rounded-full bg-white border border-[#DCE6EC] flex items-center justify-center text-[#5A7184] shadow-2xs shrink-0">
+                            <Bell className="w-3.5 h-3.5" />
+                          </div>
                         </div>
-                        <p className="text-[11px] text-slate-500">Lobby Gedung Utama · ~120m dari posisi Anda</p>
-                        <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                          <div className="bg-gradient-to-r from-[#50B799] to-[#0472A2] h-full w-[65%]"></div>
+
+                        {/* 2. Branded Points Wallet Card */}
+                        <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-medium text-[#D2F4EA] flex items-center gap-1.5">
+                              <Coins className="w-3.5 h-3.5 text-[#72D98D]" /> Saldo Poin Sirkula
+                            </span>
+                            <span className="text-[9px] bg-[#063B5B]/60 text-[#72D98D] px-2 py-0.5 rounded-full font-mono border border-[#72D98D]/25">
+                              {MOCK_USER.id}
+                            </span>
+                          </div>
+
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl font-black font-mono tracking-tight text-white">
+                              {formatNumber(MOCK_USER.pointsBalance)}
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#D2F4EA]">Poin Aktif</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+                            <div className="bg-white text-[#063B5B] py-1.5 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 shadow-2xs">
+                              <Gift className="w-3.5 h-3.5 text-[#0472A2]" />
+                              <span>Tukar Reward</span>
+                            </div>
+                            <div className="bg-[#063B5B]/60 text-white py-1.5 px-2 rounded-xl text-[10px] font-semibold flex items-center justify-center gap-1">
+                              <History className="w-3.5 h-3.5" />
+                              <span>Riwayat Poin</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3. Primary Mobile Action: Setor Kemasan CTA */}
+                        <div className="bg-white rounded-2xl p-3 flex items-center justify-between gap-2.5 border border-[#2E959F]/30 shadow-2xs">
+                          <div className="space-y-0.5 min-w-0">
+                            <span className="text-[9px] font-bold text-[#0472A2] uppercase tracking-wider block">
+                              Aksi Penyetoran
+                            </span>
+                            <div className="text-xs font-bold text-[#082F49]">Setor di Mesin RVM</div>
+                            <p className="text-[9.5px] text-[#5A7184] leading-snug">
+                              Pindai QR pada layar Smart RVM untuk inisiasi sesi setor botol &amp; kaleng.
+                            </p>
+                          </div>
+                          <div className="bg-[#0472A2] text-white px-2.5 py-2 rounded-xl flex items-center gap-1 text-[10px] font-bold shadow-2xs shrink-0">
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>Scan QR</span>
+                          </div>
+                        </div>
+
+                        {/* 4. Stat Grid: Kontribusi Anda */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between px-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A7184]">
+                              Kontribusi Anda
+                            </span>
+                            <span className="text-[10px] font-semibold text-[#0472A2] flex items-center gap-0.5">
+                              Lihat Dampak <ChevronRight className="w-3 h-3" />
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {MOCK_USER.totalPetCount}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Botol PET</span>
+                            </div>
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {MOCK_USER.totalAluCount}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Kaleng Alu</span>
+                            </div>
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {formatWeightKg(MOCK_USER.totalWeightKg)}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Total Berat</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 5. Recent Activity Preview */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between px-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A7184]">
+                              Aktivitas Terakhir
+                            </span>
+                            <span className="text-[10px] font-semibold text-[#0472A2]">Semua</span>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold font-mono text-[10px] shrink-0">
+                                  PET
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-bold text-[#082F49] truncate">
+                                    Botol Plastik PET
+                                  </div>
+                                  <span className="text-[9px] text-[#5A7184] block truncate">
+                                    Perpustakaan Pusat UNS · 14 Nov 2026, 18.15
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-[11px] font-bold font-mono text-[#0472A2] block">
+                                  +10 Poin
+                                </span>
+                                <span className="text-[9px] text-[#5A7184] flex items-center justify-end gap-0.5">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-[#0472A2]" /> Diterima
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold font-mono text-[10px] shrink-0">
+                                  ALU
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-bold text-[#082F49] truncate">
+                                    Kaleng Aluminium
+                                  </div>
+                                  <span className="text-[9px] text-[#5A7184] block truncate">
+                                    Perpustakaan Pusat UNS · 14 Nov 2026, 18.14
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-[11px] font-bold font-mono text-[#0472A2] block">
+                                  +20 Poin
+                                </span>
+                                <span className="text-[9px] text-[#5A7184] flex items-center justify-end gap-0.5">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-[#0472A2]" /> Diterima
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Mock Bottom Nav */}
-                      <div className="flex items-center justify-around border-t border-slate-100 pt-2 text-[10px] font-medium text-slate-500">
-                        <span className="text-[#0472A2] font-bold">Beranda</span>
-                        <span>Lokasi</span>
-                        <div className="w-9 h-9 -mt-4 rounded-full bg-gradient-to-br from-[#2E959F] to-[#0472A2] text-white flex items-center justify-center shadow-md">
-                          <QrCode className="w-4 h-4" />
+                      {/* Solid Native Mobile Tab Bar (Matches AppLayout BottomNav) */}
+                      <div className="bg-white border-t border-[#DCE6EC] px-3 pt-1 pb-2 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+                        <div className="flex items-center justify-between h-12">
+                          <div className="flex-1 flex flex-col items-center justify-center text-[#0472A2] font-bold">
+                            <Home className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] leading-none">Beranda</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <MapPin className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Lokasi</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center relative">
+                            <div className="relative -top-3.5 flex flex-col items-center">
+                              <div className="w-11 h-11 rounded-full flex items-center justify-center shadow-md ring-4 ring-white bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white">
+                                <QrCode className="w-5 h-5 stroke-[2.2]" />
+                              </div>
+                              <span className="text-[9px] font-extrabold tracking-wider mt-0.5 uppercase leading-none text-[#063B5B]">
+                                SETOR
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <Gift className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Reward</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <User className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Akun</span>
+                          </div>
                         </div>
-                        <span>Reward</span>
-                        <span>Akun</span>
+                        <div className="flex justify-center pt-1">
+                          <div className="w-24 h-1 rounded-full bg-slate-300" />
+                        </div>
                       </div>
                     </div>
                   </div>
