@@ -1,6 +1,6 @@
 # Plan 004: API Pengguna, Sesi QR Dinamis, Riwayat Transaksi, & Reward
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§4.1, §7.1–7.2, §7.5), `docs/prd.md` (§5 Epic 2, 3, 5), `docs/BRD-SIRKULA.md` (`BR-02`), `docs/openapi.json` (Tags: `Auth & Profile`, `Machines & Sessions`, `Rewards & Redemptions`)
 - **Acceptance Terkait:** `ACC-01`, `ACC-04`, `ACC-06`
 

@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- 13 Route Handler API pengguna, mesin publik, sesi QR dinamis, dan penukaran reward (Plan 004): `/api/v1/auth/register`, `/api/v1/users/me/*`, `/api/v1/machines(/\[id\])?`, `/api/v1/sessions/(claim|\[id\]|\[id\]/complete)`, `/api/v1/rewards`, dan `/api/v1/redemptions` beserta layanan domain di `src/server/services/{user,session,reward}-service.ts` dan test `tests/plan-004-user-apis.test.ts`.
 - Fondasi backend API & kontrak terpadu (Plan 003): `src/proxy.ts` verifikasi role `ADMIN`, `src/server/utils/{auth-guard,hmac,api-response,mappers}.ts`, skema validasi `zod` v4 (`src/server/validators/*`), penyatuan tipe `src/types/*` & `src/lib/sirkula/types.ts` (`CUP`, `physicalWeightG`, `AnomalyStatus`), dan unit test `tests/plan-003-core.test.ts`.
 - Migrasi hardening Supabase `supabase/migrations/003_security_and_contract_alignment.sql`: column-level RLS `machines`, helper *lazy expiration* `expire_stale_sessions`, RPC `update_redemption_status` (`REWARD_REFUND` anti-double-refund), guard transisi status & deduplikasi `WEIGHT_DEVIATION` pada `close_and_verify_batch`, serta penyelarasan tipe `weight_grams`/`wifi_rssi` terhadap `docs/openapi.json`.
 - Struktur `.agents/` (`plans/`, `rules/`, `executions/`, `workflows/`) untuk guardrail YAGNI V1, aturan stack Next.js 16.5 + Supabase + Bun, serta auto-enforcement SOP Git/PR/Deploy.

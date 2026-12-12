@@ -51,7 +51,7 @@
       "post": {
         "tags": ["Auth & Profile"],
         "summary": "Registrasi user baru",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "requestBody": {
           "required": true,
           "content": {
@@ -79,7 +79,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Ambil profil user aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -97,7 +97,7 @@
       "patch": {
         "tags": ["Auth & Profile"],
         "summary": "Perbarui profil user aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,
@@ -126,7 +126,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Ringkasan saldo poin, jumlah kategori sampah, dan transaksi terbaru user",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -145,7 +145,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Daftar riwayat transaksi setor user dengan filter dan paginasi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/StatusFilter" },
@@ -171,7 +171,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Detail transaksi setor milik user beserta 5-stage verification",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -194,7 +194,7 @@
       "get": {
         "tags": ["Auth & Profile", "Rewards & Redemptions"],
         "summary": "Daftar riwayat penukaran reward user beserta kode voucher",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -216,7 +216,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Daftar mesin RVM dan kapasitas wadah per kategori",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -238,7 +238,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Detail satu mesin RVM berdasarkan ID",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -260,7 +260,7 @@
       "post": {
         "tags": ["Machines & Sessions"],
         "summary": "Klaim sesi setor aktif pada mesin RVM via token QR dinamis atau kode manual",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,
@@ -290,7 +290,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Ambil status sesi aktif, daftar transaksi sesi, dan total poin sesi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -313,7 +313,7 @@
       "post": {
         "tags": ["Machines & Sessions"],
         "summary": "Akhiri sesi setor dari web app user (closed_reason = USER_BUTTON)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -337,7 +337,7 @@
       "get": {
         "tags": ["Rewards & Redemptions"],
         "summary": "Daftar katalog reward yang aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -359,7 +359,7 @@
       "post": {
         "tags": ["Rewards & Redemptions"],
         "summary": "Tukar poin dengan item reward (ACID atomic debit + generate voucher SRK-RWD-...)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,

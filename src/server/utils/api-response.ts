@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { unstable_rethrow } from 'next/navigation';
 import { ZodError, type z } from 'zod';
 import type { ErrorResponse } from '@/types';
 
@@ -88,6 +89,8 @@ function extractErrorMeta(err: unknown): { code?: string; message?: string } {
 }
 
 export function handleApiError(err: unknown) {
+  unstable_rethrow(err);
+
   if (err instanceof ApiError) {
     return errorResponse(err.status, err.code, err.message, err.details);
   }
