@@ -389,7 +389,7 @@
       "get": {
         "tags": ["Edge AIoT"],
         "summary": "Ambil sesi ACTIVE saat ini pada mesin RVM (atau null jika idle)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "responses": {
           "200": {
@@ -409,7 +409,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Tutup sesi setor dari sisi mesin (tombol fisik mesin atau idle timeout)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -442,7 +442,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Catat hasil pemilahan item dari Jetson (idempotent via idempotencyKey)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "requestBody": {
           "required": true,
@@ -472,7 +472,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Laporkan status kesehatan dan telemetri perangkat keras mesin RVM",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "requestBody": {
           "required": true,
@@ -1490,13 +1490,14 @@
         "properties": {
           "closedReason": {
             "type": "string",
-            "enum": ["MACHINE_BUTTON", "IDLE_TIMEOUT"]
+            "enum": ["MACHINE_BUTTON", "IDLE_TIMEOUT", "ADMIN_FORCE"]
           }
         }
       },
       "MachineTransactionRequest": {
         "type": "object",
         "required": [
+          "sessionId",
           "idempotencyKey",
           "materialType",
           "status",
@@ -1509,7 +1510,7 @@
           "machineTimestamp"
         ],
         "properties": {
-          "sessionId": { "type": "string", "format": "uuid", "nullable": true },
+          "sessionId": { "type": "string", "format": "uuid" },
           "idempotencyKey": { "type": "string" },
           "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
           "status": { "$ref": "#/components/schemas/TransactionStatus" },
