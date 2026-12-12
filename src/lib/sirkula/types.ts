@@ -1,4 +1,28 @@
-export type MaterialCategory = 'PET' | 'ALUMINUM' | 'UNKNOWN';
+import type {
+  MaterialCategory,
+  MachineStatus,
+  TransactionStatus,
+  BatchStatus,
+  AnomalySeverity,
+  AnomalyStatus,
+  SessionStep,
+  VerificationStages,
+  RewardCategory,
+  RedemptionStatus,
+} from '@/types';
+
+export type {
+  MaterialCategory,
+  MachineStatus,
+  TransactionStatus,
+  BatchStatus,
+  AnomalySeverity,
+  AnomalyStatus,
+  SessionStep,
+  VerificationStages,
+  RewardCategory,
+  RedemptionStatus,
+};
 
 export interface MaterialInfo {
   category: MaterialCategory;
@@ -8,10 +32,9 @@ export interface MaterialInfo {
   iconName: string;
 }
 
-export type MachineStatus = 'online' | 'warning' | 'offline' | 'maintenance';
-
 export interface RvmMachine {
   id: string;
+  machineCode?: string;
   name: string;
   zone: string;
   lat: number;
@@ -32,22 +55,18 @@ export interface RvmMachine {
   aluCount: number;
   aluCap: number;
   aluKg: number;
+  cupCount?: number;
+  cupCap?: number;
+  cupKg?: number;
   todayTx: number;
   uptimePct: number;
   address?: string;
   operatingHours?: string;
 }
 
-export type TransactionStatus =
-  | 'ACCEPTED'
-  | 'REJECTED'
-  | 'FAILED'
-  | 'PENDING'
-  | 'NEEDS_REVIEW'
-  | 'CANCELLED';
-
 export interface Transaction {
   id: string;
+  transactionCode?: string;
   sessionId: string;
   userId?: string;
   userName?: string;
@@ -65,13 +84,8 @@ export interface Transaction {
   modelVersion?: string;
   idempotencyKey?: string;
   rejectReason?: string;
-  verificationStages?: {
-    qrAuthorized: boolean;
-    aiInspected: boolean;
-    weightValidated: boolean;
-    actuatorConfirmed: boolean;
-    ledgerRecorded: boolean;
-  };
+  cycleDurationMs?: number;
+  verificationStages?: VerificationStages;
 }
 
 export interface RewardRule {
@@ -80,6 +94,8 @@ export interface RewardRule {
   name: string;
   pointsPerUnit: number;
   estMarketPricePerKg: number;
+  minWeightG?: number;
+  maxWeightG?: number;
   enabled: boolean;
   effectiveFrom: string;
 }
@@ -88,7 +104,7 @@ export interface RewardItem {
   id: string;
   title: string;
   description: string;
-  category: 'Voucher' | 'Food' | 'Merchandise' | 'E-Wallet';
+  category: RewardCategory;
   pointsRequired: number;
   imageUrl?: string;
   stock: number;
@@ -101,7 +117,7 @@ export interface RedemptionRecord {
   rewardId: string;
   rewardTitle: string;
   pointsSpent: number;
-  status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
+  status: RedemptionStatus;
   code?: string;
   createdAt: string;
 }
@@ -115,21 +131,11 @@ export interface UserProfile {
   totalTransactions: number;
   totalPetCount: number;
   totalAluCount: number;
+  totalCupCount?: number;
   totalWeightKg: number;
   avatarUrl?: string;
   joinedAt: string;
 }
-
-export type SessionStep =
-  | 'WAITING_INSERT'
-  | 'OBJECT_DETECTED'
-  | 'AI_INSPECTING'
-  | 'WEIGHT_MEASURING'
-  | 'VALIDATING'
-  | 'SORTING_ACTUATING'
-  | 'COMPLETED'
-  | 'REJECTED'
-  | 'FAILED';
 
 export interface DepositSession {
   id: string;
@@ -145,12 +151,15 @@ export interface DepositSession {
   errorMessage?: string;
 }
 
-export type BatchStatus = 'OPEN' | 'SEALED' | 'IN_TRANSIT' | 'DELIVERED';
-
 export interface MaterialBatch {
   id: string;
+  batchCode?: string;
   material: MaterialCategory;
   totalWeightKg: number;
+  machineTotalWeightG?: number;
+  physicalWeightG?: number | null;
+  weightDiffPct?: number | null;
+  isAnomaly?: boolean;
   containerCount: number;
   sourceMachineId: string;
   sourceMachineName: string;
@@ -162,8 +171,6 @@ export interface MaterialBatch {
   notes?: string;
 }
 
-export type AnomalySeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-
 export interface AnomalyEvent {
   id: string;
   code: string;
@@ -171,9 +178,11 @@ export interface AnomalyEvent {
   severity: AnomalySeverity;
   machineId: string;
   machineName: string;
+  batchId?: string | null;
+  transactionId?: string | null;
   description: string;
   occurredAt: string;
-  status: 'PENDING' | 'INVESTIGATING' | 'RESOLVED';
+  status: AnomalyStatus;
   actionStatus?: 'Dibuka' | 'Diproses' | 'Selesai';
   resolvedAt?: string;
   notes?: string;
