@@ -181,14 +181,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       <aside className={`app-sidebar ${mobileMenuOpen ? 'open' : ''}`} id="app-sidebar">
         <div className="sidebar-header">
           <img
-            src="/logo/logo%20sirkula%20-%201x1.svg"
-            alt="Logo Sirkula"
-            className="brand-logo bg-white p-0.5 object-contain"
+            src="/logo/sirkula-logo-full.svg"
+            alt="Sirkula"
+            className="h-9 w-auto object-contain dark:bg-white/95 dark:px-2 dark:py-0.5 dark:rounded-lg"
           />
-          <div className="brand-text">
-            <span className="brand-name">Sirkula Intelligence</span>
-            <span className="brand-sub">Admin &amp; Material Hub</span>
-          </div>
         </div>
 
         <div className="sidebar-content">
