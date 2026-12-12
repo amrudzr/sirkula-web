@@ -1,6 +1,6 @@
 # Plan 006: API Admin Dashboard, Batch `physical_weight_g` (`≤ 5%`), Anomali, & CSV
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§5.5, §6.4, §7.4, §9.1), `docs/prd.md` (§5 Epic 6, §7.3), `docs/BRD-SIRKULA.md` (`BR-03`, §8.2#5–6), `docs/WorkSheet-SirkuLarp.md` (L2 B–D, L4 A), `docs/openapi.json` (Tag: `Admin Dashboard`)
 - **Acceptance Terkait:** `ACC-01`, `ACC-03`, `ACC-04`, `TKT 3b/4`
 

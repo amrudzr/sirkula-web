@@ -501,7 +501,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Metrik agregat dashboard admin (kg/unit kategori, clean recycling rate, tren 14 hari, transaksi terbaru)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -521,7 +521,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Statistik material riil sensor (unit/kg), akurasi CV, dan breakdown penolakan",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -541,7 +541,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh mesin RVM beserta telemetri lengkap untuk admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -564,7 +564,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Ubah status mesin atau reset counter wadah mesin oleh admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -597,7 +597,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh transaksi untuk admin dengan pencarian, filter, dan paginasi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/SearchFilter" },
@@ -624,7 +624,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Ekspor transaksi ke file CSV",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -644,7 +644,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar rule poin dinamis per kategori material",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -665,7 +665,7 @@
       "put": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui konfigurasi poin, estimasi harga pasar per kg, dan batas berat secara batch",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -701,7 +701,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Aktifkan atau nonaktifkan satu rule poin kategori",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -733,7 +733,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh katalog reward untuk admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -754,7 +754,7 @@
       "post": {
         "tags": ["Admin Dashboard"],
         "summary": "Tambah item reward baru ke katalog",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -784,7 +784,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui detail, poin, stok, atau status aktif item reward",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -816,7 +816,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Ubah status penukaran voucher (COMPLETED atau CANCELLED)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -849,7 +849,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar batch sampah dan mesin prioritas penjemputan (>= 60% kapasitas)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -867,7 +867,7 @@
       "post": {
         "tags": ["Admin Dashboard"],
         "summary": "Buat batch logistik baru untuk wadah mesin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -898,7 +898,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Update status batch atau input physicalWeightG (memicu RPC close_and_verify_batch & flag anomali jika selisih > 5%)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -931,7 +931,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar kejadian anomali dan selisih berat batch",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/AnomalyStatusFilter" },
@@ -958,7 +958,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui status investigasi dan catatan anomali",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
