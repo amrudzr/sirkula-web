@@ -1,6 +1,6 @@
 # Plan 002: Skema Database Supabase, Zero-Trust RLS, RPC Atomik, & Seed
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§5.5, §6.1–6.4), `docs/BRD-SIRKULA.md` (`BR-01..03`, §8.2), `docs/prd.md` (§4, §6.3, §7.3#1), `docs/WorkSheet-SirkuLarp.md` (L2 B/D)
 - **Acceptance Terkait:** `ACC-01`, `ACC-03`, `ACC-04`, `ACC-06`
 

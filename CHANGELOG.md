@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Migrasi hardening Supabase `supabase/migrations/003_security_and_contract_alignment.sql`: column-level RLS `machines`, helper *lazy expiration* `expire_stale_sessions`, RPC `update_redemption_status` (`REWARD_REFUND` anti-double-refund), guard transisi status & deduplikasi `WEIGHT_DEVIATION` pada `close_and_verify_batch`, serta penyelarasan tipe `weight_grams`/`wifi_rssi` terhadap `docs/openapi.json`.
 - Struktur `.agents/` (`plans/`, `rules/`, `executions/`, `workflows/`) untuk guardrail YAGNI V1, aturan stack Next.js 16.5 + Supabase + Bun, serta auto-enforcement SOP Git/PR/Deploy.
 - Template Pull Request `.github/PULL_REQUEST_TEMPLATE.md` dengan metadata wajib `--label` dan `--assignee` serta checklist pre-push lokal.
 - Dokumentasi proyek root: `CHANGELOG.md`, `RELEASE_NOTES.md`, `LICENSE` (All Rights Reserved — Tim SirkuLarp UNS), dan pembaruan `README.md` lengkap dengan diagram Mermaid.
