@@ -1,6 +1,6 @@
 # Plan 001: SIRKULA V1 Delivery Roadmap
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/prd.md`, `docs/BRD-SIRKULA.md`, `docs/ARCHITECTURE.md`, `docs/WorkSheet-SirkuLarp.md`, `docs/openapi.json`
 - **Target Tingkat Kesiapterapan:** `TKT 2` → `TKT 3b` (validasi terpadu) → `TKT 4` (uji lingkungan relevan / Demo Day)
 

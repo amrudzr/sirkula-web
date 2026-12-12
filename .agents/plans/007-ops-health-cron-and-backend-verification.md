@@ -1,6 +1,6 @@
 # Plan 007: Operasional Keep-Alive Cron, Keandalan Serverless, & Verifikasi `ACC-01..07`
 
-- **Status:** `APPROVED`
+- **Status:** `DONE`
 - **Referensi:** `docs/ARCHITECTURE.md` (§7.4, §8.1–8.3, §9.1–9.3), `docs/prd.md` (§6, §7.2), `docs/BRD-SIRKULA.md` (§3, §9), `docs/WorkSheet-SirkuLarp.md` (L2 D, L4 A, L5 A#4), `docs/openapi.json` (Tag: `System`)
 - **Acceptance Terkait:** `ACC-01`, `ACC-02`, `ACC-03`, `ACC-04`, `ACC-05`, `ACC-06`, `ACC-07`, `TKT 3b` → `TKT 4`
 
