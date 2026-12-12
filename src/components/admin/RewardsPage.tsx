@@ -22,10 +22,12 @@ export const RewardsPage: React.FC = () => {
   const [simOpsCost, setSimOpsCost] = useState<number>(350000);
   const [simCsrSupport, setSimCsrSupport] = useState<number>(500000);
 
-  const petPricePerKg = editableRules['RULE-PET']?.price || 3800;
-  const aluPricePerKg = editableRules['RULE-ALU']?.price || 14500;
-  const petPointsPerUnit = editableRules['RULE-PET']?.points || 10;
-  const aluPointsPerUnit = editableRules['RULE-ALU']?.points || 20;
+  const petRule = rewardRules.find((r) => r.material === 'PET');
+  const aluRule = rewardRules.find((r) => r.material === 'ALUMINUM');
+  const petPricePerKg = (petRule ? editableRules[petRule.id]?.price : undefined) ?? 3800;
+  const aluPricePerKg = (aluRule ? editableRules[aluRule.id]?.price : undefined) ?? 14500;
+  const petPointsPerUnit = (petRule ? editableRules[petRule.id]?.points : undefined) ?? 10;
+  const aluPointsPerUnit = (aluRule ? editableRules[aluRule.id]?.points : undefined) ?? 20;
   const pointNominalValueRp = 10;
 
   const estPetKg = simPetUnits * 0.02;
@@ -148,7 +150,15 @@ export const RewardsPage: React.FC = () => {
                     </td>
 
                     <td className="px-5 py-4 font-mono text-slate-600 dark:text-slate-300">
-                      {rule.material === 'PET' ? '12g – 35g' : '11g – 25g'}
+                      {rule.minWeightG !== undefined && rule.maxWeightG !== undefined
+                        ? `${rule.minWeightG}g – ${rule.maxWeightG}g`
+                        : rule.material === 'PET'
+                          ? '12g – 45g'
+                          : rule.material === 'ALUMINUM'
+                            ? '10g – 30g'
+                            : rule.material === 'CUP'
+                              ? '4g – 25g'
+                              : '0g – 5000g'}
                     </td>
 
                     <td className="px-5 py-4">
