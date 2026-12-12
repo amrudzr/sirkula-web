@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createAdminSupabaseClient } from '@/server/supabase/admin';
+import { constantTimeEqual } from '@/server/utils/hmac';
 
 function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
@@ -12,11 +13,35 @@ function isSupabaseConfigured(): boolean {
   );
 }
 
+function isAuthorizedCronRequest(request: NextRequest): boolean {
+  const authHeader = request.headers.get('authorization');
+  const cronSecret = process.env.CRON_SECRET ?? '';
+  const hasConfiguredSecret =
+    cronSecret.length > 0 && !cronSecret.startsWith('replace-with-');
+
+  if (!authHeader || !hasConfiguredSecret) {
+    return true;
+  }
+
+  const expected = `Bearer ${cronSecret}`;
+  return constantTimeEqual(authHeader.trim(), expected);
+}
+
 /**
  * Health check & Supabase Free Tier 7-day auto-pause keep-alive endpoint.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const timestamp = new Date().toISOString();
+
+  if (!isAuthorizedCronRequest(request)) {
+    return NextResponse.json(
+      {
+        error: 'UNAUTHORIZED',
+        message: 'Token Authorization CRON_SECRET tidak valid.',
+      },
+      { status: 401 }
+    );
+  }
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -35,7 +60,7 @@ export async function GET() {
 
     if (error) {
       return NextResponse.json(
-        { status: 'degraded', error: error.message, timestamp },
+        { status: 'degraded', message: error.message, timestamp },
         { status: 503 }
       );
     }
@@ -48,7 +73,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: 'error',
-        error: err instanceof Error ? err.message : 'Unknown error',
+        message: err instanceof Error ? err.message : 'Unknown error',
         timestamp,
       },
       { status: 500 }
