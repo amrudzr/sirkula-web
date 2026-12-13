@@ -2,7 +2,8 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
   Cpu,
@@ -156,9 +157,24 @@ function TopbarBreadcrumb() {
 }
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const router = useRouter();
   const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsSigningOut(true);
+    try {
+      if (isSupabaseBrowserConfigured()) {
+        const supabase = createBrowserSupabaseClient();
+        await supabase.auth.signOut();
+      }
+    } finally {
+      router.refresh();
+      router.push('/admin/login');
+    }
+  };
 
   const openAnomalies = anomalies.filter(
     (a) => a.actionStatus === 'Dibuka' || (a.status && a.status !== 'RESOLVED')
@@ -205,9 +221,16 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <div className="admin-role">admin@sirkula.id</div>
             </div>
           </div>
-          <Link href="/admin" className="btn btn-ghost btn-icon" title="Keluar ke halaman Login">
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isSigningOut}
+            className="btn btn-ghost btn-icon"
+            title="Keluar dari sesi Admin"
+            aria-label="Keluar"
+          >
             <LogOut size={16} />
-          </Link>
+          </button>
         </div>
       </aside>
 

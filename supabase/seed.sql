@@ -1,8 +1,16 @@
 -- SIRKULA V1 — Initial Seed Data (Prototype Machine RVM-UNS-01, Dynamic Point Rules, Initial Rewards)
--- Catatan: Nilai default point rules dan katalog reward dapat langsung diubah melalui Admin Dashboard (/admin/reward).
+-- Catatan:
+-- 1. Nilai default point rules dan katalog reward dapat langsung diubah melalui Admin Dashboard (/admin/reward).
+-- 2. Untuk produksi, WAJIB rotasi api_key_hash dan qr_hmac_secret_enc setelah seed dijalankan:
+--    UPDATE public.machines
+--    SET api_key_hash = encode(extensions.digest('<MACHINE_KEY_PROD>', 'sha256'), 'hex'),
+--        qr_hmac_secret_enc = '<QR_HMAC_SECRET_PROD>'
+--    WHERE machine_code = 'RVM-UNS-01';
+
+SET search_path = public, extensions;
 
 -- 1. Prototype Machine RVM-UNS-01 (Sekolah Vokasi / Pusat Kampus UNS)
--- api_key_hash = sha256('dev-machine-key-rvm-uns-01'), qr_hmac_secret_enc = 'dev-qr-hmac-secret-rvm-uns-01'
+-- Dev placeholder: api_key_hash = sha256('dev-machine-key-rvm-uns-01'), qr_hmac_secret_enc = 'dev-qr-hmac-secret-rvm-uns-01'
 INSERT INTO public.machines (
   machine_code, name, zone, address, lat, lng, status, is_mvp,
   pet_cap, alu_cap, cup_cap, api_key_hash, qr_hmac_secret_enc
@@ -35,10 +43,15 @@ VALUES
   ('UNKNOWN', 'Objek Ditolak / Kontaminasi', 0, 0, 0, 5000, TRUE)
 ON CONFLICT (material_type) DO NOTHING;
 
--- 3. Initial Demo Reward Catalog
+-- 3. Initial Demo Reward Catalog (idempotent by title)
 INSERT INTO public.rewards (title, description, category, points_cost, stock, is_active)
-VALUES
-  ('Voucher Kantin UNS Rp10.000', 'Berlaku untuk pembelian makanan dan minuman di tenant Kantin Pusat UNS.', 'Food', 100, 50, TRUE),
-  ('Voucher Fotokopi & Print Rp5.000', 'Voucher cetak dokumen di Koperasi Mahasiswa UNS.', 'Voucher', 50, 100, TRUE),
-  ('Tumbler Sirkula Edisi Terbatas', 'Tumbler stainless ramah lingkungan dari program pilot UNS.', 'Merchandise', 250, 20, TRUE)
-ON CONFLICT DO NOTHING;
+SELECT v.title, v.description, v.category, v.points_cost, v.stock, v.is_active
+FROM (
+  VALUES
+    ('Voucher Kantin UNS Rp10.000', 'Berlaku untuk pembelian makanan dan minuman di tenant Kantin Pusat UNS.', 'Food', 100, 50, TRUE),
+    ('Voucher Fotokopi & Print Rp5.000', 'Voucher cetak dokumen di Koperasi Mahasiswa UNS.', 'Voucher', 50, 100, TRUE),
+    ('Tumbler Sirkula Edisi Terbatas', 'Tumbler stainless ramah lingkungan dari program pilot UNS.', 'Merchandise', 250, 20, TRUE)
+) AS v(title, description, category, points_cost, stock, is_active)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.rewards r WHERE r.title = v.title
+);

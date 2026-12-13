@@ -216,7 +216,7 @@ export const AnomaliesPage: React.FC = () => {
                       </td>
 
                       <td className="px-5 py-4">
-                        {actionStatus === 'Selesai' && (
+                        {anom.status === 'RESOLVED' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2.5 py-1 text-[11px] font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                             <CheckCircle2 className="h-3 w-3" />
                             RESOLVED
@@ -241,7 +241,7 @@ export const AnomaliesPage: React.FC = () => {
                           {anom.status !== 'RESOLVED' ? (
                             <button
                               type="button"
-                              onClick={() => handleStatusChange(anom.id, 'Selesai')}
+                              onClick={() => handleStatusChange(anom.id, 'RESOLVED')}
                               className="rounded-md bg-[#0472A2] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#004DA1]"
                             >
                               Tandai Selesai
