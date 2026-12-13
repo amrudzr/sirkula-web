@@ -1,20 +1,19 @@
-# Release Notes — SIRKULA V1 (`v0.1.0`)
+# Release Notes — SIRKULA V1 (`v0.2.0`)
 
-**Tanggal:** 11 Desember 2026  
+**Tanggal:** 14 Desember 2026  
 **Tim:** SirkuLarp — Universitas Sebelas Maret (UNS)  
-**Target Kesiapterapan:** `TKT 2` → `TKT 3b` → `TKT 4` (Demo Day)
+**Target Kesiapterapan:** `TKT 2` → `TKT 3b` (terverifikasi backend + Supabase live) → `TKT 4` (Demo Day)
 
-## Highlights `v0.1.0`
-- **Frontend UI V1 Tersedia:** Landing page, antarmuka pengguna (`/app`, `/app/scan`, `/app/session/[id]`, `/app/transaction/[id]`, `/app/reward/history`), dan dashboard admin (`/admin/login`, `/admin/dashboard`, mesin, transaksi, pengumpulan, peta, reward, analitik, anomali) telah terpasang.
-- **Standarisasi Toolchain & SOP Kolaborasi:** Seluruh alur kerja resmi menggunakan **Bun** (`bun.lock`), dilengkapi `.agents/` (rules YAGNI, workflow commit/PR/release otomatis, execution log TKT) dan `.github/PULL_REQUEST_TEMPLATE.md`.
-- **Perbaikan Guard Auth Admin:** `src/proxy.ts` kini melindungi `/admin` dan sub-rutenya dengan redirect konsisten ke `/admin/login`.
+## Highlights `v0.2.0`
+- **Backend API Lengkap (`33` Path / `37` Operasi HTTP):** Seluruh Route Handler `/api/v1/*` untuk User, Sesi QR Dinamis (`M01.<ts36>.<hmac8>`), Edge AIoT (`X-Machine-Code`/`X-Machine-Key` + `Idempotency-Key`), Admin Dashboard, ekspor CSV audit `TKT 3b/4`, serta Cron Keep-Alive `/api/v1/health` telah diimplementasikan dan lulus `25` unit test (`217` assertions).
+- **Database Supabase Cloud (`ap-southeast-1`) & Zero-Trust RLS:** Skema 10 tabel (`001`–`003` + `seed.sql`) aktif dengan column-level RLS pada `machines`, 4 RPC atomik (`record_machine_deposit`, `close_and_verify_batch` ≤ 5% deviasi, `redeem_reward`, `update_redemption_status`), serta publikasi Supabase Realtime (`deposit_sessions`, `point_ledger`, `anomaly_events`).
+- **Supabase Auth Terpasang di UI:** Alur login, registrasi, role guard `ADMIN`, dan logout pada `/login`, `/register`, `/app/profil`, `/admin/login`, dan `AdminLayout` kini terhubung ke Supabase Auth + `src/proxy.ts` (bebas *redirect loop*).
+- **Deployment Produksi Vercel (`sin1`) + Supabase Cloud:** Ter-deploy di `https://sirkula-web-pi.vercel.app` dengan region `sin1` sejajar Supabase Singapore (`ap-southeast-1`) dan cron harian `0 3 * * *`.
 
-## Catatan Deployment (Vercel + Supabase)
-- Gunakan `bun install` dan `bun run build` pada build setting Vercel (tanpa GitHub Actions CI terpisah; pre-push gate dijalankan lokal sebelum PR).
-- Pastikan variabel environment produksi di Vercel sesuai `.env.example` (`SUPABASE_SERVICE_ROLE_KEY`, `MACHINE_API_KEYS`, `QR_HMAC_SECRETS`, dan `CRON_SECRET` terpasang untuk cron `vercel.json`).
+## Catatan Environment & Keamanan
+- Kredensial produksi (`SUPABASE_SERVICE_ROLE_KEY`, `MACHINE_API_KEYS`, `QR_HMAC_SECRETS`, `CRON_SECRET`) tersimpan sebagai *sensitive server-only environment variables* di Vercel dan hash/secret mesin `RVM-UNS-01` telah dirotasi di database.
+- Pembuatan akun `ADMIN` pertama dapat dilakukan via `/register` lalu mempromosikan kolom `profiles.role = 'ADMIN'` di Supabase SQL Editor.
 
-## Item Konfirmasi Tim & Bottleneck Menuju Fase Berikutnya (`TKT 3b/4`)
-1. **Kategori `CUP` & Berat Fisik Batch:** Tipe UI saat ini baru memuat `'PET' | 'ALUMINUM' | 'UNKNOWN'`; perlu sinkronisasi `CUP` dan input `physical_weight_g` (*Admin-Only*) saat close batch agar selaras dengan `docs/ARCHITECTURE.md`.
-2. **Migrasi Data Mock → Supabase & `/api/v1/*`:** Halaman user/admin masih memakai data mock (`src/lib/sirkula/mockData.ts`, `adminStore.ts`) dan route handler `/api/v1/*` serta file migrasi SQL Supabase belum dibuat.
-3. **Finalisasi Parameter `TBD`:** Konfirmasi skema tabel poin per material, mekanisme OTP/QR Jetson fisik, dan katalog reward V1 sebelum Demo Day.
-
+## Tindak Lanjut Fase 3 & Uji Lapangan (`TKT 4`)
+1. **Wiring Data UI User & Admin:** Mengganti sisa pembacaan `mockData.ts` & `adminStore.ts` pada 12 halaman User/Admin dengan fetch ke `/api/v1/*` + Realtime 5-stage (`SessionPage`).
+2. **Uji Hardware Fisik (`ACC-01..07`):** Pengujian integrasi `NVIDIA Jetson` + `ESP32 DevKit V1` (`HX711`, `LJ12A3`, `DS3218`, `MG996R`, `ILI9341`) ke endpoint produksi.
