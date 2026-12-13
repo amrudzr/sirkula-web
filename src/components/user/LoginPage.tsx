@@ -3,16 +3,52 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
-  const [email, setEmail] = useState('budi.santoso@student.uns.ac.id');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/app');
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      if (!isSupabaseBrowserConfigured()) {
+        router.push('/app');
+        return;
+      }
+
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (error) {
+        const lower = error.message.toLowerCase();
+        if (lower.includes('invalid login credentials')) {
+          setErrorMessage('Email atau kata sandi tidak cocok. Periksa kembali akun Anda.');
+        } else {
+          setErrorMessage(error.message);
+        }
+        return;
+      }
+
+      router.refresh();
+      router.push('/app');
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Gagal masuk ke akun. Coba beberapa saat lagi.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -36,7 +72,7 @@ export const LoginPage: React.FC = () => {
         <div className="pt-4 space-y-1">
           <h2 className="text-xl font-black text-foreground">Selamat Datang 👋</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Masuk untuk menyetor botol PET &amp; kaleng aluminium di Smart RVM Sirkula.
+            Masuk untuk menyetor botol PET, kaleng aluminium, &amp; plastik cup di Smart RVM Sirkula.
           </p>
         </div>
       </div>
@@ -44,14 +80,27 @@ export const LoginPage: React.FC = () => {
       {/* Main Solid Form (No glassmorphism) */}
       <div className="my-auto py-6">
         <form onSubmit={handleLogin} className="space-y-4">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="bg-destructive-soft border border-destructive/30 p-3 rounded-xl text-xs text-destructive flex items-start gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground block">
-              Email / No. Ponsel Terdaftar
+            <label htmlFor="user-login-email" className="text-xs font-semibold text-foreground block">
+              Alamat Email Terdaftar
             </label>
             <input
-              type="text"
+              id="user-login-email"
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@student.uns.ac.id"
+              autoComplete="email"
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
@@ -59,31 +108,39 @@ export const LoginPage: React.FC = () => {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-foreground block">Kata Sandi</label>
-              <span className="text-[11px] text-primary font-medium hover:underline cursor-pointer">
-                Lupa Sandi?
-              </span>
+              <label
+                htmlFor="user-login-password"
+                className="text-xs font-semibold text-foreground block"
+              >
+                Kata Sandi
+              </label>
             </div>
             <input
+              id="user-login-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan kata sandi"
+              autoComplete="current-password"
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
           </div>
 
-          {/* Quick Demo Info Pill */}
-          <div className="bg-primary-soft/50 border border-primary/20 p-3 rounded-xl text-[11px] text-primary flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Mode Demo: Langsung klik tombol masuk untuk mencoba aplikasi.</span>
-          </div>
-
           <button
             type="submit"
-            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2"
+            disabled={isSubmitting}
+            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            Masuk ke Aplikasi <ArrowRight className="w-4 h-4" />
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
+              </>
+            ) : (
+              <>
+                Masuk ke Aplikasi <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 

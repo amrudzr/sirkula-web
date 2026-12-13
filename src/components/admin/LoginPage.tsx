@@ -1,22 +1,79 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon, AlertCircle } from 'lucide-react';
 import { useAdmin } from './AdminContext';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
+
+const subscribeNoop = () => () => {};
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
   const { theme, toggleTheme, showToast } = useAdmin();
 
-  const [email, setEmail] = useState('admin@sirkula.id');
-  const [password, setPassword] = useState('sirkula2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [zone, setZone] = useState('uns');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const isForbiddenRedirect = useSyncExternalStore(
+    subscribeNoop,
+    () => new URLSearchParams(window.location.search).get('error') === 'forbidden',
+    () => false
+  );
+
+  const displayedError =
+    errorMessage ??
+    (isForbiddenRedirect
+      ? 'Akses ditolak. Akun yang digunakan tidak memiliki hak akses ADMIN.'
+      : null);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast('Masuk Berhasil', 'Selamat datang di Panel Sirkula Intelligence.', 'success');
-    router.push('/admin/dashboard');
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      if (!isSupabaseBrowserConfigured()) {
+        showToast('Masuk Berhasil', 'Mode pratinjau lokal (Supabase belum terkonfigurasi).', 'success');
+        router.push('/admin/dashboard');
+        return;
+      }
+
+      const supabase = createBrowserSupabaseClient();
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (authError) {
+        setErrorMessage('Email atau kata sandi operator salah.');
+        showToast('Gagal Masuk', 'Email atau kata sandi operator tidak valid.', 'error');
+        return;
+      }
+
+      const meRes = await fetch('/api/v1/users/me', { cache: 'no-store' });
+      const meData = (await meRes.json().catch(() => null)) as { role?: string } | null;
+
+      if (!meRes.ok || meData?.role !== 'ADMIN') {
+        await supabase.auth.signOut();
+        setErrorMessage('Akun ini tidak memiliki role ADMIN.');
+        showToast('Akses Ditolak', 'Hanya akun operator ADMIN yang diizinkan.', 'error');
+        return;
+      }
+
+      showToast('Masuk Berhasil', 'Selamat datang di Panel Sirkula Intelligence.', 'success');
+      router.refresh();
+      router.push('/admin/dashboard');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Gagal masuk ke dashboard admin.';
+      setErrorMessage(msg);
+      showToast('Terjadi Kesalahan', msg, 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -48,8 +105,8 @@ export const LoginPage: React.FC = () => {
           </h1>
           <p className="showcase-lead">
             Panel kendali terpadu untuk memantau unit Smart Reverse Vending Machine (RVM),
-            memverifikasi penerimaan botol PET &amp; kaleng aluminium berbasis AI + sensor fisik,
-            serta mengelola keterlacakan penyaluran material.
+            memverifikasi penerimaan botol PET, kaleng aluminium, &amp; plastik cup berbasis AI +
+            sensor fisik, serta mengelola keterlacakan penyaluran material.
           </p>
 
           <div className="pillar-grid">
@@ -74,7 +131,8 @@ export const LoginPage: React.FC = () => {
                 <Coins size={14} /> Valuasi Terukur
               </div>
               <div className="pillar-desc">
-                Aturan insentif PET &amp; Aluminium yang diselaraskan terhadap margin operasional.
+                Aturan insentif PET, Aluminium, &amp; Cup yang diselaraskan terhadap margin
+                operasional.
               </div>
             </div>
             <div className="pillar-item">
@@ -89,8 +147,8 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="showcase-bottom row-between text-xs text-muted">
-          <span>Fokus Prototipe MVP: Botol Plastik PET &amp; Kaleng Aluminium</span>
-          <span className="mono">v0.9-prototype</span>
+          <span>Fokus Prototipe V1: Botol PET, Kaleng Aluminium &amp; Plastik Cup</span>
+          <span className="mono">v1.0-production</span>
         </div>
       </aside>
 
@@ -115,14 +173,34 @@ export const LoginPage: React.FC = () => {
                 Masuk ke Panel Pengelola
               </h2>
               <p className="card-description">
-                Gunakan akun operator Sirkula untuk mengakses dashboard pemantauan mesin dan
-                transaksi.
+                Gunakan akun operator Sirkula ber-role ADMIN untuk mengakses dashboard pemantauan
+                mesin dan transaksi.
               </p>
             </div>
           </div>
 
           <div className="card-content pt">
             <form onSubmit={handleLogin} className="stack">
+              {displayedError && (
+                <div
+                  role="alert"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.5rem',
+                    padding: '0.75rem',
+                    borderRadius: '0.5rem',
+                    backgroundColor: 'hsl(var(--destructive) / 0.1)',
+                    border: '1px solid hsl(var(--destructive) / 0.3)',
+                    color: 'hsl(var(--destructive))',
+                    fontSize: '0.75rem',
+                  }}
+                >
+                  <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                  <span>{displayedError}</span>
+                </div>
+              )}
+
               <div className="field">
                 <label className="label" htmlFor="email">
                   Email Operator
@@ -133,6 +211,8 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@sirkula.id"
+                  autoComplete="email"
                   required
                 />
               </div>
@@ -142,7 +222,7 @@ export const LoginPage: React.FC = () => {
                   <label className="label" htmlFor="password">
                     Kata Sandi
                   </label>
-                  <span className="text-xs text-muted">Sesi Prototipe</span>
+                  <span className="text-xs text-muted">Supabase Auth</span>
                 </div>
                 <input
                   className="input"
@@ -150,6 +230,8 @@ export const LoginPage: React.FC = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  autoComplete="current-password"
                   required
                 />
               </div>
@@ -164,23 +246,24 @@ export const LoginPage: React.FC = () => {
                   value={zone}
                   onChange={(e) => setZone(e.target.value)}
                 >
-                  <option value="uns">Klaster Kampus UNS Kentingan (MVP)</option>
+                  <option value="uns">Klaster Kampus UNS Kentingan (V1)</option>
                 </select>
               </div>
 
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: '0.25rem' }}
               >
-                <span>Masuk ke Dashboard</span>
+                <span>{isSubmitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}</span>
                 <ArrowRight size={14} />
               </button>
             </form>
           </div>
 
           <div className="card-footer" style={{ justifyContent: 'center', textAlign: 'center' }}>
-            <span>Prototipe antarmuka untuk dokumentasi proposal — tanpa autentikasi eksternal.</span>
+            <span>Akses terbatas untuk Operator / Admin SIRKULA terverifikasi.</span>
           </div>
         </div>
       </main>

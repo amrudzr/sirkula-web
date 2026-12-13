@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MOCK_USER } from '@/lib/sirkula/mockData';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import { Mail, Phone, HelpCircle, Shield, LogOut, ChevronRight, Moon, Sun } from 'lucide-react';
 
 function subscribeThemeClass(callback: () => void) {
@@ -19,11 +20,25 @@ function subscribeThemeClass(callback: () => void) {
 export const ProfilePage: React.FC = () => {
   const user = MOCK_USER;
   const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const isDark = useSyncExternalStore(
     subscribeThemeClass,
     () => document.documentElement.classList.contains('dark'),
     () => false
   );
+
+  const handleLogout = async () => {
+    setIsSigningOut(true);
+    try {
+      if (isSupabaseBrowserConfigured()) {
+        const supabase = createBrowserSupabaseClient();
+        await supabase.auth.signOut();
+      }
+    } finally {
+      router.refresh();
+      router.push('/login');
+    }
+  };
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -134,10 +149,12 @@ export const ProfilePage: React.FC = () => {
 
       {/* Solid Logout Button */}
       <button
-        onClick={() => router.push('/login')}
-        className="w-full bg-destructive-soft text-destructive hover:bg-destructive/10 font-bold text-xs py-3 rounded-xl border border-destructive/20 transition flex items-center justify-center gap-2"
+        type="button"
+        onClick={handleLogout}
+        disabled={isSigningOut}
+        className="w-full bg-destructive-soft text-destructive hover:bg-destructive/10 font-bold text-xs py-3 rounded-xl border border-destructive/20 transition flex items-center justify-center gap-2 disabled:opacity-60"
       >
-        <LogOut className="w-4 h-4" /> Keluar dari Akun Demo
+        <LogOut className="w-4 h-4" /> {isSigningOut ? 'Keluar...' : 'Keluar dari Akun'}
       </button>
     </div>
   );
