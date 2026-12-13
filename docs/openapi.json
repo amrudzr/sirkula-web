@@ -51,7 +51,7 @@
       "post": {
         "tags": ["Auth & Profile"],
         "summary": "Registrasi user baru",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "requestBody": {
           "required": true,
           "content": {
@@ -79,7 +79,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Ambil profil user aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -97,7 +97,7 @@
       "patch": {
         "tags": ["Auth & Profile"],
         "summary": "Perbarui profil user aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,
@@ -126,7 +126,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Ringkasan saldo poin, jumlah kategori sampah, dan transaksi terbaru user",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -145,7 +145,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Daftar riwayat transaksi setor user dengan filter dan paginasi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/StatusFilter" },
@@ -171,7 +171,7 @@
       "get": {
         "tags": ["Auth & Profile"],
         "summary": "Detail transaksi setor milik user beserta 5-stage verification",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -194,7 +194,7 @@
       "get": {
         "tags": ["Auth & Profile", "Rewards & Redemptions"],
         "summary": "Daftar riwayat penukaran reward user beserta kode voucher",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -216,7 +216,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Daftar mesin RVM dan kapasitas wadah per kategori",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -238,7 +238,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Detail satu mesin RVM berdasarkan ID",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -260,7 +260,7 @@
       "post": {
         "tags": ["Machines & Sessions"],
         "summary": "Klaim sesi setor aktif pada mesin RVM via token QR dinamis atau kode manual",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,
@@ -290,7 +290,7 @@
       "get": {
         "tags": ["Machines & Sessions"],
         "summary": "Ambil status sesi aktif, daftar transaksi sesi, dan total poin sesi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -313,7 +313,7 @@
       "post": {
         "tags": ["Machines & Sessions"],
         "summary": "Akhiri sesi setor dari web app user (closed_reason = USER_BUTTON)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -337,7 +337,7 @@
       "get": {
         "tags": ["Rewards & Redemptions"],
         "summary": "Daftar katalog reward yang aktif",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "responses": {
           "200": {
@@ -359,7 +359,7 @@
       "post": {
         "tags": ["Rewards & Redemptions"],
         "summary": "Tukar poin dengan item reward (ACID atomic debit + generate voucher SRK-RWD-...)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseUserCookie": [] }],
         "requestBody": {
           "required": true,
@@ -389,7 +389,7 @@
       "get": {
         "tags": ["Edge AIoT"],
         "summary": "Ambil sesi ACTIVE saat ini pada mesin RVM (atau null jika idle)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "responses": {
           "200": {
@@ -409,7 +409,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Tutup sesi setor dari sisi mesin (tombol fisik mesin atau idle timeout)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -442,7 +442,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Catat hasil pemilahan item dari Jetson (idempotent via idempotencyKey)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "requestBody": {
           "required": true,
@@ -472,7 +472,7 @@
       "post": {
         "tags": ["Edge AIoT"],
         "summary": "Laporkan status kesehatan dan telemetri perangkat keras mesin RVM",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "MachineCodeAuth": [], "MachineKeyAuth": [] }],
         "requestBody": {
           "required": true,
@@ -501,7 +501,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Metrik agregat dashboard admin (kg/unit kategori, clean recycling rate, tren 14 hari, transaksi terbaru)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -521,7 +521,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Statistik material riil sensor (unit/kg), akurasi CV, dan breakdown penolakan",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -541,7 +541,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh mesin RVM beserta telemetri lengkap untuk admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -564,7 +564,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Ubah status mesin atau reset counter wadah mesin oleh admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -597,7 +597,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh transaksi untuk admin dengan pencarian, filter, dan paginasi",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/SearchFilter" },
@@ -624,7 +624,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Ekspor transaksi ke file CSV",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -644,7 +644,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar rule poin dinamis per kategori material",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -665,7 +665,7 @@
       "put": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui konfigurasi poin, estimasi harga pasar per kg, dan batas berat secara batch",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -701,7 +701,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Aktifkan atau nonaktifkan satu rule poin kategori",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -733,7 +733,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar seluruh katalog reward untuk admin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -754,7 +754,7 @@
       "post": {
         "tags": ["Admin Dashboard"],
         "summary": "Tambah item reward baru ke katalog",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -784,7 +784,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui detail, poin, stok, atau status aktif item reward",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -816,7 +816,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Ubah status penukaran voucher (COMPLETED atau CANCELLED)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -849,7 +849,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar batch sampah dan mesin prioritas penjemputan (>= 60% kapasitas)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "responses": {
           "200": {
@@ -867,7 +867,7 @@
       "post": {
         "tags": ["Admin Dashboard"],
         "summary": "Buat batch logistik baru untuk wadah mesin",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "requestBody": {
           "required": true,
@@ -898,7 +898,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Update status batch atau input physicalWeightG (memicu RPC close_and_verify_batch & flag anomali jika selisih > 5%)",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -931,7 +931,7 @@
       "get": {
         "tags": ["Admin Dashboard"],
         "summary": "Daftar kejadian anomali dan selisih berat batch",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/AnomalyStatusFilter" },
@@ -958,7 +958,7 @@
       "patch": {
         "tags": ["Admin Dashboard"],
         "summary": "Perbarui status investigasi dan catatan anomali",
-        "x-implementation-status": "planned",
+        "x-implementation-status": "implemented",
         "security": [{ "SupabaseAdminCookie": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/ResourceId" }
@@ -1490,13 +1490,14 @@
         "properties": {
           "closedReason": {
             "type": "string",
-            "enum": ["MACHINE_BUTTON", "IDLE_TIMEOUT"]
+            "enum": ["MACHINE_BUTTON", "IDLE_TIMEOUT", "ADMIN_FORCE"]
           }
         }
       },
       "MachineTransactionRequest": {
         "type": "object",
         "required": [
+          "sessionId",
           "idempotencyKey",
           "materialType",
           "status",
@@ -1509,7 +1510,7 @@
           "machineTimestamp"
         ],
         "properties": {
-          "sessionId": { "type": "string", "format": "uuid", "nullable": true },
+          "sessionId": { "type": "string", "format": "uuid" },
           "idempotencyKey": { "type": "string" },
           "materialType": { "$ref": "#/components/schemas/MaterialCategory" },
           "status": { "$ref": "#/components/schemas/TransactionStatus" },

@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Project Rules & Workflows (SIRKULA V1)
+
+- **Guardrails & Stack (`bun`, Next.js 16.5, Supabase Zero-Trust, YAGNI V1):** Lihat `.agents/rules/`.
+- **SOP Commit, PR (`--label` & `--assignee`), & Release:** Wajib ikuti `.agents/workflows/`.
+- **Roadmap & Log Eksekusi TKT:** Lihat `.agents/plans/` dan `.agents/executions/`.

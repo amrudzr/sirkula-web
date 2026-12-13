@@ -7,6 +7,7 @@ import {
   RewardRule,
   RewardItem,
   AnomalyEvent,
+  AnomalyStatus,
   MaterialBatch,
 } from '@/lib/sirkula/types';
 import {
@@ -46,7 +47,7 @@ interface AdminContextType {
   toasts: ToastMessage[];
   toggleTheme: () => void;
   simulateLiveTransaction: () => void;
-  resolveAnomaly: (id: string, newStatus: 'Dibuka' | 'Diproses' | 'Selesai') => void;
+  resolveAnomaly: (id: string, newStatus: AnomalyStatus) => void;
   toggleRewardRule: (id: string) => void;
   updateRewardRulePrice: (id: string, price: number, points: number) => void;
   resetDemoData: () => void;
@@ -150,14 +151,24 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   // Live transaction simulation
   const simulateLiveTransaction = () => {
     const randomMachine = machines[Math.floor(Math.random() * machines.length)];
-    const isPet = Math.random() > 0.35;
+    const roll = Math.random();
+    const material: 'PET' | 'ALUMINUM' | 'CUP' =
+      roll < 0.4 ? 'PET' : roll < 0.75 ? 'ALUMINUM' : 'CUP';
     const isAccepted = Math.random() > 0.08;
 
-    const txId = `TXN-SRK-${Date.now().toString().slice(-5)}`;
-    const weightG = isPet
-      ? Number((18 + Math.random() * 8).toFixed(1))
-      : Number((14 + Math.random() * 4).toFixed(1));
-    const rewardPoints = isAccepted ? (isPet ? 10 : 20) : 0;
+    const txId = `SRK-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-M01-${Date.now().toString().slice(-6)}`;
+    const weightG =
+      material === 'PET'
+        ? Number((18 + Math.random() * 8).toFixed(1))
+        : material === 'ALUMINUM'
+          ? Number((14 + Math.random() * 4).toFixed(1))
+          : Number((8 + Math.random() * 5).toFixed(1));
+    const rewardPoints = isAccepted ? (material === 'PET' ? 10 : material === 'ALUMINUM' ? 20 : 5) : 0;
+    const labelMap = {
+      PET: 'Botol Plastik PET',
+      ALUMINUM: 'Kaleng Aluminium',
+      CUP: 'Plastik Cup',
+    };
 
     const newTx: Transaction = {
       id: txId,
@@ -169,19 +180,15 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       machineId: randomMachine.id,
       machineName: randomMachine.name,
       timestamp: new Date().toISOString(),
-      material: isAccepted ? (isPet ? 'PET' : 'ALUMINUM') : 'UNKNOWN',
-      materialLabel: isAccepted
-        ? isPet
-          ? 'Botol Plastik PET'
-          : 'Kaleng Aluminium'
-        : 'Objek Ditolak (Kontaminasi)',
+      material: isAccepted ? material : 'UNKNOWN',
+      materialLabel: isAccepted ? labelMap[material] : 'Objek Ditolak (Kontaminasi)',
       weightG,
       weightKg: Number((weightG / 1000).toFixed(4)),
       status: isAccepted ? 'ACCEPTED' : 'REJECTED',
       statusLabel: isAccepted ? 'Diterima & Terverifikasi' : 'Ditolak Sensor',
       rewardPoints,
       aiConfidence: isAccepted ? Number((0.92 + Math.random() * 0.07).toFixed(2)) : 0.42,
-      modelVersion: 'SirkulaCV-MobileNetV3 v1.2',
+      modelVersion: 'SirkulaCV-v1.0',
       idempotencyKey: `IDEMP-${txId}`,
       verificationStages: {
         qrAuthorized: true,
@@ -198,16 +205,14 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setMachines((prev) =>
         prev.map((m) => {
           if (m.id === randomMachine.id) {
-            const nextPetCount = isPet ? m.petCount + 1 : m.petCount;
-            const nextAluCount = !isPet ? m.aluCount + 1 : m.aluCount;
-            const nextPetKg = isPet ? Number((m.petKg + weightG / 1000).toFixed(2)) : m.petKg;
-            const nextAluKg = !isPet ? Number((m.aluKg + weightG / 1000).toFixed(2)) : m.aluKg;
             return {
               ...m,
-              petCount: nextPetCount,
-              aluCount: nextAluCount,
-              petKg: nextPetKg,
-              aluKg: nextAluKg,
+              petCount: material === 'PET' ? m.petCount + 1 : m.petCount,
+              aluCount: material === 'ALUMINUM' ? m.aluCount + 1 : m.aluCount,
+              cupCount: material === 'CUP' ? (m.cupCount ?? 0) + 1 : m.cupCount,
+              petKg: material === 'PET' ? Number((m.petKg + weightG / 1000).toFixed(2)) : m.petKg,
+              aluKg: material === 'ALUMINUM' ? Number((m.aluKg + weightG / 1000).toFixed(2)) : m.aluKg,
+              cupKg: material === 'CUP' ? Number(((m.cupKg ?? 0) + weightG / 1000).toFixed(2)) : m.cupKg,
               todayTx: m.todayTx + 1,
               lastSync: 'Baru saja',
             };
@@ -224,9 +229,17 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     );
   };
 
-  const resolveAnomaly = (id: string, newStatus: 'Dibuka' | 'Diproses' | 'Selesai') => {
+  const resolveAnomaly = (id: string, newStatus: AnomalyStatus) => {
     setAnomalies((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, actionStatus: newStatus } : a))
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status: newStatus,
+              resolvedAt: newStatus === 'RESOLVED' ? new Date().toISOString() : undefined,
+            }
+          : a
+      )
     );
     showToast('Status Anomali Diperbarui', `ID: ${id} menjadi "${newStatus}"`, 'info');
   };

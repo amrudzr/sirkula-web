@@ -15,6 +15,13 @@ function hasValidSupabaseEnv(): boolean {
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  const pathname = request.nextUrl.pathname;
+
+  // Never intercept API routes with HTML page redirects; Route Handlers return JSON 401/403
+  if (pathname.startsWith('/api/')) {
+    return response;
+  }
+
   if (!hasValidSupabaseEnv()) {
     return response;
   }
@@ -45,14 +52,29 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
   if (pathname.startsWith('/app') && !user) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  if (pathname.startsWith('/admin/') && !user) {
-    return NextResponse.redirect(new URL('/admin', request.url));
+  if (
+    (pathname === '/admin' || pathname.startsWith('/admin/')) &&
+    pathname !== '/admin/login'
+  ) {
+    if (!user) {
+      return NextResponse.redirect(new URL('/admin/login', request.url));
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (profile?.role !== 'ADMIN') {
+      const loginUrl = new URL('/admin/login', request.url);
+      loginUrl.searchParams.set('error', 'forbidden');
+      return NextResponse.redirect(loginUrl);
+    }
   }
 
   return response;

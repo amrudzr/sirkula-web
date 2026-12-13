@@ -9,31 +9,23 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
-import { AnomalyEvent } from '@/lib/sirkula/types';
+import { AnomalyStatus } from '@/lib/sirkula/types';
 
 export const AnomaliesPage: React.FC = () => {
   const { anomalies, resolveAnomaly } = useAdmin();
   const [filterTab, setFilterTab] = useState<'all' | 'open' | 'resolved'>('all');
 
-  const getActionStatus = (a: AnomalyEvent): 'Dibuka' | 'Diproses' | 'Selesai' => {
-    if (a.actionStatus) return a.actionStatus;
-    if (a.status === 'RESOLVED') return 'Selesai';
-    if (a.status === 'INVESTIGATING') return 'Diproses';
-    return 'Dibuka';
-  };
-
   const filteredAnomalies = anomalies.filter((a) => {
-    const status = getActionStatus(a);
-    if (filterTab === 'open') return status === 'Dibuka' || status === 'Diproses';
-    if (filterTab === 'resolved') return status === 'Selesai';
+    if (filterTab === 'open') return a.status === 'PENDING' || a.status === 'INVESTIGATING';
+    if (filterTab === 'resolved') return a.status === 'RESOLVED';
     return true;
   });
 
   const totalCount = anomalies.length;
-  const openCount = anomalies.filter((a) => getActionStatus(a) !== 'Selesai').length;
-  const resolvedCount = anomalies.filter((a) => getActionStatus(a) === 'Selesai').length;
+  const openCount = anomalies.filter((a) => a.status !== 'RESOLVED').length;
+  const resolvedCount = anomalies.filter((a) => a.status === 'RESOLVED').length;
 
-  const handleStatusChange = (id: string, newStatus: 'Dibuka' | 'Diproses' | 'Selesai') => {
+  const handleStatusChange = (id: string, newStatus: AnomalyStatus) => {
     resolveAnomaly(id, newStatus);
   };
 
@@ -169,8 +161,6 @@ export const AnomaliesPage: React.FC = () => {
                 </tr>
               ) : (
                 filteredAnomalies.map((anom) => {
-                  const actionStatus = getActionStatus(anom);
-
                   return (
                     <tr
                       key={anom.id}
@@ -229,26 +219,26 @@ export const AnomaliesPage: React.FC = () => {
                         {actionStatus === 'Selesai' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2.5 py-1 text-[11px] font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                             <CheckCircle2 className="h-3 w-3" />
-                            Selesai
+                            RESOLVED
                           </span>
                         )}
-                        {actionStatus === 'Diproses' && (
+                        {anom.status === 'INVESTIGATING' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
                             <Clock className="h-3 w-3" />
-                            Diproses
+                            INVESTIGATING
                           </span>
                         )}
-                        {actionStatus === 'Dibuka' && (
+                        {anom.status === 'PENDING' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
                             <AlertTriangle className="h-3 w-3" />
-                            Dibuka
+                            PENDING
                           </span>
                         )}
                       </td>
 
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {actionStatus !== 'Selesai' ? (
+                          {anom.status !== 'RESOLVED' ? (
                             <button
                               type="button"
                               onClick={() => handleStatusChange(anom.id, 'Selesai')}
@@ -259,7 +249,7 @@ export const AnomaliesPage: React.FC = () => {
                           ) : (
                             <button
                               type="button"
-                              onClick={() => handleStatusChange(anom.id, 'Dibuka')}
+                              onClick={() => handleStatusChange(anom.id, 'PENDING')}
                               className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                             >
                               Buka Kembali

@@ -18,14 +18,15 @@ export const CollectionPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   const [selectedMachineId, setSelectedMachineId] = useState(machines[0]?.id || '');
-  const [selectedMaterial, setSelectedMaterial] = useState<'PET' | 'ALUMINUM'>('PET');
+  const [selectedMaterial, setSelectedMaterial] = useState<'PET' | 'ALUMINUM' | 'CUP'>('PET');
   const [destinationPartner, setDestinationPartner] = useState('Bank Sampah Induk Surakarta');
   const [notes, setNotes] = useState('Kemasan terpilah bersih siap kirim baler daur ulang');
 
   const priorityMachines = machines.filter(
     (m) =>
       Math.round((m.petCount / m.petCap) * 100) >= 60 ||
-      Math.round((m.aluCount / m.aluCap) * 100) >= 60
+      Math.round((m.aluCount / m.aluCap) * 100) >= 60 ||
+      Math.round(((m.cupCount ?? 0) / (m.cupCap ?? 80)) * 100) >= 60
   );
 
   const totalReadyPetKg = machines.reduce((acc, m) => acc + m.petKg, 0);
@@ -279,6 +280,11 @@ export const CollectionPage: React.FC = () => {
                           <span className="h-1.5 w-1.5 rounded-full bg-[#0472A2]" />
                           Plastik PET
                         </span>
+                      ) : batch.material === 'CUP' ? (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                          Plastik Cup
+                        </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF8F2] px-2 py-0.5 font-medium text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#50B799]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#50B799]" />
@@ -372,7 +378,7 @@ export const CollectionPage: React.FC = () => {
                 <label className="font-semibold text-slate-700 dark:text-slate-300">
                   Kategori Material yang Diambil
                 </label>
-                <div className="mt-1 grid grid-cols-2 gap-2">
+                <div className="mt-1 grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedMaterial('PET')}
@@ -382,7 +388,7 @@ export const CollectionPage: React.FC = () => {
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
-                    Botol Plastik PET
+                    Botol PET
                   </button>
                   <button
                     type="button"
@@ -393,7 +399,18 @@ export const CollectionPage: React.FC = () => {
                         : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                     }`}
                   >
-                    Kaleng Aluminium
+                    Kaleng Alu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMaterial('CUP')}
+                    className={`rounded-lg border p-2.5 text-center font-medium transition ${
+                      selectedMaterial === 'CUP'
+                        ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                        : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    Plastik Cup
                   </button>
                 </div>
               </div>
