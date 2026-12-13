@@ -1210,62 +1210,103 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. Clean Call to Action */}
-      <section className="py-16 bg-gradient-to-br from-[#062033] via-[#063B5B] to-[#004DA1] text-white text-center">
-        <div className="max-w-3xl mx-auto px-4 space-y-5">
-          <h3 className="text-2xl sm:text-3xl font-black">
-            Siap Menjadi Bagian Dari Gerakan Daur Ulang Bersih?
-          </h3>
-          <p className="text-xs sm:text-sm text-[#CBEAF5] max-w-xl mx-auto leading-relaxed">
-            Temukan titik Smart RVM di sekitar Anda, setorkan botol dan kaleng bekas, dan kumpulkan reward digitalnya sekarang juga.
-          </p>
-          <div className="pt-2">
-            <Link
-              href={USER_APP_URL}
-              className="inline-flex items-center gap-2 bg-[#72D98D] hover:bg-[#50B799] text-[#062033] font-extrabold px-7 py-3.5 rounded-2xl text-xs transition shadow-lg shadow-black/20"
-            >
-              <Smartphone className="w-4 h-4" /> Buka Aplikasi Sirkula Sekarang
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* 9 & 10. Semi-Glassmorphism Call to Action & Footer */}
+      <div className="relative overflow-hidden bg-gradient-to-b from-white from-5% via-[#EAF8F2]/65 to-[#DCEFF6]/85 mt-auto">
+        {/* Soft Ambient Gradient Orbs for Glassmorphism Depth */}
+        <div className="pointer-events-none absolute top-4 -left-24 w-96 h-96 rounded-full bg-[#72D98D]/25 blur-3xl" />
+        <div className="pointer-events-none absolute top-1/3 right-0 w-[28rem] h-[28rem] rounded-full bg-[#2E959F]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 w-[32rem] h-72 rounded-full bg-[#0472A2]/15 blur-3xl" />
 
-      {/* 10. Footer */}
-      <footer className="mt-auto bg-[#051826] text-slate-400 text-xs py-8 border-t border-[#0E3249]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div className="flex items-center">
-            <img
-              src="/logo/sirkula-logo-full.svg"
-              alt="Sirkula"
-              className="h-9 w-auto rounded-lg bg-white/95 px-2.5 py-1 object-contain"
-            />
+        {/* 9. Semi-Glassmorphism Call to Action */}
+        <section className="relative z-10 py-16 sm:py-20">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/75 via-[#F4F9FB]/65 to-[#E6F5F8]/55 backdrop-blur-xl border border-white/80 ring-1 ring-[#2E959F]/15 shadow-[0_20px_50px_-15px_rgba(4,114,162,0.16)] px-6 py-10 sm:px-12 sm:py-14 text-center space-y-5">
+              <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
+
+              <h3 className="text-2xl sm:text-3xl font-black text-[#082F49] tracking-tight max-w-2xl mx-auto leading-snug">
+                Siap Menjadi Bagian Dari Gerakan Daur Ulang Bersih?
+              </h3>
+
+              <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+                Temukan titik Smart RVM di sekitar Anda, setorkan botol dan kaleng bekas, dan kumpulkan reward digitalnya sekarang juga.
+              </p>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link
+                  href={USER_APP_URL}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white font-extrabold px-7 py-3.5 rounded-2xl text-xs transition shadow-lg shadow-[#0472A2]/25 active:scale-95"
+                >
+                  <Smartphone className="w-4 h-4" />
+                  <span>Buka Aplikasi Sirkula Sekarang</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <a
+                  href="#lokasi"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/75 hover:bg-white text-[#082F49] border border-[#2E959F]/25 font-bold px-6 py-3.5 rounded-2xl text-xs backdrop-blur-md transition shadow-xs"
+                >
+                  <MapPin className="w-4 h-4 text-[#0472A2]" />
+                  <span>Lihat Lokasi Smart RVM</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-right">
-            <p className="text-slate-400 text-[11px] font-mono">
-              &copy; 2026 Sirkula · Pemulihan &amp; Keterlacakan Kemasan Minuman dalam Ekosistem Ekonomi Sirkular
-            </p>
-            <Link
-              href={ADMIN_APP_URL}
-              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition font-medium text-[11px] bg-[#0A2538] border border-[#143D59] hover:border-[#2E959F] px-3 py-1 rounded-lg"
-            >
-              <LayoutDashboard className="w-3 h-3 text-[#72D98D]" />
-              <span>Demo Admin</span>
-              <ExternalLink className="w-3 h-3 text-slate-400" />
-            </Link>
+        </section>
+
+        {/* 10. Semi-Glassmorphism Footer */}
+        <footer className="relative z-10 bg-gradient-to-b from-white/50 via-white/65 to-white/80 backdrop-blur-xl border-t border-white/80 text-slate-600 text-xs">
+          <div className="h-px w-full bg-gradient-to-r from-transparent via-[#2E959F]/30 to-transparent" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 md:pb-8 space-y-6">
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+              <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+                <Link href="/" className="shrink-0">
+                  <img
+                    src="/logo/sirkula-logo-full.svg"
+                    alt="Sirkula"
+                    className="h-9 w-auto object-contain"
+                  />
+                </Link>
+                <span className="hidden sm:inline text-slate-300">|</span>
+                <p className="text-[11px] text-slate-600 max-w-xs sm:max-w-sm leading-relaxed">
+                  Material Intelligence Berbasis AIoT untuk Pemulihan &amp; Keterlacakan Kemasan Minuman.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
+                <a href="#solusi" className="hover:text-[#0472A2] transition">Solusi</a>
+                <a href="#fitur" className="hover:text-[#0472A2] transition">Fitur</a>
+                <a href="#cara-kerja" className="hover:text-[#0472A2] transition">Cara Kerja</a>
+                <a href="#lokasi" className="hover:text-[#0472A2] transition">Live Map RVM</a>
+                <a href="#faq" className="hover:text-[#0472A2] transition">FAQ</a>
+                <Link
+                  href={ADMIN_APP_URL}
+                  className="inline-flex items-center gap-1.5 text-[#082F49] hover:text-[#0472A2] transition font-semibold text-[11px] bg-white/75 hover:bg-white border border-[#2E959F]/25 px-3 py-1.5 rounded-xl backdrop-blur-md shadow-2xs"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5 text-[#2E959F]" />
+                  <span>Demo Admin</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="border-t border-[#2E959F]/15 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left md:pr-40">
+              <p className="text-slate-500 text-[11px] font-mono">
+                &copy; 2026 Sirkula · Pemulihan &amp; Keterlacakan Kemasan Minuman dalam Ekosistem Ekonomi Sirkular
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Floating Demo Admin Button (Pojok Kanan Bawah) */}
       <Link
         href={ADMIN_APP_URL}
-        className="fixed bottom-5 right-5 z-50 bg-[#062033]/95 hover:bg-[#062033] text-white border border-[#16415E] hover:border-[#72D98D]/60 shadow-xl backdrop-blur-md px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95 group"
+        className="fixed bottom-5 right-5 z-50 bg-white/85 hover:bg-white text-[#082F49] border border-[#2E959F]/30 hover:border-[#0472A2]/50 shadow-[0_8px_24px_rgba(4,114,162,0.16)] backdrop-blur-xl px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95 group"
         title="Buka Demo Admin Sirkula"
       >
-        <span className="w-2 h-2 rounded-full bg-[#72D98D] animate-pulse"></span>
-        <LayoutDashboard className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#72D98D] transition" />
+        <span className="w-2 h-2 rounded-full bg-[#50B799] animate-pulse"></span>
+        <LayoutDashboard className="w-3.5 h-3.5 text-[#0472A2] group-hover:text-[#004DA1] transition" />
         <span>Demo Admin</span>
-        <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-white transition" />
+        <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#0472A2] transition" />
       </Link>
     </div>
   );
