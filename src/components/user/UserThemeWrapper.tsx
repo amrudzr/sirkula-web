@@ -13,7 +13,7 @@ export const UserThemeWrapper: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   return (
-    <div className="sirkula-user min-h-screen bg-[#F1F5F9] dark:bg-zinc-950">
+    <div className="sirkula-user min-h-screen bg-[#EEF5F8] dark:bg-[#071117]">
       {children}
     </div>
   );

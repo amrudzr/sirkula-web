@@ -143,7 +143,7 @@ export const TransactionsPage: React.FC = () => {
           <button
             type="button"
             onClick={simulateLiveTransaction}
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+            className="flex items-center gap-1.5 rounded-lg bg-[#0472A2] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
           >
             <Plus className="h-4 w-4" />
             <span>Simulasi Transaksi</span>
@@ -167,7 +167,7 @@ export const TransactionsPage: React.FC = () => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-900 transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-800/50 dark:text-white dark:focus:border-emerald-500"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-2 pl-9 pr-3 text-xs text-slate-900 transition placeholder:text-slate-400 focus:border-[#0472A2] focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-800/50 dark:text-white dark:focus:border-[#72D98D]"
               />
             </div>
 
@@ -178,7 +178,7 @@ export const TransactionsPage: React.FC = () => {
                 setStatusFilter(e.target.value as 'all' | 'accepted' | 'rejected');
                 setCurrentPage(1);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition focus:border-emerald-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition focus:border-[#0472A2] focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
             >
               <option value="all">Semua Status</option>
               <option value="accepted">Diterima</option>
@@ -192,7 +192,7 @@ export const TransactionsPage: React.FC = () => {
                 setMaterialFilter(e.target.value as 'all' | 'PET' | 'ALUMINUM' | 'UNKNOWN');
                 setCurrentPage(1);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition focus:border-emerald-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition focus:border-[#0472A2] focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
             >
               <option value="all">Semua Material</option>
               <option value="PET">Botol Plastik PET</option>
@@ -261,14 +261,14 @@ export const TransactionsPage: React.FC = () => {
 
                     <td className="px-4 py-3">
                       {tx.material === 'PET' && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#E6F5F8] px-2 py-0.5 font-medium text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#0472A2]" />
                           Botol PET
                         </span>
                       )}
                       {tx.material === 'ALUMINUM' && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 font-medium text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF8F2] px-2 py-0.5 font-medium text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#50B799]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#50B799]" />
                           Aluminium
                         </span>
                       )}
@@ -286,7 +286,7 @@ export const TransactionsPage: React.FC = () => {
 
                     <td className="px-4 py-3">
                       {tx.status === 'ACCEPTED' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2 py-0.5 text-[11px] font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                           <CheckCircle2 className="h-3 w-3" />
                           Diterima
                         </span>
@@ -300,7 +300,7 @@ export const TransactionsPage: React.FC = () => {
 
                     <td className="px-4 py-3 text-right font-mono font-bold">
                       {tx.status === 'ACCEPTED' ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">
+                        <span className="text-[#0472A2] dark:text-[#72D98D]">
                           +{tx.rewardPoints} pts
                         </span>
                       ) : (
@@ -357,7 +357,7 @@ export const TransactionsPage: React.FC = () => {
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       selectedTx.status === 'ACCEPTED'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                         : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
                     }`}
                   >
@@ -385,7 +385,7 @@ export const TransactionsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleCopyIdempotency(selectedTx.idempotencyKey || selectedTx.id)}
-                    className="flex items-center gap-1 font-mono text-[11px] text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                    className="flex items-center gap-1 font-mono text-[11px] text-[#0472A2] hover:text-[#004DA1] dark:text-[#72D98D]"
                   >
                     {copiedKey ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedKey ? 'Disalin' : 'Salin Key'}</span>
@@ -403,7 +403,7 @@ export const TransactionsPage: React.FC = () => {
                 <div className="mt-4 space-y-4">
                   <div className="flex gap-3">
                     <div className="mt-0.5">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       </div>
                     </div>
@@ -422,7 +422,7 @@ export const TransactionsPage: React.FC = () => {
                       <div
                         className={`flex h-6 w-6 items-center justify-center rounded-full ${
                           selectedTx.verificationStages?.aiInspected
-                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                             : 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
                         }`}
                       >
@@ -449,7 +449,7 @@ export const TransactionsPage: React.FC = () => {
                       <div
                         className={`flex h-6 w-6 items-center justify-center rounded-full ${
                           selectedTx.verificationStages?.weightValidated
-                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                             : 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
                         }`}
                       >
@@ -477,7 +477,7 @@ export const TransactionsPage: React.FC = () => {
                       <div
                         className={`flex h-6 w-6 items-center justify-center rounded-full ${
                           selectedTx.verificationStages?.actuatorConfirmed
-                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                             : 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400'
                         }`}
                       >
@@ -499,7 +499,7 @@ export const TransactionsPage: React.FC = () => {
                       <div
                         className={`flex h-6 w-6 items-center justify-center rounded-full ${
                           selectedTx.verificationStages?.ledgerRecorded
-                            ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                             : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
                         }`}
                       >
@@ -530,7 +530,7 @@ export const TransactionsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedTx(null)}
-                className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+                className="w-full rounded-lg bg-[#0472A2] px-4 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
               >
                 Tutup Detail Audit
               </button>

@@ -64,7 +64,7 @@ export const MapPage: React.FC = () => {
         const serverIcon = leaflet.divIcon({
           className: 'custom-rvm-server-pin',
           html: `
-            <div style="background:#0f172a; border:2px solid #10b981; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(16,185,129,0.5); color:#10b981;">
+            <div style="background:#062033; border:2px solid #72D98D; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(46,149,159,0.55); color:#72D98D;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
                 <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
@@ -81,7 +81,7 @@ export const MapPage: React.FC = () => {
           .marker(SERVER_CENTER, { icon: serverIcon })
           .addTo(map)
           .bindTooltip(
-            '<b>Pusat Server & Gateway Broker MQTT</b><br/><span style="font-size:11px;color:#10b981;">Latensi Ingestion: 18ms</span>'
+            '<b>Pusat Server & Gateway Broker MQTT</b><br/><span style="font-size:11px;color:#2E959F;">Latensi Ingestion: 18ms</span>'
           );
       }
 
@@ -119,7 +119,7 @@ export const MapPage: React.FC = () => {
           .bindTooltip(
             `<b>${machine.name}</b><br/><span style="font-size:11px;color:${
               machine.status === 'online'
-                ? '#10B981'
+                ? '#2E959F'
                 : machine.status === 'warning'
                 ? '#F59E0B'
                 : '#EF4444'
@@ -137,7 +137,7 @@ export const MapPage: React.FC = () => {
           const polyline = leaflet.polyline([SERVER_CENTER, [machine.lat, machine.lng]], {
             color:
               machine.status === 'online'
-                ? '#10b981'
+                ? '#2E959F'
                 : machine.status === 'warning'
                 ? '#f59e0b'
                 : '#ef4444',
@@ -191,8 +191,8 @@ export const MapPage: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F5F8] px-2.5 py-0.5 text-xs font-semibold text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
+              <span className="h-2 w-2 rounded-full bg-[#50B799] animate-pulse" />
               Live Telemetry Stream · IoT Spatial Sensors
             </span>
           </div>
@@ -204,13 +204,13 @@ export const MapPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-900 px-4 py-2.5 text-white shadow-sm dark:border-slate-800">
+        <div className="flex items-center gap-4 rounded-xl border border-[#143D59] bg-[#062033] px-4 py-2.5 text-white shadow-sm">
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-300">
+              <span className="h-2 w-2 rounded-full bg-[#72D98D] animate-pulse" />
               Status Jaringan
             </div>
-            <div className="mt-0.5 font-mono text-sm font-bold text-emerald-400">
+            <div className="mt-0.5 font-mono text-sm font-bold text-[#72D98D]">
               {onlineCount}/{machines.length} Node Terhubung
             </div>
           </div>
@@ -233,7 +233,7 @@ export const MapPage: React.FC = () => {
                 onClick={() => setShowTopology(!showTopology)}
                 className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   showTopology
-                    ? 'bg-emerald-600 text-white shadow-sm'
+                    ? 'bg-[#0472A2] text-white shadow-sm'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -251,7 +251,7 @@ export const MapPage: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
               <span className="flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Online Siap
+                <span className="h-2 w-2 rounded-full bg-[#2E959F]" /> Online Siap
               </span>
               <span className="flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-amber-500" /> Penuh &gt;80%
@@ -267,11 +267,11 @@ export const MapPage: React.FC = () => {
 
             <div className="absolute bottom-3 left-3 z-10 flex items-center gap-3 rounded-lg border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[11px] shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-300">
               <span className="flex items-center gap-1 font-mono text-[10px] text-slate-400">
-                <Activity className="h-3 w-3 text-emerald-500 animate-pulse" />
+                <Activity className="h-3 w-3 text-[#2E959F] animate-pulse" />
                 ESP32-S3 MQTT Ingestion
               </span>
               <span className="text-slate-300 dark:text-slate-700">|</span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400">Latency: 18ms</span>
+              <span className="font-mono text-[#0472A2] dark:text-[#72D98D]">Latency: 18ms</span>
             </div>
           </div>
         </div>
@@ -287,7 +287,7 @@ export const MapPage: React.FC = () => {
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                       selectedMachine.status === 'online'
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        ? 'bg-[#E6F5F8] text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]'
                         : selectedMachine.status === 'warning'
                         ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300'
                         : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
@@ -296,7 +296,7 @@ export const MapPage: React.FC = () => {
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${
                         selectedMachine.status === 'online'
-                          ? 'bg-emerald-500'
+                          ? 'bg-[#50B799]'
                           : selectedMachine.status === 'warning'
                           ? 'bg-amber-500'
                           : 'bg-rose-500'
@@ -323,7 +323,7 @@ export const MapPage: React.FC = () => {
                   <div className="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">
                     {selectedMachine.tempC}°C
                   </div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400">Suhu Normal</div>
+                  <div className="text-[10px] text-[#2E959F] dark:text-[#72D98D]">Suhu Normal</div>
                 </div>
 
                 <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
@@ -334,7 +334,7 @@ export const MapPage: React.FC = () => {
                   <div className="mt-1 font-mono text-base font-bold text-slate-900 dark:text-white">
                     {selectedMachine.wifiRssi}
                   </div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400">Sangat Baik</div>
+                  <div className="text-[10px] text-[#2E959F] dark:text-[#72D98D]">Sangat Baik</div>
                 </div>
 
                 <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
@@ -345,7 +345,7 @@ export const MapPage: React.FC = () => {
                   <div className="mt-1 font-mono text-xs font-bold text-slate-900 dark:text-white">
                     HX711 Kalibrasi
                   </div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                  <div className="text-[10px] text-[#2E959F] dark:text-[#72D98D]">
                     Presisi 0.1g Aktif
                   </div>
                 </div>
@@ -358,7 +358,7 @@ export const MapPage: React.FC = () => {
                   <div className="mt-1 font-mono text-xs font-bold text-slate-900 dark:text-white">
                     MobileNetV3
                   </div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                  <div className="text-[10px] text-[#2E959F] dark:text-[#72D98D]">
                     Uptime: {selectedMachine.uptimePct}%
                   </div>
                 </div>
@@ -379,7 +379,7 @@ export const MapPage: React.FC = () => {
                   </div>
                   <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                     <div
-                      className="h-full bg-emerald-500 transition-all"
+                      className="h-full bg-[#0472A2] transition-all"
                       style={{
                         width: `${Math.min(
                           100,
@@ -402,7 +402,7 @@ export const MapPage: React.FC = () => {
                   </div>
                   <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                     <div
-                      className="h-full bg-sky-500 transition-all"
+                      className="h-full bg-[#50B799] transition-all"
                       style={{
                         width: `${Math.min(
                           100,
@@ -431,7 +431,7 @@ export const MapPage: React.FC = () => {
             <button
               type="button"
               onClick={simulateLiveTransaction}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-emerald-700"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0472A2] px-4 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
             >
               <Zap className="h-4 w-4" />
               <span>Simulasikan Setoran Sensor di Unit Ini</span>
@@ -452,7 +452,7 @@ export const MapPage: React.FC = () => {
               onClick={() => handleSelectNode(machine)}
               className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition-all ${
                 isSelected
-                  ? 'border-emerald-500 bg-emerald-50/30 shadow-sm ring-1 ring-emerald-500/20 dark:border-emerald-500 dark:bg-emerald-950/20'
+                  ? 'border-[#2E959F] bg-[#E6F5F8]/50 shadow-sm ring-1 ring-[#2E959F]/25 dark:border-[#72D98D] dark:bg-[#0B2A38]/40'
                   : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
               }`}
             >
@@ -463,7 +463,7 @@ export const MapPage: React.FC = () => {
                 <span
                   className={`h-2 w-2 rounded-full ${
                     machine.status === 'online'
-                      ? 'bg-emerald-500'
+                      ? 'bg-[#50B799]'
                       : machine.status === 'warning'
                       ? 'bg-amber-500'
                       : 'bg-rose-500'
@@ -475,7 +475,7 @@ export const MapPage: React.FC = () => {
               </div>
               <div className="mt-2 flex w-full items-center justify-between text-[11px] text-slate-500">
                 <span>PET: {petPct}%</span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="font-semibold text-[#0472A2] dark:text-[#72D98D]">
                   Pilih &gt;
                 </span>
               </div>

@@ -14,6 +14,11 @@
   --color-primary-hover: hsl(var(--primary-hover));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-primary-soft: hsl(var(--primary-soft));
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-seafoam: var(--brand-seafoam);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-ocean: var(--brand-ocean);
+  --color-brand-cobalt: var(--brand-cobalt);
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
@@ -34,22 +39,32 @@
 }
 
 :root {
+  /* Sirkula 5-Color Cool Gradient Palette */
+  --brand-mint: #72D98D;
+  --brand-seafoam: #50B799;
+  --brand-teal: #2E959F;
+  --brand-ocean: #0472A2;
+  --brand-cobalt: #004DA1;
+  --brand-navy: #063B5B;
+  --brand-gradient: linear-gradient(135deg, #72D98D 0%, #50B799 25%, #2E959F 50%, #0472A2 75%, #004DA1 100%);
+  --brand-gradient-deep: linear-gradient(135deg, #2E959F 0%, #0472A2 50%, #004DA1 100%);
+
   --background: 0 0% 100%;
-  --foreground: 222 47% 11%;
+  --foreground: 205 55% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --primary: 142.1 76.2% 36.3%;
-  --primary-hover: 142.1 76.2% 28%;
+  --card-foreground: 205 55% 12%;
+  --primary: 198.2 95.2% 32.5%;
+  --primary-hover: 211.3 100% 31.6%;
   --primary-foreground: 0 0% 100%;
-  --primary-soft: 142 70% 95%;
-  --secondary: 210 20% 94%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 210 20% 95%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
+  --primary-soft: 190 68% 94%;
+  --secondary: 198 25% 94%;
+  --secondary-foreground: 205 55% 12%;
+  --muted: 198 24% 95%;
+  --muted-foreground: 204 18% 43%;
+  --accent: 185 45% 94%;
+  --accent-foreground: 205 55% 12%;
+  --border: 202 30% 89%;
+  --input: 202 30% 89%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --destructive-soft: 0 86% 96%;

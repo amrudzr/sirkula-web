@@ -219,7 +219,7 @@ export const LocationPage: React.FC = () => {
 
       routePolylineRef.current = leaflet
         .polyline([startPoint, midPoint, endPoint], {
-          color: '#16A34A',
+          color: '#0472A2',
           weight: 5,
           opacity: 0.9,
           dashArray: '8, 8',
@@ -307,7 +307,7 @@ export const LocationPage: React.FC = () => {
             onClick={() => setFilterStatus('online')}
             className={`px-3 py-1.5 rounded-full font-semibold transition shrink-0 shadow-sm border ${
               filterStatus === 'online'
-                ? 'bg-emerald-600 text-white border-transparent'
+                ? 'bg-[#0472A2] text-white border-transparent'
                 : 'bg-card text-foreground border-border hover:bg-muted'
             }`}
           >
@@ -338,7 +338,7 @@ export const LocationPage: React.FC = () => {
             className="absolute right-3 bottom-52 z-20 w-11 h-11 rounded-full bg-card border border-border shadow-md flex items-center justify-center text-foreground hover:bg-muted active:scale-95 transition"
             title="Fokus ke Lokasi Saya"
           >
-            <Navigation className="w-5 h-5 text-emerald-600 fill-emerald-600/20" />
+            <Navigation className="w-5 h-5 text-[#0472A2] dark:text-[#72D98D] fill-[#2E959F]/20" />
           </button>
 
           {/* 3. Google Maps Floating Place Card (Bottom Sheet Preview) */}
@@ -352,7 +352,7 @@ export const LocationPage: React.FC = () => {
                       <span
                         className={`w-2 h-2 rounded-full ${
                           selectedMachine.status === 'online'
-                            ? 'bg-emerald-500'
+                            ? 'bg-[#50B799]'
                             : selectedMachine.status === 'warning'
                             ? 'bg-amber-500'
                             : 'bg-red-500'
@@ -364,7 +364,7 @@ export const LocationPage: React.FC = () => {
                       <span
                         className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${
                           selectedMachine.status === 'online'
-                            ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] dark:bg-[#0B2A38] text-[#0472A2] dark:text-[#72D98D]'
                             : 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400'
                         }`}
                       >
@@ -374,7 +374,7 @@ export const LocationPage: React.FC = () => {
 
                     <h2 className="text-sm font-bold text-foreground">{selectedMachine.name}</h2>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-600 shrink-0" /> {selectedMachine.zone}
+                      <MapPin className="w-3 h-3 text-[#0472A2] dark:text-[#72D98D] shrink-0" /> {selectedMachine.zone}
                     </p>
                   </div>
 
@@ -395,7 +395,7 @@ export const LocationPage: React.FC = () => {
                   <span className="flex items-center gap-1">
                     <Wifi className="w-3 h-3 text-primary" /> {selectedMachine.wifiRssi}
                   </span>
-                  <span className="flex items-center gap-1 ml-auto text-emerald-600 font-bold">
+                  <span className="flex items-center gap-1 ml-auto text-[#0472A2] dark:text-[#72D98D] font-bold">
                     <Footprints className="w-3 h-3" /> ~2 mnt
                   </span>
                 </div>
@@ -411,7 +411,7 @@ export const LocationPage: React.FC = () => {
                     </div>
                     <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-emerald-500 h-full rounded-full"
+                        className="bg-[#0472A2] dark:bg-[#2E959F] h-full rounded-full"
                         style={{
                           width: `${Math.round(
                             (selectedMachine.petCount / selectedMachine.petCap) * 100
@@ -430,7 +430,7 @@ export const LocationPage: React.FC = () => {
                     </div>
                     <div className="w-full bg-muted h-1.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-emerald-500 h-full rounded-full"
+                        className="bg-[#50B799] h-full rounded-full"
                         style={{
                           width: `${Math.round(
                             (selectedMachine.aluCount / selectedMachine.aluCap) * 100
@@ -454,7 +454,7 @@ export const LocationPage: React.FC = () => {
                     onClick={handleToggleRoute}
                     className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition ${
                       showRoute
-                        ? 'bg-emerald-600 text-white border-transparent'
+                        ? 'bg-[#0472A2] text-white border-transparent'
                         : 'bg-card text-foreground border-border hover:bg-muted'
                     }`}
                   >
@@ -487,7 +487,7 @@ export const LocationPage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          m.status === 'online' ? 'bg-emerald-500' : 'bg-amber-500'
+                          m.status === 'online' ? 'bg-[#50B799]' : 'bg-amber-500'
                         }`}
                       />
                       <span className="text-[10px] font-mono font-bold uppercase text-muted-foreground">
@@ -496,7 +496,7 @@ export const LocationPage: React.FC = () => {
                       <span
                         className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${
                           m.status === 'online'
-                            ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400'
+                            ? 'bg-[#E6F5F8] dark:bg-[#0B2A38] text-[#0472A2] dark:text-[#72D98D]'
                             : 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400'
                         }`}
                       >
@@ -505,7 +505,7 @@ export const LocationPage: React.FC = () => {
                     </div>
                     <h3 className="text-xs font-bold text-foreground">{m.name}</h3>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-600 shrink-0" /> {m.zone}
+                      <MapPin className="w-3 h-3 text-[#0472A2] dark:text-[#72D98D] shrink-0" /> {m.zone}
                     </p>
                   </div>
 

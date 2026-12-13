@@ -20,7 +20,11 @@ export const LoginPage: React.FC = () => {
       {/* Top Brand Area (Native App Header) */}
       <div className="pt-6 space-y-3">
         <div className="flex items-center gap-3">
-          <img src="/logo.svg" alt="Sirkula Logo" className="w-10 h-10 rounded-2xl shadow-sm" />
+          <img
+            src="/logo/logo%20sirkula%20-%201x1.svg"
+            alt="Sirkula Logo"
+            className="w-10 h-10 rounded-xl bg-white p-0.5 shadow-sm object-contain"
+          />
           <div>
             <h1 className="font-extrabold text-base tracking-tight text-foreground">SIRKULA</h1>
             <span className="text-[10px] font-bold font-mono text-primary uppercase block -mt-0.5">

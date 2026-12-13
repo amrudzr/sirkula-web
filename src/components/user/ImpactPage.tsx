@@ -23,15 +23,15 @@ export const ImpactPage: React.FC = () => {
         <h1 className="text-base font-bold text-foreground">Dampak Sirkularitas</h1>
       </div>
 
-      {/* Main Solid Metric Card */}
-      <div className="bg-emerald-700 text-white rounded-2xl p-5 shadow-card space-y-2">
-        <div className="flex items-center gap-2 text-emerald-200 text-xs font-bold uppercase tracking-wider">
-          <Leaf className="w-4 h-4 text-emerald-300" /> Kontribusi Terukur
+      {/* Main Branded Metric Card */}
+      <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white rounded-2xl p-5 shadow-card space-y-2">
+        <div className="flex items-center gap-2 text-[#D2F4EA] text-xs font-bold uppercase tracking-wider">
+          <Leaf className="w-4 h-4 text-[#72D98D]" /> Kontribusi Terukur
         </div>
         <h2 className="text-3xl font-black font-mono text-white">
           {formatWeightKg(user.totalWeightKg)}
         </h2>
-        <p className="text-xs text-emerald-100 leading-relaxed">
+        <p className="text-xs text-[#E6F5F8] leading-relaxed">
           Total kemasan bernilai tinggi yang berhasil Anda kembalikan ke rantai pemulihan bersih Kampus UNS.
         </p>
       </div>

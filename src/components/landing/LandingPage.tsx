@@ -24,7 +24,15 @@ import {
   ExternalLink,
   LayoutDashboard,
   ShieldCheck,
+  Bell,
+  Gift,
+  History,
+  Home,
+  User,
+  ChevronRight,
 } from 'lucide-react';
+import { MOCK_USER } from '@/lib/sirkula/mockData';
+import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
 
 interface LiveRvmNode {
   id: string;
@@ -174,7 +182,7 @@ export const LandingPage: React.FC = () => {
           .bindTooltip(
             `<b>${machine.name}</b><br/><span style="font-size:11px;color:${
               machine.status === 'online'
-                ? '#16A34A'
+                ? '#2E959F'
                 : machine.status === 'warning'
                 ? '#D97706'
                 : '#DC2626'
@@ -225,25 +233,25 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="sirkula-landing min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900">
+    <div className="sirkula-landing min-h-screen bg-white text-[#082F49] flex flex-col font-sans selection:bg-[#72D98D]/30 selection:text-[#004DA1]">
       {/* 1. Top Announcement Header Strip */}
-      <div className="bg-slate-950 text-emerald-400 text-xs py-2 px-4 border-b border-slate-800">
+      <div className="bg-[#062033] text-[#72D98D] text-xs py-2 px-4 border-b border-[#0E3854]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span className="font-mono font-bold tracking-wider text-[11px] uppercase text-emerald-300">
+            <span className="w-2 h-2 rounded-full bg-[#72D98D] animate-pulse"></span>
+            <span className="font-mono font-bold tracking-wider text-[11px] uppercase text-[#72D98D]">
               Sirkula Intelligence
             </span>
             <span className="hidden md:inline text-slate-500">·</span>
-            <span className="hidden md:inline text-slate-300 text-[11px]">
-              Platform Pemulihan &amp; Keterlacakan Kemasan Minuman Berbasis AIoT
+            <span className="hidden md:inline text-slate-200 text-[11px]">
+              Material Intelligence Berbasis AIoT untuk Pemulihan &amp; Keterlacakan Kemasan Minuman
             </span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-400">
-            <span className="bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800/80">
+          <div className="flex items-center gap-2 font-mono text-[10px] text-slate-300">
+            <span className="bg-[#0472A2]/30 text-[#72D98D] px-2 py-0.5 rounded border border-[#2E959F]/60">
               Ekosistem Terbuka
             </span>
-            <span>Untuk Seluruh Masyarakat &amp; Publik</span>
+            <span>Ekonomi Sirkular Publik</span>
           </div>
         </div>
       </div>
@@ -252,37 +260,30 @@ export const LandingPage: React.FC = () => {
       <header className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200/80 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand */}
-          <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="Sirkula Logo" className="w-10 h-10 rounded-2xl shadow-sm" />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-lg tracking-tight text-slate-950">SIRKULA</span>
-                <span className="bg-emerald-100 text-emerald-800 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase">
-                  AIoT
-                </span>
-              </div>
-              <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider block -mt-0.5">
-                Material Intelligence
-              </span>
-            </div>
-          </div>
+          <Link href="/" className="flex items-center">
+            <img
+              src="/logo/sirkula-logo-full.svg"
+              alt="Sirkula"
+              className="h-10 sm:h-11 w-auto object-contain"
+            />
+          </Link>
 
           {/* Navigation Links */}
           <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
-            <a href="#solusi" className="hover:text-emerald-700 transition">Solusi</a>
-            <a href="#fitur" className="hover:text-emerald-700 transition">Fitur Unggulan</a>
-            <a href="#cara-kerja" className="hover:text-emerald-700 transition">Cara Kerja</a>
-            <a href="#lokasi" className="hover:text-emerald-700 transition flex items-center gap-1 text-emerald-700 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Map RVM
+            <a href="#solusi" className="hover:text-[#0472A2] transition">Solusi</a>
+            <a href="#fitur" className="hover:text-[#0472A2] transition">Fitur Unggulan</a>
+            <a href="#cara-kerja" className="hover:text-[#0472A2] transition">Cara Kerja</a>
+            <a href="#lokasi" className="hover:text-[#0472A2] transition flex items-center gap-1 text-[#0472A2] font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#50B799] animate-ping"></span> Live Map RVM
             </a>
-            <a href="#faq" className="hover:text-emerald-700 transition">FAQ</a>
+            <a href="#faq" className="hover:text-[#0472A2] transition">FAQ</a>
           </nav>
 
           {/* User App Action CTA */}
           <div className="flex items-center gap-2">
             <Link
               href={USER_APP_URL}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
+              className="bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
             >
               <Smartphone className="w-3.5 h-3.5" />
               <span>Mulai Setor Kemasan</span>
@@ -293,62 +294,37 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* 3. Hero Section */}
-      <section className="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50 border-b border-slate-200/60">
+      <section className="relative overflow-hidden py-16 lg:py-24 bg-gradient-to-b from-[#EAF8F2]/60 via-white to-[#F4F9FB] border-b border-slate-200/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          {/* Hero Badge */}
-          <div className="inline-flex items-center gap-2 bg-emerald-100/90 border border-emerald-200 text-emerald-900 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide">
-            <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span>Kecerdasan Buatan &amp; IoT untuk Pemulihan Kemasan Minuman Bersih</span>
-          </div>
-
           {/* Hero Title */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight max-w-4xl mx-auto leading-tight">
-            Ubah Kemasan Minuman Bekas Menjadi <span className="text-emerald-700">Reward Digital</span> Bernilai Nyata.
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#082F49] tracking-tight max-w-4xl mx-auto leading-tight">
+            Ubah Kemasan Minuman Bekas Menjadi{' '}
+            <span className="bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] bg-clip-text text-transparent">
+              Reward Digital
+            </span>{' '}
+            Bernilai Nyata.
           </h1>
 
           {/* Hero Subtitle */}
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            SIRKULA mentransformasikan proses daur ulang melalui <strong>Smart Reverse Vending Machine (RVM)</strong> yang dilengkapi Computer Vision dan sensor timbangan presisi. Cukup masukkan botol PET atau kaleng kosong, dan dapatkan poin hadiah seketika langsung ke ponsel Anda.
+            SIRKULA mentransformasikan pemulihan dan keterlacakan kemasan melalui{' '}
+            <strong>Smart Reverse Vending Machine (RVM)</strong> yang dilengkapi Computer Vision dan sensor timbangan presisi. Cukup masukkan botol PET atau kaleng kosong, dan dapatkan poin hadiah seketika langsung ke ponsel Anda.
           </p>
 
           {/* Clean User CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
             <Link
               href={USER_APP_URL}
-              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-7 py-3.5 rounded-2xl text-xs font-extrabold shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-7 py-3.5 rounded-2xl text-xs font-extrabold shadow-lg shadow-[#0472A2]/25 transition flex items-center justify-center gap-2"
             >
               <Smartphone className="w-4 h-4" /> Buka Aplikasi Web Pengguna
             </Link>
             <a
               href="#lokasi"
-              className="w-full sm:w-auto bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 px-6 py-3.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
+              className="w-full sm:w-auto bg-white border border-slate-200 hover:bg-[#F4F9FB] text-[#082F49] px-6 py-3.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
             >
-              <Radio className="w-4 h-4 text-emerald-600" /> Pantau Live Telemetri Mesin
+              <Radio className="w-4 h-4 text-[#0472A2]" /> Pantau Live Telemetri Mesin
             </a>
-          </div>
-
-          {/* 4 Metric Value Proposition Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 max-w-4xl mx-auto pt-8 text-left">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-2xl font-black font-mono text-emerald-700 block">100% Bersih</span>
-              <span className="text-xs font-semibold text-slate-900 block mt-0.5">Pemilahan Otomatis</span>
-              <span className="text-[11px] text-slate-500">Bebas kontaminasi sampah lain</span>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-2xl font-black font-mono text-emerald-700 block">2 Material</span>
-              <span className="text-xs font-semibold text-slate-900 block mt-0.5">Nilai Daur Ulang Tinggi</span>
-              <span className="text-[11px] text-slate-500">Botol Plastik PET &amp; Kaleng Alu</span>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-2xl font-black font-mono text-emerald-700 block">5 Detik</span>
-              <span className="text-xs font-semibold text-slate-900 block mt-0.5">Proses Cepat per Botol</span>
-              <span className="text-[11px] text-slate-500">Inspeksi multi-sensor instan</span>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-              <span className="text-2xl font-black font-mono text-emerald-700 block">Langsung Cair</span>
-              <span className="text-xs font-semibold text-slate-900 block mt-0.5">Reward Poin Digital</span>
-              <span className="text-[11px] text-slate-500">Tukar voucher &amp; saldo e-wallet</span>
-            </div>
           </div>
         </div>
       </section>
@@ -357,10 +333,10 @@ export const LandingPage: React.FC = () => {
       <section id="fitur" className="py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0472A2]">
               Pengalaman Pengguna
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#082F49]">
               Kemudahan Penyetoran Dalam Genggaman
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -370,12 +346,12 @@ export const LandingPage: React.FC = () => {
 
           {/* Tab Switcher */}
           <div className="flex justify-center">
-            <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-1.5 border border-slate-200 max-w-md w-full">
+            <div className="bg-slate-100 p-1.5 rounded-2xl flex items-center gap-1.5 border border-slate-200 max-w-md sm:max-w-xl w-full">
               <button
                 onClick={() => setActiveTab('app')}
                 className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
                   activeTab === 'app'
-                    ? 'bg-white text-emerald-700 shadow-sm border border-slate-200'
+                    ? 'bg-white text-[#0472A2] shadow-sm border border-[#2E959F]/25'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -386,7 +362,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveTab('machine')}
                 className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
                   activeTab === 'machine'
-                    ? 'bg-white text-emerald-700 shadow-sm border border-slate-200'
+                    ? 'bg-white text-[#0472A2] shadow-sm border border-[#2E959F]/25'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -397,7 +373,7 @@ export const LandingPage: React.FC = () => {
                 onClick={() => setActiveTab('impact')}
                 className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
                   activeTab === 'impact'
-                    ? 'bg-white text-emerald-700 shadow-sm border border-slate-200'
+                    ? 'bg-white text-[#0472A2] shadow-sm border border-[#2E959F]/25'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -408,14 +384,11 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Tab Content Display */}
-          <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-8">
+          <div className="bg-[#F4F9FB] border border-slate-200 rounded-3xl p-6 sm:p-8">
             {activeTab === 'app' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-4 text-left">
-                  <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-[11px] font-mono font-bold px-2.5 py-1 rounded-full">
-                    <Smartphone className="w-3.5 h-3.5" /> Mobile-First Web Experience
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-950">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#082F49]">
                     Satu Aplikasi untuk Semua Kebutuhan Penyetoran
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -423,88 +396,253 @@ export const LandingPage: React.FC = () => {
                   </p>
                   <ul className="space-y-2.5 text-xs text-slate-700">
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E959F] shrink-0 mt-0.5" />
                       <span><strong>Pindai QR Mesin:</strong> Buka sesi penyetoran secara aman hanya dalam satu detik melalui kamera bawaan ponsel.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E959F] shrink-0 mt-0.5" />
                       <span><strong>Peta RVM Google Maps:</strong> Temukan mesin RVM aktif terdekat lengkap dengan estimasi jarak jalan kaki dan jam operasional.</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E959F] shrink-0 mt-0.5" />
                       <span><strong>Dompet Poin &amp; Katalog Hadiah:</strong> Kumpulkan saldo koin sirkula dan tukarkan langsung dengan voucher pulsa, token listrik, saldo dompet digital, atau diskon merchant favorit.</span>
                     </li>
                   </ul>
                   <div className="pt-2">
                     <Link
                       href={USER_APP_URL}
-                      className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl text-xs font-bold transition shadow-sm"
+                      className="inline-flex items-center gap-2 bg-[#0472A2] hover:bg-[#004DA1] text-white px-5 py-3 rounded-xl text-xs font-bold transition shadow-sm"
                     >
                       Buka Aplikasi Pengguna <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
 
-                {/* Simulated Phone Frame */}
+                {/* Simulated Phone Frame (Authentic Sirkula User App Preview) */}
                 <div className="lg:col-span-7 flex justify-center">
-                  <div className="w-full max-w-sm bg-slate-900 p-3 rounded-[2.5rem] shadow-2xl border-4 border-slate-800">
-                    <div className="bg-white rounded-[2rem] overflow-hidden p-4 space-y-4 text-left">
-                      {/* Mobile Header Mock */}
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div className="flex items-center gap-2">
-                          <img src="/logo.svg" alt="Logo" className="w-8 h-8 rounded-xl shadow-xs" />
-                          <div>
-                            <span className="font-bold text-xs block text-slate-900 leading-none">Halo, Pengguna!</span>
-                            <span className="text-[10px] text-slate-500 font-mono">ID: USR-0082</span>
+                  <div className="w-full max-w-[348px] bg-[#0F172A] p-2.5 rounded-[2.6rem] shadow-[0_24px_60px_-15px_rgba(8,47,73,0.35)] border-[3px] border-slate-700/80 select-none">
+                    <div className="bg-[#F4F9FB] rounded-[2.05rem] overflow-hidden flex flex-col text-left border border-slate-200/30">
+                      {/* Phone Status Bar + Dynamic Island */}
+                      <div className="px-5 pt-2.5 pb-1.5 flex items-center justify-between bg-[#F4F9FB]">
+                        <span className="text-[10px] font-bold text-[#082F49] tracking-tight">09:41</span>
+                        <div className="w-16 h-3.5 bg-[#0F172A] rounded-full" />
+                        <div className="flex items-center gap-1 text-[#082F49]">
+                          <div className="flex items-end gap-[1.5px] h-2.5">
+                            <span className="w-[2px] h-1 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-1.5 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-2 bg-[#082F49] rounded-full" />
+                            <span className="w-[2px] h-2.5 bg-[#082F49] rounded-full" />
+                          </div>
+                          <div className="w-4 h-2 border border-[#082F49]/70 rounded-[3px] p-[1px] flex items-center">
+                            <div className="w-full h-full bg-[#082F49] rounded-[1px]" />
                           </div>
                         </div>
-                        <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-mono">
-                          Poin Aktif
-                        </span>
                       </div>
 
-                      {/* Mock Wallet Card */}
-                      <div className="bg-emerald-700 text-white p-3.5 rounded-2xl space-y-2">
-                        <div className="flex items-center justify-between text-[11px] text-emerald-200">
-                          <span className="flex items-center gap-1 font-medium">
-                            <Coins className="w-3.5 h-3.5 text-amber-300" /> Saldo Poin Sirkula
-                          </span>
-                          <span className="font-mono text-[10px]">480 Poin</span>
-                        </div>
-                        <div className="text-2xl font-black font-mono">480</div>
-                        <div className="grid grid-cols-2 gap-2 pt-1 text-[10px]">
-                          <span className="bg-white text-emerald-900 font-bold py-1.5 text-center rounded-lg">
-                            Tukar Hadiah
-                          </span>
-                          <span className="bg-emerald-800 text-white font-medium py-1.5 text-center rounded-lg">
-                            Riwayat Setor
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Mock Machine Card */}
-                      <div className="bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-1.5 text-xs">
+                      {/* App Screen Content (Matches /app HomePage) */}
+                      <div className="px-3.5 pt-2 pb-5 space-y-3">
+                        {/* 1. Mobile App Top Greeting */}
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900">Unit RVM Terdekat</span>
-                          <span className="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
-                            Online
-                          </span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                              src={MOCK_USER.avatarUrl}
+                              alt={MOCK_USER.name}
+                              className="w-9 h-9 rounded-full border-2 border-[#0472A2]/20 object-cover shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-bold text-[#082F49] truncate">
+                                  Halo, {MOCK_USER.name.split(' ')[0]}!
+                                </span>
+                                <span className="text-[9px] font-semibold bg-[#E6F5F8] text-[#0472A2] px-1.5 py-0.5 rounded-full shrink-0">
+                                  Member
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-[#5A7184] truncate">
+                                Siap memulihkan kemasan hari ini?
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="w-8 h-8 rounded-full bg-white border border-[#DCE6EC] flex items-center justify-center text-[#5A7184] shadow-2xs shrink-0">
+                            <Bell className="w-3.5 h-3.5" />
+                          </div>
                         </div>
-                        <p className="text-[11px] text-slate-500">Lobby Gedung Utama · ~120m dari posisi Anda</p>
-                        <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                          <div className="bg-emerald-600 h-full w-[65%]"></div>
+
+                        {/* 2. Branded Points Wallet Card */}
+                        <div className="bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-medium text-[#D2F4EA] flex items-center gap-1.5">
+                              <Coins className="w-3.5 h-3.5 text-[#72D98D]" /> Saldo Poin Sirkula
+                            </span>
+                            <span className="text-[9px] bg-[#063B5B]/60 text-[#72D98D] px-2 py-0.5 rounded-full font-mono border border-[#72D98D]/25">
+                              {MOCK_USER.id}
+                            </span>
+                          </div>
+
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl font-black font-mono tracking-tight text-white">
+                              {formatNumber(MOCK_USER.pointsBalance)}
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#D2F4EA]">Poin Aktif</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15">
+                            <div className="bg-white text-[#063B5B] py-1.5 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 shadow-2xs">
+                              <Gift className="w-3.5 h-3.5 text-[#0472A2]" />
+                              <span>Tukar Reward</span>
+                            </div>
+                            <div className="bg-[#063B5B]/60 text-white py-1.5 px-2 rounded-xl text-[10px] font-semibold flex items-center justify-center gap-1">
+                              <History className="w-3.5 h-3.5" />
+                              <span>Riwayat Poin</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3. Primary Mobile Action: Setor Kemasan CTA */}
+                        <div className="bg-white rounded-2xl p-3 flex items-center justify-between gap-2.5 border border-[#2E959F]/30 shadow-2xs">
+                          <div className="space-y-0.5 min-w-0">
+                            <span className="text-[9px] font-bold text-[#0472A2] uppercase tracking-wider block">
+                              Aksi Penyetoran
+                            </span>
+                            <div className="text-xs font-bold text-[#082F49]">Setor di Mesin RVM</div>
+                            <p className="text-[9.5px] text-[#5A7184] leading-snug">
+                              Pindai QR pada layar Smart RVM untuk inisiasi sesi setor botol &amp; kaleng.
+                            </p>
+                          </div>
+                          <div className="bg-[#0472A2] text-white px-2.5 py-2 rounded-xl flex items-center gap-1 text-[10px] font-bold shadow-2xs shrink-0">
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>Scan QR</span>
+                          </div>
+                        </div>
+
+                        {/* 4. Stat Grid: Kontribusi Anda */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between px-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A7184]">
+                              Kontribusi Anda
+                            </span>
+                            <span className="text-[10px] font-semibold text-[#0472A2] flex items-center gap-0.5">
+                              Lihat Dampak <ChevronRight className="w-3 h-3" />
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-1.5">
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {MOCK_USER.totalPetCount}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Botol PET</span>
+                            </div>
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {MOCK_USER.totalAluCount}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Kaleng Alu</span>
+                            </div>
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
+                              <span className="text-sm font-black font-mono text-[#082F49] block">
+                                {formatWeightKg(MOCK_USER.totalWeightKg)}
+                              </span>
+                              <span className="text-[9.5px] text-[#5A7184] font-medium">Total Berat</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 5. Recent Activity Preview */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between px-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#5A7184]">
+                              Aktivitas Terakhir
+                            </span>
+                            <span className="text-[10px] font-semibold text-[#0472A2]">Semua</span>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold font-mono text-[10px] shrink-0">
+                                  PET
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-bold text-[#082F49] truncate">
+                                    Botol Plastik PET
+                                  </div>
+                                  <span className="text-[9px] text-[#5A7184] block truncate">
+                                    Perpustakaan Pusat UNS · 14 Nov 2026, 18.15
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-[11px] font-bold font-mono text-[#0472A2] block">
+                                  +10 Poin
+                                </span>
+                                <span className="text-[9px] text-[#5A7184] flex items-center justify-end gap-0.5">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-[#0472A2]" /> Diterima
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="bg-white border border-[#DCE6EC] rounded-xl p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-8 h-8 rounded-lg bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold font-mono text-[10px] shrink-0">
+                                  ALU
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-bold text-[#082F49] truncate">
+                                    Kaleng Aluminium
+                                  </div>
+                                  <span className="text-[9px] text-[#5A7184] block truncate">
+                                    Perpustakaan Pusat UNS · 14 Nov 2026, 18.14
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-[11px] font-bold font-mono text-[#0472A2] block">
+                                  +20 Poin
+                                </span>
+                                <span className="text-[9px] text-[#5A7184] flex items-center justify-end gap-0.5">
+                                  <CheckCircle2 className="w-2.5 h-2.5 text-[#0472A2]" /> Diterima
+                                </span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Mock Bottom Nav */}
-                      <div className="flex items-center justify-around border-t border-slate-100 pt-2 text-[10px] font-medium text-slate-500">
-                        <span className="text-emerald-700 font-bold">Beranda</span>
-                        <span>Lokasi</span>
-                        <div className="w-9 h-9 -mt-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md">
-                          <QrCode className="w-4 h-4" />
+                      {/* Solid Native Mobile Tab Bar (Matches AppLayout BottomNav) */}
+                      <div className="bg-white border-t border-[#DCE6EC] px-3 pt-1 pb-2 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
+                        <div className="flex items-center justify-between h-12">
+                          <div className="flex-1 flex flex-col items-center justify-center text-[#0472A2] font-bold">
+                            <Home className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] leading-none">Beranda</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <MapPin className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Lokasi</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center relative">
+                            <div className="relative -top-3.5 flex flex-col items-center">
+                              <div className="w-11 h-11 rounded-full flex items-center justify-center shadow-md ring-4 ring-white bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white">
+                                <QrCode className="w-5 h-5 stroke-[2.2]" />
+                              </div>
+                              <span className="text-[9px] font-extrabold tracking-wider mt-0.5 uppercase leading-none text-[#063B5B]">
+                                SETOR
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <Gift className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Reward</span>
+                          </div>
+                          <div className="flex-1 flex flex-col items-center justify-center text-slate-500">
+                            <User className="w-4 h-4 mb-0.5" />
+                            <span className="text-[9px] font-medium leading-none">Akun</span>
+                          </div>
                         </div>
-                        <span>Reward</span>
-                        <span>Akun</span>
+                        <div className="flex justify-center pt-1">
+                          <div className="w-24 h-1 rounded-full bg-slate-300" />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -515,30 +653,30 @@ export const LandingPage: React.FC = () => {
             {activeTab === 'machine' && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left">
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Port Inspeksi Cerdas</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Port Inspeksi Cerdas</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Lubang masukan kemasan dilengkapi sensor proximity dan shutter pelindung otomatis. Memastikan kemasan dimasukkan satu per satu secara teratur dan aman.
                   </p>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#E6F5F8] text-[#2E959F] flex items-center justify-center font-bold">
                     <Cpu className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Sensor Multi-Modal</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Sensor Multi-Modal</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Pengenalan visual dengan model AI MobileNetV3 dipadukan load cell presisi tinggi untuk memverifikasi bentuk botol dan bobot kosong kemasan secara instan.
                   </p>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#EAF8F2] text-[#004DA1] flex items-center justify-center font-bold">
                     <Recycle className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Servo Pemilah Otomatis</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Servo Pemilah Otomatis</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Diverter bermotor mengarahkan botol plastik PET ke wadah PET, kaleng aluminium ke wadah kaleng, dan mengembalikan objek anomali/berisi air ke pintu keluar.
                   </p>
@@ -549,30 +687,30 @@ export const LandingPage: React.FC = () => {
             {activeTab === 'impact' && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left">
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-bold">
                     <TrendingUp className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Kualitas Daur Ulang Tinggi</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Kualitas Daur Ulang Tinggi</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Pemisahan dari sumber menjaga kemurnian material tanpa tercampur minyak atau sampah organik, menghasilkan harga jual kembali material daur ulang yang maksimal.
                   </p>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#E6F5F8] text-[#2E959F] flex items-center justify-center font-bold">
                     <Boxes className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Keterlacakan Rantai Pasok</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Keterlacakan Rantai Pasok</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Setiap kilogram kemasan yang terkumpul memiliki audit jejak digital lengkap dari titik pengembalian pengguna hingga penyaluran ke industri daur ulang resmi.
                   </p>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#EAF8F2] text-[#004DA1] flex items-center justify-center font-bold">
                     <Award className="w-5 h-5" />
                   </div>
-                  <h4 className="text-base font-bold text-slate-950">Insentif Nyata Bagi Masyarakat</h4>
+                  <h4 className="text-base font-bold text-[#082F49]">Insentif Nyata Bagi Masyarakat</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Mengubah kesadaran lingkungan menjadi kebiasaan harian yang menguntungkan bagi semua orang melalui skema reward yang adil dan transparan.
                   </p>
@@ -584,13 +722,13 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 5. 4 Pilar Keunggulan Sirkula */}
-      <section id="solusi" className="py-16 bg-slate-50 border-b border-slate-200">
+      <section id="solusi" className="py-16 bg-[#F4F9FB] border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0472A2]">
               Pondasi Solusi
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#082F49]">
               4 Pilar Integritas Sirkula Intelligence
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -600,7 +738,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-mono font-bold text-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-mono font-bold text-xs">
                 01
               </div>
               <h3 className="text-sm font-bold text-slate-900">Verifikasi Multi-Modal</h3>
@@ -610,7 +748,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-mono font-bold text-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#EAF8F2] text-[#2E959F] flex items-center justify-center font-mono font-bold text-xs">
                 02
               </div>
               <h3 className="text-sm font-bold text-slate-900">Pencegahan Kontaminasi</h3>
@@ -620,7 +758,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-mono font-bold text-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#E6F5F8] text-[#0472A2] flex items-center justify-center font-mono font-bold text-xs">
                 03
               </div>
               <h3 className="text-sm font-bold text-slate-900">Reward Instan &amp; Aman</h3>
@@ -630,7 +768,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-mono font-bold text-xs">
+              <div className="w-9 h-9 rounded-xl bg-[#E8F0FA] text-[#004DA1] flex items-center justify-center font-mono font-bold text-xs">
                 04
               </div>
               <h3 className="text-sm font-bold text-slate-900">Keterlacakan Rantai Pasok</h3>
@@ -647,11 +785,7 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header Timeline */}
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs font-semibold">
-              <Clock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Alur Penggunaan Terintegrasi</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-950 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#082F49] tracking-tight">
               Timeline 5 Langkah Menyetor di Smart RVM
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
@@ -663,7 +797,7 @@ export const LandingPage: React.FC = () => {
           <div className="hidden lg:block relative pt-4 pb-2">
             {/* Continuous Progress Tracker Line */}
             <div className="absolute top-12 left-16 right-16 h-1 bg-slate-100 rounded-full -z-0">
-              <div className="h-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-500 rounded-full" />
+              <div className="h-full bg-gradient-to-r from-[#72D98D] via-[#2E959F] to-[#004DA1] rounded-full" />
             </div>
 
             <div className="grid grid-cols-5 gap-4 relative z-10 text-center">
@@ -717,32 +851,32 @@ export const LandingPage: React.FC = () => {
                 <div key={s.step} className="group flex flex-col items-center">
                   {/* Step Node Pin with Pulse Ring */}
                   <div className="relative">
-                    <div className="w-16 h-16 rounded-full bg-white border-2 border-emerald-500 shadow-md flex items-center justify-center text-emerald-600 transition-all duration-300 group-hover:scale-110 group-hover:border-emerald-600 group-hover:shadow-emerald-200/50 group-hover:shadow-lg">
-                      <s.icon className="w-6 h-6 text-emerald-600" />
+                    <div className="w-16 h-16 rounded-full bg-white border-2 border-[#2E959F] shadow-md flex items-center justify-center text-[#0472A2] transition-all duration-300 group-hover:scale-110 group-hover:border-[#0472A2] group-hover:shadow-[#2E959F]/25 group-hover:shadow-lg">
+                      <s.icon className="w-6 h-6 text-[#0472A2]" />
                     </div>
-                    <span className="absolute -top-2 -right-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white font-mono text-[10px] font-bold shadow-sm">
+                    <span className="absolute -top-2 -right-1 px-2 py-0.5 rounded-full bg-[#0472A2] text-white font-mono text-[10px] font-bold shadow-sm">
                       {s.step}
                     </span>
                   </div>
 
                   {/* Duration Badge */}
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-mono font-bold border border-emerald-200/70 mt-3 shadow-2xs">
-                    <Clock className="w-2.5 h-2.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F5F8] text-[#063B5B] text-[10px] font-mono font-bold border border-[#2E959F]/25 mt-3 shadow-2xs">
+                    <Clock className="w-2.5 h-2.5 text-[#0472A2]" />
                     {s.time}
                   </span>
 
                   {/* Step Card Content */}
-                  <div className="mt-4 w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-300 hover:bg-white hover:shadow-md transition-all duration-200 text-left flex flex-col justify-between h-[215px]">
+                  <div className="mt-4 w-full p-4 rounded-2xl bg-[#F4F9FB] border border-slate-200 hover:border-[#2E959F]/60 hover:bg-white hover:shadow-md transition-all duration-200 text-left flex flex-col justify-between h-[215px]">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-emerald-700">
+                      <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[#0472A2]">
                         {s.tag}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-950 mt-1">{s.title}</h4>
+                      <h4 className="text-sm font-bold text-[#082F49] mt-1">{s.title}</h4>
                       <p className="text-[11px] text-slate-600 leading-relaxed mt-2">{s.desc}</p>
                     </div>
 
-                    <div className="pt-2.5 border-t border-slate-200/80 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <div className="pt-2.5 border-t border-slate-200/80 flex items-center gap-1.5 text-[11px] font-semibold text-[#0472A2]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2E959F] shrink-0" />
                       <span>{s.highlight}</span>
                     </div>
                   </div>
@@ -754,7 +888,7 @@ export const LandingPage: React.FC = () => {
           {/* Mobile & Tablet Vertical Connected Timeline (< lg screens) */}
           <div className="block lg:hidden relative pl-6 sm:pl-8 space-y-6 text-left">
             {/* Vertical Connecting Track Line */}
-            <div className="absolute top-4 bottom-4 left-3 sm:left-4 w-0.5 bg-gradient-to-b from-emerald-500 via-emerald-600 to-teal-500 rounded-full" />
+            <div className="absolute top-4 bottom-4 left-3 sm:left-4 w-0.5 bg-gradient-to-b from-[#72D98D] via-[#2E959F] to-[#004DA1] rounded-full" />
 
             {[
               {
@@ -805,32 +939,32 @@ export const LandingPage: React.FC = () => {
             ].map((s) => (
               <div key={s.step} className="relative group">
                 {/* Node circle on the vertical line */}
-                <div className="absolute -left-[30px] sm:-left-[38px] top-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-emerald-500 shadow flex items-center justify-center text-emerald-600 z-10">
-                  <s.icon className="w-4 h-4 text-emerald-600" />
+                <div className="absolute -left-[30px] sm:-left-[38px] top-3 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-[#2E959F] shadow flex items-center justify-center text-[#0472A2] z-10">
+                  <s.icon className="w-4 h-4 text-[#0472A2]" />
                 </div>
 
                 {/* Card */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:bg-white hover:border-emerald-300 hover:shadow-md transition-all space-y-2">
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#F4F9FB] border border-slate-200 hover:bg-white hover:border-[#2E959F]/60 hover:shadow-md transition-all space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-mono text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#0472A2] text-white font-mono text-[10px] font-bold">
                       LANGKAH {s.step}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
-                      <Clock className="w-3 h-3 text-emerald-600" /> {s.time}
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#063B5B] font-bold bg-[#E6F5F8] px-2 py-0.5 rounded border border-[#2E959F]/25">
+                      <Clock className="w-3 h-3 text-[#0472A2]" /> {s.time}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider">
+                    <span className="text-[10px] font-mono text-[#0472A2] font-bold uppercase tracking-wider">
                       {s.tag}
                     </span>
-                    <h4 className="text-sm font-bold text-slate-950 mt-0.5">{s.title}</h4>
+                    <h4 className="text-sm font-bold text-[#082F49] mt-0.5">{s.title}</h4>
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed">{s.desc}</p>
 
-                  <div className="pt-2 border-t border-slate-200/80 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <div className="pt-2 border-t border-slate-200/80 flex items-center gap-1.5 text-xs font-semibold text-[#0472A2]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2E959F] shrink-0" />
                     <span>{s.highlight}</span>
                   </div>
                 </div>
@@ -839,13 +973,13 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Timeline Summary & Callout Strip */}
-          <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/60 p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs">
+          <div className="rounded-2xl border border-[#2E959F]/30 bg-gradient-to-r from-[#EAF8F2]/80 to-[#E6F5F8]/80 p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xs">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <Sparkles className="w-5 h-5 text-amber-300" />
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2E959F] to-[#0472A2] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Sparkles className="w-5 h-5 text-[#72D98D]" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-slate-950">
+                <h4 className="text-xs sm:text-sm font-bold text-[#082F49]">
                   Total Siklus Rata-rata Hanya &lt; 30 Detik
                 </h4>
                 <p className="text-[11px] sm:text-xs text-slate-600">
@@ -856,7 +990,7 @@ export const LandingPage: React.FC = () => {
 
             <Link
               href={USER_APP_URL}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-sm shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0472A2] text-white text-xs font-bold hover:bg-[#004DA1] transition shadow-sm shrink-0"
             >
               <span>Buka Scanner Sesi</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -866,15 +1000,11 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 7. MINIMALIST VISUAL MAP & SEBARAN SMART RVM */}
-      <section id="lokasi" className="py-20 bg-slate-50/70 border-b border-slate-200/80">
+      <section id="lokasi" className="py-20 bg-[#F4F9FB] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Section Header - Clean & Minimal */}
           <div className="text-center max-w-2xl mx-auto space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Titik Penyetoran Aktif</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#082F49] tracking-tight">
               Temukan Smart RVM di Sekitar Anda
             </h2>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -892,14 +1022,14 @@ export const LandingPage: React.FC = () => {
                   onClick={() => handleSelectNode(machine)}
                   className={`px-4 py-2 rounded-xl text-xs font-medium transition-all flex items-center gap-2 ${
                     isSelected
-                      ? 'bg-slate-900 text-white shadow-sm font-semibold'
+                      ? 'bg-[#063B5B] text-white shadow-sm font-semibold'
                       : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 hover:border-slate-300 shadow-xs'
                   }`}
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
                       machine.status === 'online'
-                        ? 'bg-emerald-500'
+                        ? 'bg-[#50B799]'
                         : machine.status === 'warning'
                         ? 'bg-amber-500'
                         : 'bg-rose-500'
@@ -924,7 +1054,7 @@ export const LandingPage: React.FC = () => {
                   className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm hover:bg-white text-slate-700 text-xs font-medium shadow-sm border border-slate-200/80 flex items-center gap-1.5 transition"
                   title="Pusatkan peta ke seluruh titik"
                 >
-                  <Compass className="w-3.5 h-3.5 text-emerald-600" />
+                  <Compass className="w-3.5 h-3.5 text-[#0472A2]" />
                   <span>Pusatkan Peta</span>
                 </button>
               </div>
@@ -932,7 +1062,7 @@ export const LandingPage: React.FC = () => {
               {/* Bottom-Left Clean Status Legend */}
               <div className="absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-xl px-3 py-2 shadow-xs text-[11px] flex items-center gap-3 text-slate-600 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Siap Setor
+                  <span className="w-2 h-2 rounded-full bg-[#2E959F]"></span> Siap Setor
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-500"></span> Hampir Penuh
@@ -954,7 +1084,7 @@ export const LandingPage: React.FC = () => {
                   <span
                     className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
                       selectedMachine.status === 'online'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
+                        ? 'bg-[#E6F5F8] text-[#0472A2] border border-[#2E959F]/30'
                         : selectedMachine.status === 'warning'
                         ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
                         : 'bg-rose-50 text-rose-700 border border-rose-200/60'
@@ -963,7 +1093,7 @@ export const LandingPage: React.FC = () => {
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
                         selectedMachine.status === 'online'
-                          ? 'bg-emerald-500 animate-pulse'
+                          ? 'bg-[#50B799] animate-pulse'
                           : selectedMachine.status === 'warning'
                           ? 'bg-amber-500'
                           : 'bg-rose-500'
@@ -974,11 +1104,11 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-bold text-slate-950">
+                  <h3 className="text-xl font-bold text-[#082F49]">
                     {selectedMachine.name}
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#0472A2] shrink-0" />
                     <span>{selectedMachine.location}</span>
                   </p>
                   <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
@@ -1002,7 +1132,7 @@ export const LandingPage: React.FC = () => {
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        selectedMachine.petPercent > 85 ? 'bg-amber-500' : 'bg-emerald-600'
+                        selectedMachine.petPercent > 85 ? 'bg-amber-500' : 'bg-[#0472A2]'
                       }`}
                       style={{ width: `${selectedMachine.petPercent}%` }}
                     />
@@ -1016,7 +1146,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div
-                      className="bg-emerald-600 h-full rounded-full transition-all duration-500"
+                      className="bg-[#50B799] h-full rounded-full transition-all duration-500"
                       style={{ width: `${selectedMachine.aluPercent}%` }}
                     />
                   </div>
@@ -1027,7 +1157,7 @@ export const LandingPage: React.FC = () => {
               <div>
                 <Link
                   href={`/app/scan?machine=${selectedMachine.code}`}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm text-center"
+                  className="w-full bg-[#0472A2] hover:bg-[#004DA1] text-white font-bold py-3.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm text-center"
                 >
                   <QrCode className="w-4 h-4" />
                   <span>Buka Scanner di Mesin Ini</span>
@@ -1043,10 +1173,10 @@ export const LandingPage: React.FC = () => {
       <section id="faq" className="py-16 bg-white border-b border-slate-200">
         <div className="max-w-3xl mx-auto px-4 space-y-6 text-left">
           <div className="text-center space-y-2">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0472A2]">
               Pertanyaan Umum
             </span>
-            <h2 className="text-2xl font-extrabold text-slate-950">Seputar Layanan Sirkula</h2>
+            <h2 className="text-2xl font-extrabold text-[#082F49]">Seputar Layanan Sirkula</h2>
           </div>
 
           <div className="space-y-3 text-xs">
@@ -1081,21 +1211,18 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 9. Clean Call to Action */}
-      <section className="py-16 bg-emerald-950 text-white text-center">
+      <section className="py-16 bg-gradient-to-br from-[#062033] via-[#063B5B] to-[#004DA1] text-white text-center">
         <div className="max-w-3xl mx-auto px-4 space-y-5">
-          <div className="inline-flex items-center gap-1.5 bg-emerald-900/80 text-emerald-300 text-[11px] font-mono px-3 py-1 rounded-full border border-emerald-800">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Mulai Langkah Sirkular Hari Ini
-          </div>
           <h3 className="text-2xl sm:text-3xl font-black">
             Siap Menjadi Bagian Dari Gerakan Daur Ulang Bersih?
           </h3>
-          <p className="text-xs sm:text-sm text-emerald-200 max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#CBEAF5] max-w-xl mx-auto leading-relaxed">
             Temukan titik Smart RVM di sekitar Anda, setorkan botol dan kaleng bekas, dan kumpulkan reward digitalnya sekarang juga.
           </p>
           <div className="pt-2">
             <Link
               href={USER_APP_URL}
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-7 py-3.5 rounded-2xl text-xs transition shadow-lg shadow-emerald-900/50"
+              className="inline-flex items-center gap-2 bg-[#72D98D] hover:bg-[#50B799] text-[#062033] font-extrabold px-7 py-3.5 rounded-2xl text-xs transition shadow-lg shadow-black/20"
             >
               <Smartphone className="w-4 h-4" /> Buka Aplikasi Sirkula Sekarang
             </Link>
@@ -1104,23 +1231,26 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* 10. Footer */}
-      <footer className="mt-auto bg-slate-950 text-slate-400 text-xs py-8 border-t border-slate-800">
+      <footer className="mt-auto bg-[#051826] text-slate-400 text-xs py-8 border-t border-[#0E3249]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-          <div className="flex items-center gap-2.5 text-white font-bold">
-            <img src="/logo.svg" alt="Sirkula Logo" className="w-6 h-6 rounded-lg" />
-            <span className="tracking-tight">SIRKULA INTELLIGENCE</span>
+          <div className="flex items-center">
+            <img
+              src="/logo/sirkula-logo-full.svg"
+              alt="Sirkula"
+              className="h-9 w-auto rounded-lg bg-white/95 px-2.5 py-1 object-contain"
+            />
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-right">
-            <p className="text-slate-500 text-[11px] font-mono">
-              &copy; 2026 Sirkula Intelligence · Platform Ekonomi Sirkular Berbasis AIoT
+            <p className="text-slate-400 text-[11px] font-mono">
+              &copy; 2026 Sirkula · Pemulihan &amp; Keterlacakan Kemasan Minuman dalam Ekosistem Ekonomi Sirkular
             </p>
             <Link
               href={ADMIN_APP_URL}
-              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-white transition font-medium text-[11px] bg-slate-900 border border-slate-800 hover:border-slate-700 px-3 py-1 rounded-lg"
+              className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition font-medium text-[11px] bg-[#0A2538] border border-[#143D59] hover:border-[#2E959F] px-3 py-1 rounded-lg"
             >
-              <LayoutDashboard className="w-3 h-3 text-emerald-400" />
+              <LayoutDashboard className="w-3 h-3 text-[#72D98D]" />
               <span>Demo Admin</span>
-              <ExternalLink className="w-3 h-3 text-slate-500" />
+              <ExternalLink className="w-3 h-3 text-slate-400" />
             </Link>
           </div>
         </div>
@@ -1129,11 +1259,11 @@ export const LandingPage: React.FC = () => {
       {/* Floating Demo Admin Button (Pojok Kanan Bawah) */}
       <Link
         href={ADMIN_APP_URL}
-        className="fixed bottom-5 right-5 z-50 bg-slate-900/95 hover:bg-slate-950 text-white border border-slate-700 hover:border-emerald-500/50 shadow-xl backdrop-blur-md px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95 group"
+        className="fixed bottom-5 right-5 z-50 bg-[#062033]/95 hover:bg-[#062033] text-white border border-[#16415E] hover:border-[#72D98D]/60 shadow-xl backdrop-blur-md px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all duration-200 hover:scale-105 active:scale-95 group"
         title="Buka Demo Admin Sirkula"
       >
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <LayoutDashboard className="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-400 transition" />
+        <span className="w-2 h-2 rounded-full bg-[#72D98D] animate-pulse"></span>
+        <LayoutDashboard className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#72D98D] transition" />
         <span>Demo Admin</span>
         <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-white transition" />
       </Link>

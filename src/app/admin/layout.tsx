@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { AdminProvider } from '@/components/admin/AdminContext';
 
 export const metadata: Metadata = {
-  title: 'Sirkula Intelligence — Admin & Material Hub',
-  description: 'Dashboard Pengelolaan Material & Operasional Smart RVM Berbasis AIoT.',
+  title: 'Sirkula — Admin & Material Intelligence Hub',
+  description:
+    'Panel kendali AIoT untuk pemulihan dan keterlacakan kemasan minuman dalam ekosistem ekonomi sirkular.',
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {

@@ -3,27 +3,27 @@
    ========================================================================== */
 
 .sirkula-user {
-  --background: 210 20% 98%;          /* Light clean grey #F8FAFC */
-  --foreground: 222 47% 11%;          /* Slate 900 #0F172A */
+  --background: 197 38% 97%;          /* Cool clean mineral #F4F9FB */
+  --foreground: 205 55% 12%;          /* Deep Navy #082F49 */
 
   --card: 0 0% 100%;                  /* Solid White */
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 205 55% 12%;
 
-  /* Sirkula Emerald */
-  --primary: 142.1 76.2% 36.3%;       /* Emerald 600 #16A34A */
-  --primary-hover: 142.1 76.2% 30%;
+  /* Sirkula Cool Gradient Primary (Ocean Blue #0472A2 -> Cobalt #004DA1) */
+  --primary: 198.2 95.2% 32.5%;       /* #0472A2 */
+  --primary-hover: 211.3 100% 31.6%;  /* #004DA1 */
   --primary-foreground: 0 0% 100%;
-  --primary-soft: 142 70% 95%;        /* Soft solid green */
+  --primary-soft: 190 68% 94%;        /* Soft ice-teal */
 
-  --secondary: 210 20% 94%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary: 198 25% 94%;
+  --secondary-foreground: 205 55% 12%;
 
-  --muted: 210 20% 95%;               /* Solid grey */
-  --muted-foreground: 215 16% 47%;    /* Slate 500 */
+  --muted: 198 24% 95%;               /* Soft cool grey */
+  --muted-foreground: 204 18% 43%;
 
-  --border: 214 32% 91%;              /* Slate 200 */
-  --input: 214 32% 91%;
-  --ring: 142.1 76.2% 36.3%;
+  --border: 202 30% 89%;
+  --input: 202 30% 89%;
+  --ring: 198.2 95.2% 32.5%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
@@ -47,26 +47,26 @@
 }
 
 .dark .sirkula-user {
-  --background: 240 10% 4%;           /* Solid dark #09090b */
-  --foreground: 0 0% 98%;
+  --background: 203 52% 6%;           /* Deep Ocean Dark #071117 */
+  --foreground: 195 33% 97%;
 
-  --card: 240 10% 7%;                 /* Solid dark card #121214 */
-  --card-foreground: 0 0% 98%;
+  --card: 204 47% 10%;                /* Deep Card #0D1B24 */
+  --card-foreground: 195 33% 97%;
 
-  --primary: 142.1 70.6% 45.3%;
-  --primary-hover: 142.1 70.6% 38%;
-  --primary-foreground: 0 0% 100%;
-  --primary-soft: 144 61% 15%;
+  --primary: 162.5 48% 55%;           /* Seafoam Mint #50B799 lifted */
+  --primary-hover: 135.7 57.5% 64.9%; /* Mint Bright #72D98D */
+  --primary-foreground: 203 65% 8%;
+  --primary-soft: 192 58% 15%;
 
-  --secondary: 240 4% 16%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 203 34% 16%;
+  --secondary-foreground: 195 33% 97%;
 
-  --muted: 240 4% 15%;
-  --muted-foreground: 240 5% 65%;
+  --muted: 203 34% 14%;
+  --muted-foreground: 201 20% 66%;
 
-  --border: 240 4% 18%;
-  --input: 240 4% 18%;
-  --ring: 142.1 70.6% 45.3%;
+  --border: 203 38% 18%;
+  --input: 203 38% 18%;
+  --ring: 162.5 48% 55%;
 
   --destructive-soft: 0 60% 16%;
   --warning-soft: 38 60% 16%;
@@ -203,7 +203,7 @@
 }
 
 .gmap-pin-badge.online {
-  background-color: #16A34A;
+  background: linear-gradient(135deg, #2E959F 0%, #0472A2 100%);
 }
 
 .gmap-pin-badge.warning {
@@ -228,7 +228,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: rgba(22, 163, 74, 0.25);
+  background-color: rgba(46, 149, 159, 0.28);
   animation: userLocationPulse 2s infinite ease-out;
 }
 
@@ -237,7 +237,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: #16A34A;
+  background-color: #0472A2;
   border: 2.5px solid #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   z-index: 2;

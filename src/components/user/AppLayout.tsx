@@ -24,8 +24,8 @@ function BottomNav() {
         href="/app"
         className={`flex-1 h-full flex flex-col items-center justify-center transition-colors ${
           isHomeActive
-            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800'
+            ? 'text-[#0472A2] dark:text-[#72D98D] font-bold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
         }`}
       >
         <Home className="w-5 h-5 mb-1" />
@@ -37,8 +37,8 @@ function BottomNav() {
         href="/app/lokasi"
         className={`flex-1 h-full flex flex-col items-center justify-center transition-colors ${
           isLokasiActive
-            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800'
+            ? 'text-[#0472A2] dark:text-[#72D98D] font-bold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
         }`}
       >
         <MapPin className="w-5 h-5 mb-1" />
@@ -53,10 +53,8 @@ function BottomNav() {
           title="Pindai QR Mesin RVM"
         >
           <div
-            className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform duration-150 active:scale-95 ring-4 ring-card ${
-              isScanActive
-                ? 'bg-emerald-600 text-white shadow-emerald-700/40'
-                : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-700/30'
+            className={`w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-transform duration-150 active:scale-95 ring-4 ring-card bg-gradient-to-br from-[#2E959F] via-[#0472A2] to-[#004DA1] text-white ${
+              isScanActive ? 'shadow-[#0472A2]/45 brightness-110' : 'hover:brightness-110 shadow-[#0472A2]/30'
             }`}
           >
             <QrCode className="w-6 h-6 stroke-[2.2]" />
@@ -64,8 +62,8 @@ function BottomNav() {
           <span
             className={`text-[10px] font-extrabold tracking-wider mt-1 uppercase leading-none ${
               isScanActive
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-emerald-700 dark:text-emerald-400'
+                ? 'text-[#0472A2] dark:text-[#72D98D]'
+                : 'text-[#063B5B] dark:text-[#72D98D]'
             }`}
           >
             SETOR
@@ -78,8 +76,8 @@ function BottomNav() {
         href="/app/reward"
         className={`flex-1 h-full flex flex-col items-center justify-center transition-colors ${
           isRewardActive
-            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800'
+            ? 'text-[#0472A2] dark:text-[#72D98D] font-bold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
         }`}
       >
         <Gift className="w-5 h-5 mb-1" />
@@ -91,8 +89,8 @@ function BottomNav() {
         href="/app/profil"
         className={`flex-1 h-full flex flex-col items-center justify-center transition-colors ${
           isProfilActive
-            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-            : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800'
+            ? 'text-[#0472A2] dark:text-[#72D98D] font-bold'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
         }`}
       >
         <User className="w-5 h-5 mb-1" />

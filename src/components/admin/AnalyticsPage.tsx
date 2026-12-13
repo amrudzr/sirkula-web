@@ -48,7 +48,7 @@ export const AnalyticsPage: React.FC = () => {
               onClick={() => setMetricType('units')}
               className={`rounded-md px-3 py-1.5 transition ${
                 metricType === 'units'
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-[#0472A2] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -59,7 +59,7 @@ export const AnalyticsPage: React.FC = () => {
               onClick={() => setMetricType('kg')}
               className={`rounded-md px-3 py-1.5 transition ${
                 metricType === 'kg'
-                  ? 'bg-emerald-600 text-white shadow-sm'
+                  ? 'bg-[#0472A2] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
@@ -76,7 +76,7 @@ export const AnalyticsPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Akumulasi Botol PET
             </span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="rounded-md bg-[#E6F5F8] p-1.5 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Layers className="h-4 w-4" />
             </span>
           </div>
@@ -84,7 +84,7 @@ export const AnalyticsPage: React.FC = () => {
             {kpis.totalPetUnits.toLocaleString('id-ID')}{' '}
             <span className="text-xs font-normal text-slate-500">unit</span>
           </div>
-          <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          <p className="mt-1 text-xs font-medium text-[#0472A2] dark:text-[#72D98D]">
             Setara {kpis.totalPetKg} kg plastik daur ulang
           </p>
         </div>
@@ -94,7 +94,7 @@ export const AnalyticsPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Akumulasi Kaleng Aluminium
             </span>
-            <span className="rounded-md bg-sky-50 p-1.5 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400">
+            <span className="rounded-md bg-[#EAF8F2] p-1.5 text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Layers className="h-4 w-4" />
             </span>
           </div>
@@ -102,7 +102,7 @@ export const AnalyticsPage: React.FC = () => {
             {kpis.totalAluUnits.toLocaleString('id-ID')}{' '}
             <span className="text-xs font-normal text-slate-500">unit</span>
           </div>
-          <p className="mt-1 text-xs font-medium text-sky-600 dark:text-sky-400">
+          <p className="mt-1 text-xs font-medium text-[#2E959F] dark:text-[#72D98D]">
             Setara {kpis.totalAluKg} kg aluminium murni
           </p>
         </div>
@@ -112,11 +112,11 @@ export const AnalyticsPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Kemurnian Terpilah
             </span>
-            <span className="rounded-md bg-emerald-50 p-1.5 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <span className="rounded-md bg-[#E6F5F8] p-1.5 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Sparkles className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[#0472A2] dark:text-[#72D98D]">
             {kpis.cleanRecyclingRatePct}%
           </div>
           <p className="mt-1 text-xs text-slate-500">Bebas kontaminasi cairan &amp; residu</p>
@@ -127,11 +127,11 @@ export const AnalyticsPage: React.FC = () => {
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Reduksi Emisi Karbon
             </span>
-            <span className="rounded-md bg-teal-50 p-1.5 text-teal-600 dark:bg-teal-950/40 dark:text-teal-400">
+            <span className="rounded-md bg-[#EAF8F2] p-1.5 text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#72D98D]">
               <Leaf className="h-4 w-4" />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-teal-600 dark:text-teal-400">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-[#2E959F] dark:text-[#72D98D]">
             {co2AvoidedKg} <span className="text-xs font-normal text-slate-500">kg CO2e</span>
           </div>
           <p className="mt-1 text-xs text-slate-500">Metrik standar EPA WARM 2026</p>
@@ -152,11 +152,11 @@ export const AnalyticsPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-3 text-xs font-medium">
               <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                <span className="h-2.5 w-2.5 rounded bg-emerald-500" />
+                <span className="h-2.5 w-2.5 rounded bg-[#0472A2]" />
                 PET
               </span>
               <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
-                <span className="h-2.5 w-2.5 rounded bg-sky-500" />
+                <span className="h-2.5 w-2.5 rounded bg-[#50B799]" />
                 Aluminium
               </span>
             </div>
@@ -186,11 +186,11 @@ export const AnalyticsPage: React.FC = () => {
 
                   <div className="w-full max-w-[28px] flex flex-col items-stretch justify-end h-full">
                     <div
-                      className="w-full rounded-t bg-sky-500 transition-all duration-300 group-hover:bg-sky-400"
+                      className="w-full rounded-t bg-[#50B799] transition-all duration-300 group-hover:bg-[#72D98D]"
                       style={{ height: `${aluHeight}%` }}
                     />
                     <div
-                      className="w-full bg-emerald-500 transition-all duration-300 group-hover:bg-emerald-400"
+                      className="w-full bg-[#0472A2] transition-all duration-300 group-hover:bg-[#2E959F]"
                       style={{ height: `${petHeight}%` }}
                     />
                   </div>
@@ -233,7 +233,7 @@ export const AnalyticsPage: React.FC = () => {
                   </div>
                   <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
-                      className="h-full bg-emerald-500 transition-all"
+                      className="h-full bg-gradient-to-r from-[#50B799] to-[#0472A2] transition-all"
                       style={{ width: `${pctOfTotal}%` }}
                     />
                   </div>
@@ -282,7 +282,7 @@ export const AnalyticsPage: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 text-slate-500 font-mono">Load Cell HX711</td>
                   <td className="py-2.5 px-3 font-mono font-medium">54 unit</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                  <td className="py-2.5 px-3 text-right font-mono text-[#0472A2] dark:text-[#72D98D]">
                     42.2%
                   </td>
                 </tr>
@@ -292,7 +292,7 @@ export const AnalyticsPage: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 text-slate-500 font-mono">MobileNetV3 AI</td>
                   <td className="py-2.5 px-3 font-mono font-medium">38 unit</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                  <td className="py-2.5 px-3 text-right font-mono text-[#0472A2] dark:text-[#72D98D]">
                     29.7%
                   </td>
                 </tr>
@@ -302,7 +302,7 @@ export const AnalyticsPage: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 text-slate-500 font-mono">AI + Dimensi IR</td>
                   <td className="py-2.5 px-3 font-mono font-medium">21 unit</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                  <td className="py-2.5 px-3 text-right font-mono text-[#0472A2] dark:text-[#72D98D]">
                     16.4%
                   </td>
                 </tr>
@@ -312,7 +312,7 @@ export const AnalyticsPage: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-3 text-slate-500 font-mono">Watchdog Feeder</td>
                   <td className="py-2.5 px-3 font-mono font-medium">15 unit</td>
-                  <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                  <td className="py-2.5 px-3 text-right font-mono text-[#0472A2] dark:text-[#72D98D]">
                     11.7%
                   </td>
                 </tr>
@@ -331,7 +331,7 @@ export const AnalyticsPage: React.FC = () => {
 
           <div className="mt-4 space-y-3">
             <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="rounded-lg bg-emerald-100 p-2 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <div className="rounded-lg bg-[#EAF8F2] p-2 text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                 <TreeDeciduous className="h-5 w-5" />
               </div>
               <div className="flex-1">
@@ -359,7 +359,7 @@ export const AnalyticsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="rounded-lg bg-sky-100 p-2 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+              <div className="rounded-lg bg-[#E6F5F8] p-2 text-[#0472A2] dark:bg-[#0B2A38] dark:text-[#72D98D]">
                 <Droplets className="h-5 w-5" />
               </div>
               <div className="flex-1">
