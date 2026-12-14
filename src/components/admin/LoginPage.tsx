@@ -1,11 +1,22 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon, Loader2 } from 'lucide-react';
+import {
+  Scan,
+  ShieldCheck,
+  Coins,
+  Truck,
+  ArrowRight,
+  Sun,
+  Moon,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import { useAdmin } from './AdminContext';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
-import { fetchUserProfile } from '@/lib/sirkula/api';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
+
+const subscribeNoop = () => () => {};
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
@@ -14,49 +25,71 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [zone, setZone] = useState('uns');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('error') === 'forbidden') {
-      queueMicrotask(() => {
-        setErrorMsg('Akses ditolak: akun yang masuk tidak memiliki role ADMIN.');
-      });
-    }
-  }, []);
+  const isForbiddenRedirect = useSyncExternalStore(
+    subscribeNoop,
+    () => new URLSearchParams(window.location.search).get('error') === 'forbidden',
+    () => false
+  );
+
+  const displayedError =
+    errorMessage ??
+    (isForbiddenRedirect
+      ? 'Akses ditolak. Akun yang digunakan tidak memiliki hak akses ADMIN.'
+      : null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
-    setLoading(true);
+    setErrorMessage(null);
+    setIsSubmitting(true);
 
     try {
+      if (!isSupabaseBrowserConfigured()) {
+        showToast('Masuk Berhasil', 'Mode pratinjau lokal (Supabase belum terkonfigurasi).', 'success');
+        router.push('/admin/dashboard');
+        return;
+      }
+
       const supabase = createBrowserSupabaseClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
       });
 
-      if (error) {
-        setErrorMsg('Email atau kata sandi operator tidak valid.');
+      if (authError) {
+        setErrorMessage('Email atau kata sandi operator salah.');
+        showToast('Gagal Masuk', 'Email atau kata sandi operator tidak valid.', 'error');
         return;
       }
 
-      const profile = await fetchUserProfile();
-      if (profile.role !== 'ADMIN') {
+      const meRes = await fetch('/api/v1/users/me', { cache: 'no-store' });
+      const meData = (await meRes.json().catch(() => null)) as {
+        role?: string;
+        fullName?: string;
+      } | null;
+
+      if (!meRes.ok || meData?.role !== 'ADMIN') {
         await supabase.auth.signOut();
-        setErrorMsg('Akun ini ber-role USER dan tidak memiliki akses ke Panel Admin.');
+        setErrorMessage('Akun ini tidak memiliki role ADMIN.');
+        showToast('Akses Ditolak', 'Hanya akun operator ADMIN yang diizinkan.', 'error');
         return;
       }
 
-      showToast('Masuk Berhasil', `Selamat datang, ${profile.fullName}.`, 'success');
-      router.push('/admin/dashboard');
+      showToast(
+        'Masuk Berhasil',
+        `Selamat datang${meData.fullName ? `, ${meData.fullName}` : ' di Panel Sirkula Intelligence'}.`,
+        'success'
+      );
       router.refresh();
+      router.push('/admin/dashboard');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Gagal masuk ke panel admin.');
+      const msg = err instanceof Error ? err.message : 'Gagal masuk ke dashboard admin.';
+      setErrorMessage(msg);
+      showToast('Terjadi Kesalahan', msg, 'error');
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -89,8 +122,8 @@ export const LoginPage: React.FC = () => {
           </h1>
           <p className="showcase-lead">
             Panel kendali terpadu untuk memantau unit Smart Reverse Vending Machine (RVM),
-            memverifikasi penerimaan botol PET &amp; kaleng aluminium berbasis AI + sensor fisik,
-            serta mengelola keterlacakan penyaluran material.
+            memverifikasi penerimaan botol PET, kaleng aluminium, &amp; plastik cup berbasis AI +
+            sensor fisik, serta mengelola keterlacakan penyaluran material.
           </p>
 
           <div className="pillar-grid">
@@ -115,7 +148,8 @@ export const LoginPage: React.FC = () => {
                 <Coins size={14} /> Valuasi Terukur
               </div>
               <div className="pillar-desc">
-                Aturan insentif PET &amp; Aluminium yang diselaraskan terhadap margin operasional.
+                Aturan insentif PET, Aluminium, &amp; Cup yang diselaraskan terhadap margin
+                operasional.
               </div>
             </div>
             <div className="pillar-item">
@@ -130,8 +164,8 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="showcase-bottom row-between text-xs text-muted">
-          <span>Fokus Prototipe MVP: Botol Plastik PET &amp; Kaleng Aluminium</span>
-          <span className="mono">v0.9-prototype</span>
+          <span>Fokus Prototipe V1: Botol PET, Kaleng Aluminium &amp; Plastik Cup</span>
+          <span className="mono">v1.0-production</span>
         </div>
       </aside>
 
@@ -156,14 +190,34 @@ export const LoginPage: React.FC = () => {
                 Masuk ke Panel Pengelola
               </h2>
               <p className="card-description">
-                Gunakan akun operator Sirkula untuk mengakses dashboard pemantauan mesin dan
-                transaksi.
+                Gunakan akun operator Sirkula ber-role ADMIN untuk mengakses dashboard pemantauan
+                mesin dan transaksi.
               </p>
             </div>
           </div>
 
           <div className="card-content pt">
             <form onSubmit={handleLogin} className="stack">
+              {displayedError && (
+                <div
+                  role="alert"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '0.5rem',
+                    padding: '0.75rem',
+                    borderRadius: '0.5rem',
+                    backgroundColor: 'hsl(var(--destructive) / 0.1)',
+                    border: '1px solid hsl(var(--destructive) / 0.3)',
+                    color: 'hsl(var(--destructive))',
+                    fontSize: '0.75rem',
+                  }}
+                >
+                  <AlertCircle size={15} style={{ flexShrink: 0, marginTop: '1px' }} />
+                  <span>{displayedError}</span>
+                </div>
+              )}
+
               <div className="field">
                 <label className="label" htmlFor="email">
                   Email Operator
@@ -174,6 +228,9 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@sirkula.id"
+                  autoComplete="email"
+                  disabled={isSubmitting}
                   required
                 />
               </div>
@@ -191,19 +248,12 @@ export const LoginPage: React.FC = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Masukkan kata sandi"
+                  autoComplete="current-password"
+                  disabled={isSubmitting}
                   required
-                  disabled={loading}
                 />
               </div>
-
-              {errorMsg && (
-                <div
-                  className="badge badge-destructive"
-                  style={{ width: '100%', justifyContent: 'flex-start', padding: '0.625rem 0.75rem', borderRadius: '0.5rem' }}
-                >
-                  {errorMsg}
-                </div>
-              )}
 
               <div className="field">
                 <label className="label" htmlFor="zone">
@@ -215,17 +265,17 @@ export const LoginPage: React.FC = () => {
                   value={zone}
                   onChange={(e) => setZone(e.target.value)}
                 >
-                  <option value="uns">Klaster Kampus UNS Kentingan (MVP)</option>
+                  <option value="uns">Klaster Kampus UNS Kentingan (V1)</option>
                 </select>
               </div>
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={isSubmitting}
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: '0.25rem' }}
               >
-                {loading ? (
+                {isSubmitting ? (
                   <>
                     <Loader2 size={14} className="animate-spin" />
                     <span>Memverifikasi...</span>

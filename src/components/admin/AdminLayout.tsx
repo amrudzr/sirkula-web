@@ -3,7 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
   Cpu,
@@ -157,26 +157,30 @@ function TopbarBreadcrumb() {
 }
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
   const router = useRouter();
+  const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const handleLogout = async () => {
+    setIsSigningOut(true);
+    try {
+      if (isSupabaseBrowserConfigured()) {
+        const supabase = createBrowserSupabaseClient();
+        await supabase.auth.signOut();
+      }
+    } finally {
+      router.refresh();
+      router.push('/admin/login');
+    }
+  };
 
   const openAnomalies = anomalies.filter(
     (a) => a.status !== 'RESOLVED'
   ).length;
 
   const onlineMachines = machines.filter((m) => m.status !== 'offline').length;
-
-  const handleLogout = async () => {
-    try {
-      const supabase = createBrowserSupabaseClient();
-      await supabase.auth.signOut();
-    } finally {
-      router.push('/admin/login');
-      router.refresh();
-    }
-  };
 
   return (
     <div className="app-shell">
@@ -220,8 +224,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           <button
             type="button"
             onClick={handleLogout}
+            disabled={isSigningOut}
             className="btn btn-ghost btn-icon"
-            title="Keluar ke halaman Login"
+            title="Keluar dari sesi Admin"
+            aria-label="Keluar"
           >
             <LogOut size={16} />
           </button>

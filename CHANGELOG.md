@@ -5,6 +5,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Integrasi penuh Frontend (Landing Map, User App `/app/*`, dan Admin Dashboard `/admin/*`) ke endpoint `/api/v1/*` dan Supabase Realtime melalui `src/lib/sirkula/api.ts`, menggantikan `mockData.ts`.
+
+## [0.2.0] - 2026-12-14
+
+### Added
+- Kesiapan deployment Vercel + Supabase & wiring Supabase Auth (Plan 008): menyambungkan `signInWithPassword` / `POST /api/v1/auth/register` / `signOut` pada `/login`, `/register`, `/app/profil`, `/admin/login`, dan `AdminLayout`; redirect `/admin` → `/admin/dashboard`; pin region Vercel `sin1` di `vercel.json`; serta hardening idempotensi & `search_path = public, extensions` pada `supabase/seed.sql`.
+- Sinkronisasi pembaruan CTA glassmorphism `LandingPage.tsx` dari `origin/staging-roid` (`2c9d4b2`).
 - Verifikasi & operasional cron keep-alive (Plan 007): validasi `CRON_SECRET` pada `GET /api/v1/health` bila header `Authorization` dikirim, suite verifikasi `ARCHITECTURE.md` §9.2 & `ACC-01..07` di `tests/plan-007-verification-acc.test.ts`, serta log bukti TKT di `.agents/executions/2026-12-12-plan-007-verification-acc.md`.
 - 15 endpoint Admin Dashboard & audit logistik `physical_weight_g` (Plan 006): `/api/v1/admin/(dashboard|analytics|machines|transactions(/export)?|point-rules|rewards|redemptions|batches|anomalies)`, layanan `src/server/services/admin-{analytics,ops}-service.ts`, sinkronisasi `CUP` / `AnomalyStatus` / lookup `material` pada komponen Admin UI, dan test `tests/plan-006-admin-ops.test.ts`.
 - 4 endpoint Edge AIoT & simulator Jetson (Plan 005): `/api/v1/machines/(active-session|sessions/[id]/complete|transactions|heartbeat)`, `src/server/services/edge-service.ts`, `scripts/mock-jetson-sender.py` (QR HMAC `M01.<ts36>.<hmac8>`, antrean SQLite lokal + `idempotencyKey`, Broadcast 5-tahap, simulasi `PET`/`ALUMINUM`/`CUP`/`UNKNOWN`), dan test `tests/plan-005-edge-aiot.test.ts`.
@@ -14,6 +21,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 - Struktur `.agents/` (`plans/`, `rules/`, `executions/`, `workflows/`) untuk guardrail YAGNI V1, aturan stack Next.js 16.5 + Supabase + Bun, serta auto-enforcement SOP Git/PR/Deploy.
 - Template Pull Request `.github/PULL_REQUEST_TEMPLATE.md` dengan metadata wajib `--label` dan `--assignee` serta checklist pre-push lokal.
 - Dokumentasi proyek root: `CHANGELOG.md`, `RELEASE_NOTES.md`, `LICENSE` (All Rights Reserved — Tim SirkuLarp UNS), dan pembaruan `README.md` lengkap dengan diagram Mermaid.
+
+### Fixed
+- Perbaikan regresi TypeScript pada `AnomaliesPage.tsx` (`actionStatus` / `'Selesai'` → `anom.status` / `'RESOLVED'`) pasca merge PR #8.
 
 ### Changed
 - Standarisasi package manager penuh ke **Bun** (`bun.lock` dipertahankan, `package-lock.json` dihapus).

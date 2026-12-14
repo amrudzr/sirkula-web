@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, UserPlus } from 'lucide-react';
 import { apiFetch } from '@/lib/sirkula/api';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 
 export const RegisterPage: React.FC = () => {
   const router = useRouter();
@@ -13,15 +13,25 @@ export const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg(null);
-    setLoading(true);
+    setErrorMessage(null);
 
+    if (password.length < 8) {
+      setErrorMessage('Kata sandi minimal 8 karakter.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
+      if (!isSupabaseBrowserConfigured()) {
+        router.push('/app');
+        return;
+      }
+
       const normalizedEmail = email.trim().toLowerCase();
       await apiFetch('/api/v1/auth/register', {
         method: 'POST',
@@ -34,22 +44,24 @@ export const RegisterPage: React.FC = () => {
       });
 
       const supabase = createBrowserSupabaseClient();
-      const { error: signInErr } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
       });
 
-      if (signInErr) {
+      if (signInError) {
         router.push('/login');
         return;
       }
 
-      router.push('/app');
       router.refresh();
+      router.push('/app');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Registrasi gagal. Silakan coba lagi.');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Terjadi kesalahan saat mendaftar. Coba lagi.'
+      );
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -83,74 +95,93 @@ export const RegisterPage: React.FC = () => {
       {/* Main Form */}
       <div className="my-auto py-4">
         <form onSubmit={handleRegister} className="space-y-3.5">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="bg-destructive-soft border border-destructive/30 p-3 rounded-xl text-xs text-destructive flex items-start gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground block">Nama Lengkap</label>
+            <label htmlFor="register-name" className="text-xs font-semibold text-foreground block">
+              Nama Lengkap
+            </label>
             <input
+              id="register-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Budi Santoso"
+              autoComplete="name"
               minLength={2}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
-              disabled={loading}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground block">Alamat Email Aktif</label>
+            <label htmlFor="register-email" className="text-xs font-semibold text-foreground block">
+              Alamat Email Aktif
+            </label>
             <input
+              id="register-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@student.uns.ac.id"
+              autoComplete="email"
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
-              disabled={loading}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground block">Nomor WhatsApp Aktif</label>
+            <label htmlFor="register-phone" className="text-xs font-semibold text-foreground block">
+              Nomor WhatsApp Aktif
+            </label>
             <input
+              id="register-phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="081234567890"
+              autoComplete="tel"
               minLength={6}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
-              disabled={loading}
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground block">Kata Sandi</label>
+            <label htmlFor="register-password" className="text-xs font-semibold text-foreground block">
+              Kata Sandi
+            </label>
             <input
+              id="register-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
+              autoComplete="new-password"
               minLength={8}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
-              disabled={loading}
             />
           </div>
 
-          {errorMsg && (
-            <div className="bg-destructive-soft border border-destructive/20 p-3 rounded-xl text-[11px] text-destructive flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
           <button
             type="submit"
-            disabled={loading}
+            disabled={isSubmitting}
             className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 mt-2 disabled:opacity-60"
           >
-            {loading ? (
+            {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" /> Mendaftarkan...
               </>

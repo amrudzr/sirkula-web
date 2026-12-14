@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { UserProfileDto } from '@/types';
 import { fetchUserProfile, updateUserProfileApi } from '@/lib/sirkula/api';
-import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
 import {
   Mail,
@@ -37,6 +37,7 @@ export const ProfilePage: React.FC = () => {
   const [fullNameInput, setFullNameInput] = useState('');
   const [phoneInput, setPhoneInput] = useState('');
   const [saving, setSaving] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const isDark = useSyncExternalStore(
@@ -46,6 +47,7 @@ export const ProfilePage: React.FC = () => {
   );
 
   useEffect(() => {
+    if (!isSupabaseBrowserConfigured()) return;
     const supabase = createBrowserSupabaseClient();
     void Promise.all([fetchUserProfile(), supabase.auth.getUser()])
       .then(([p, authRes]) => {
@@ -83,10 +85,16 @@ export const ProfilePage: React.FC = () => {
   };
 
   const handleLogout = async () => {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
+    setIsSigningOut(true);
+    try {
+      if (isSupabaseBrowserConfigured()) {
+        const supabase = createBrowserSupabaseClient();
+        await supabase.auth.signOut();
+      }
+    } finally {
+      router.refresh();
+      router.push('/login');
+    }
   };
 
   const displayName = profile?.fullName || 'Pengguna SIRKULA';
@@ -250,10 +258,12 @@ export const ProfilePage: React.FC = () => {
 
       {/* Solid Logout Button */}
       <button
+        type="button"
         onClick={handleLogout}
-        className="w-full bg-destructive-soft text-destructive hover:bg-destructive/10 font-bold text-xs py-3 rounded-xl border border-destructive/20 transition flex items-center justify-center gap-2"
+        disabled={isSigningOut}
+        className="w-full bg-destructive-soft text-destructive hover:bg-destructive/10 font-bold text-xs py-3 rounded-xl border border-destructive/20 transition flex items-center justify-center gap-2 disabled:opacity-60"
       >
-        <LogOut className="w-4 h-4" /> Keluar dari Akun
+        <LogOut className="w-4 h-4" /> {isSigningOut ? 'Keluar...' : 'Keluar dari Akun'}
       </button>
     </div>
   );
