@@ -2,7 +2,8 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
   Cpu,
@@ -157,14 +158,25 @@ function TopbarBreadcrumb() {
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
+  const router = useRouter();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const openAnomalies = anomalies.filter(
-    (a) => a.actionStatus === 'Dibuka' || (a.status && a.status !== 'RESOLVED')
+    (a) => a.status !== 'RESOLVED'
   ).length;
 
-  const onlineMachines = machines.filter((m) => m.status !== 'offline').length || 3;
+  const onlineMachines = machines.filter((m) => m.status !== 'offline').length;
+
+  const handleLogout = async () => {
+    try {
+      const supabase = createBrowserSupabaseClient();
+      await supabase.auth.signOut();
+    } finally {
+      router.push('/admin/login');
+      router.refresh();
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -205,9 +217,14 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
               <div className="admin-role">admin@sirkula.id</div>
             </div>
           </div>
-          <Link href="/admin" className="btn btn-ghost btn-icon" title="Keluar ke halaman Login">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="btn btn-ghost btn-icon"
+            title="Keluar ke halaman Login"
+          >
             <LogOut size={16} />
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -237,9 +254,9 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           </div>
 
           <div className="topbar-right">
-            <span className="badge badge-outline" title="Prototipe UNS Innovation Hackathon 2026">
+            <span className="badge badge-outline" title="Terhubung ke Database Supabase SIRKULA">
               <span className="badge-dot" style={{ color: 'hsl(var(--primary))' }} />
-              Data Ilustrasi Prototipe
+              Supabase Live API
             </span>
 
             <button

@@ -1,5 +1,5 @@
-import { LoginPage } from '@/components/admin/LoginPage';
+import { redirect } from 'next/navigation';
 
-export default function AdminLoginPage() {
-  return <LoginPage />;
+export default function AdminRootPage() {
+  redirect('/admin/dashboard');
 }

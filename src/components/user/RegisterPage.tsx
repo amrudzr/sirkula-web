@@ -3,17 +3,54 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Sparkles, UserPlus } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Loader2, UserPlus } from 'lucide-react';
+import { apiFetch } from '@/lib/sirkula/api';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 export const RegisterPage: React.FC = () => {
   const router = useRouter();
-  const [name, setName] = useState('Budi Santoso');
-  const [email, setEmail] = useState('budi.santoso@student.uns.ac.id');
-  const [phone, setPhone] = useState('0812-3456-7890');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/app');
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      await apiFetch('/api/v1/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim(),
+          email: normalizedEmail,
+          phone: phone.trim(),
+          password,
+        }),
+      });
+
+      const supabase = createBrowserSupabaseClient();
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (signInErr) {
+        router.push('/login');
+        return;
+      }
+
+      router.push('/app');
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Registrasi gagal. Silakan coba lagi.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -52,8 +89,11 @@ export const RegisterPage: React.FC = () => {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="Budi Santoso"
+              minLength={2}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
+              disabled={loading}
             />
           </div>
 
@@ -63,8 +103,10 @@ export const RegisterPage: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@student.uns.ac.id"
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
+              disabled={loading}
             />
           </div>
 
@@ -74,22 +116,50 @@ export const RegisterPage: React.FC = () => {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              placeholder="081234567890"
+              minLength={6}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
+              disabled={loading}
             />
           </div>
 
-          <div className="bg-primary-soft/50 border border-primary/20 p-3 rounded-xl text-[11px] text-primary flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Mode Demo: Klik tombol di bawah untuk langsung mencoba akun demo.</span>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-foreground block">Kata Sandi</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimal 8 karakter"
+              minLength={8}
+              className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
+              required
+              disabled={loading}
+            />
           </div>
+
+          {errorMsg && (
+            <div className="bg-destructive-soft border border-destructive/20 p-3 rounded-xl text-[11px] text-destructive flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           <button
             type="submit"
-            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 mt-2"
+            disabled={loading}
+            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 mt-2 disabled:opacity-60"
           >
-            <UserPlus className="w-4 h-4" />
-            Daftar Sekarang <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Mendaftarkan...
+              </>
+            ) : (
+              <>
+                <UserPlus className="w-4 h-4" />
+                Daftar Sekarang <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 

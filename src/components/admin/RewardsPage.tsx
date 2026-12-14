@@ -5,17 +5,12 @@ import { Save, Sliders, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
 
 export const RewardsPage: React.FC = () => {
-  const { rewardRules, rewardItems, updateRewardRulePrice, toggleRewardRule, showToast } = useAdmin();
+  const { rewardRules, rewardItems, updateRewardRulePrice, saveAllRewardRules, toggleRewardRule } =
+    useAdmin();
 
   const [editableRules, setEditableRules] = useState<{
     [id: string]: { price: number; points: number };
-  }>(() => {
-    const initial: { [id: string]: { price: number; points: number } } = {};
-    rewardRules.forEach((r) => {
-      initial[r.id] = { price: r.estMarketPricePerKg, points: r.pointsPerUnit };
-    });
-    return initial;
-  });
+  }>({});
 
   const [simPetUnits, setSimPetUnits] = useState<number>(6000);
   const [simAluUnits, setSimAluUnits] = useState<number>(3200);
@@ -47,24 +42,30 @@ export const RewardsPage: React.FC = () => {
     totalRevenue > 0 ? Math.round((netOperatingMargin / totalRevenue) * 100) : 0;
 
   const handleSaveRule = (ruleId: string) => {
-    const updated = editableRules[ruleId];
+    const rule = rewardRules.find((r) => r.id === ruleId);
+    const updated = editableRules[ruleId] ?? (rule
+      ? { price: rule.estMarketPricePerKg, points: rule.pointsPerUnit }
+      : undefined);
     if (updated) {
-      updateRewardRulePrice(ruleId, updated.price, updated.points);
+      void updateRewardRulePrice(ruleId, updated.price, updated.points);
     }
   };
 
   const handleSaveAll = () => {
-    Object.keys(editableRules).forEach((ruleId) => {
-      const updated = editableRules[ruleId];
-      if (updated) {
-        updateRewardRulePrice(ruleId, updated.price, updated.points);
-      }
+    const items = rewardRules.map((rule) => {
+      const updated = editableRules[rule.id] ?? {
+        price: rule.estMarketPricePerKg,
+        points: rule.pointsPerUnit,
+      };
+      return {
+        id: rule.id,
+        pointsPerUnit: updated.points,
+        estMarketPricePerKg: updated.price,
+      };
     });
-    showToast(
-      'Konfigurasi Disimpan',
-      'Seluruh aturan harga pasar dan poin reward berhasil diperbarui.',
-      'success'
-    );
+    if (items.length > 0) {
+      void saveAllRewardRules(items);
+    }
   };
 
   return (

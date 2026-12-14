@@ -3,16 +3,44 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { AlertCircle, ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
-  const [email, setEmail] = useState('budi.santoso@student.uns.ac.id');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/app');
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (error) {
+        setErrorMsg(
+          error.message.toLowerCase().includes('invalid')
+            ? 'Email atau kata sandi salah. Silakan periksa kembali.'
+            : error.message
+        );
+        return;
+      }
+
+      router.push('/app');
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal terhubung ke layanan autentikasi.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -36,7 +64,7 @@ export const LoginPage: React.FC = () => {
         <div className="pt-4 space-y-1">
           <h2 className="text-xl font-black text-foreground">Selamat Datang 👋</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Masuk untuk menyetor botol PET &amp; kaleng aluminium di Smart RVM Sirkula.
+            Masuk untuk menyetor botol PET, kaleng aluminium, &amp; cup plastik di Smart RVM Sirkula.
           </p>
         </div>
       </div>
@@ -46,44 +74,61 @@ export const LoginPage: React.FC = () => {
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-foreground block">
-              Email / No. Ponsel Terdaftar
+              Email Terdaftar
             </label>
             <input
-              type="text"
+              type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@student.uns.ac.id"
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
+              disabled={loading}
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-foreground block">Kata Sandi</label>
-              <span className="text-[11px] text-primary font-medium hover:underline cursor-pointer">
-                Lupa Sandi?
-              </span>
             </div>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimal 8 karakter"
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
+              disabled={loading}
             />
           </div>
 
-          {/* Quick Demo Info Pill */}
+          {errorMsg && (
+            <div className="bg-destructive-soft border border-destructive/20 p-3 rounded-xl text-[11px] text-destructive flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* Supabase Auth Info Pill */}
           <div className="bg-primary-soft/50 border border-primary/20 p-3 rounded-xl text-[11px] text-primary flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Mode Demo: Langsung klik tombol masuk untuk mencoba aplikasi.</span>
+            <span>Belum punya akun? Gunakan Daftar Sekarang untuk langsung terhubung ke Supabase.</span>
           </div>
 
           <button
             type="submit"
-            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2"
+            disabled={loading}
+            className="w-full mobile-btn-primary py-3.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            Masuk ke Aplikasi <ArrowRight className="w-4 h-4" />
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Memproses...
+              </>
+            ) : (
+              <>
+                Masuk ke Aplikasi <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 

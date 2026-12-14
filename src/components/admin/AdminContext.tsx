@@ -1,6 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import type { AdminAnalyticsDto, AdminDashboardDto } from '@/types';
 import {
   RvmMachine,
   Transaction,
@@ -10,23 +12,30 @@ import {
   AnomalyStatus,
   MaterialBatch,
 } from '@/lib/sirkula/types';
+import type { AdminKpi } from '@/lib/sirkula/adminStore';
 import {
-  MOCK_MACHINES,
-  MOCK_TRANSACTIONS,
-  MOCK_REWARD_RULES,
-  MOCK_REWARD_ITEMS,
-  MOCK_ANOMALIES,
-  MOCK_BATCHES,
-} from '@/lib/sirkula/mockData';
-import {
-  getStoredMachines,
-  getStoredTransactions,
-  getStoredAnomalies,
-  getStoredRewardRules,
-  getStoredBatches,
-  calculateKpis,
-  AdminKpi,
-} from '@/lib/sirkula/adminStore';
+  createAdminBatchApi,
+  fetchAdminAnalytics,
+  fetchAdminAnomalies,
+  fetchAdminBatches,
+  fetchAdminDashboard,
+  fetchAdminMachines,
+  fetchAdminPointRules,
+  fetchAdminRewards,
+  fetchAdminTransactions,
+  mapAnomalyDtoToUi,
+  mapBatchDtoToUi,
+  mapMachineDtoToUi,
+  mapPointRuleDtoToUi,
+  mapRewardDtoToUi,
+  mapTransactionDtoToUi,
+  patchAdminAnomalyApi,
+  patchAdminBatchApi,
+  patchAdminMachine,
+  patchAdminPointRuleToggle,
+  putAdminPointRules,
+} from '@/lib/sirkula/api';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 interface ToastMessage {
   id: string;
@@ -37,64 +46,136 @@ interface ToastMessage {
 
 interface AdminContextType {
   machines: RvmMachine[];
+  priorityMachines: RvmMachine[];
   transactions: Transaction[];
   anomalies: AnomalyEvent[];
   rewardRules: RewardRule[];
   rewardItems: RewardItem[];
   batches: MaterialBatch[];
+  dashboardData: AdminDashboardDto | null;
+  analyticsData: AdminAnalyticsDto | null;
   kpis: AdminKpi;
+  loading: boolean;
   theme: 'light' | 'dark';
   toasts: ToastMessage[];
   toggleTheme: () => void;
-  simulateLiveTransaction: () => void;
-  resolveAnomaly: (id: string, newStatus: AnomalyStatus) => void;
-  toggleRewardRule: (id: string) => void;
-  updateRewardRulePrice: (id: string, price: number, points: number) => void;
-  resetDemoData: () => void;
+  refreshAll: () => Promise<void>;
+  resolveAnomaly: (id: string, newStatus: AnomalyStatus, notes?: string) => Promise<void>;
+  toggleRewardRule: (id: string) => Promise<void>;
+  updateRewardRulePrice: (id: string, price: number, points: number) => Promise<void>;
+  saveAllRewardRules: (
+    items: Array<{ id: string; pointsPerUnit: number; estMarketPricePerKg: number }>
+  ) => Promise<void>;
+  createBatch: (input: {
+    machineId: string;
+    materialType: 'PET' | 'ALUMINUM' | 'CUP';
+    destinationPartner?: string;
+    notes?: string;
+  }) => Promise<void>;
+  updateBatch: (
+    id: string,
+    patch: {
+      status?: 'OPEN' | 'SEALED' | 'IN_TRANSIT' | 'DELIVERED';
+      physicalWeightG?: number;
+      destinationPartner?: string;
+      notes?: string;
+    }
+  ) => Promise<void>;
+  updateMachine: (
+    id: string,
+    patch: { status?: 'online' | 'maintenance' | 'offline'; resetBins?: boolean }
+  ) => Promise<void>;
   dismissToast: (id: string) => void;
   showToast: (title: string, description: string, type?: ToastMessage['type']) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
+async function loadAdminBundleData() {
+  const [
+    dash,
+    analytics,
+    machineDtos,
+    txPage,
+    anomalyDtos,
+    ruleDtos,
+    rewardDtos,
+    batchBundle,
+  ] = await Promise.all([
+    fetchAdminDashboard(),
+    fetchAdminAnalytics(),
+    fetchAdminMachines(),
+    fetchAdminTransactions({ limit: 100 }),
+    fetchAdminAnomalies(),
+    fetchAdminPointRules(),
+    fetchAdminRewards(),
+    fetchAdminBatches(),
+  ]);
+
+  const machineNameMap = new Map(machineDtos.map((m) => [m.id, m.name]));
+
+  return {
+    dash,
+    analytics,
+    machines: machineDtos.map(mapMachineDtoToUi),
+    priorityMachines: batchBundle.priorityMachines.map(mapMachineDtoToUi),
+    transactions: txPage.items.map((tx) => mapTransactionDtoToUi(tx, machineNameMap)),
+    anomalies: anomalyDtos.map((a) => mapAnomalyDtoToUi(a, machineNameMap)),
+    rewardRules: ruleDtos.map(mapPointRuleDtoToUi),
+    rewardItems: rewardDtos.map(mapRewardDtoToUi),
+    batches: batchBundle.batches.map((b) => mapBatchDtoToUi(b, machineNameMap)),
+  };
+}
+
 export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [machines, setMachines] = useState<RvmMachine[]>(MOCK_MACHINES);
-  const [transactions, setTransactions] = useState<Transaction[]>(MOCK_TRANSACTIONS);
-  const [anomalies, setAnomalies] = useState<AnomalyEvent[]>(MOCK_ANOMALIES);
-  const [rewardRules, setRewardRules] = useState<RewardRule[]>(MOCK_REWARD_RULES);
-  const [rewardItems] = useState<RewardItem[]>(MOCK_REWARD_ITEMS);
-  const [batches, setBatches] = useState<MaterialBatch[]>(MOCK_BATCHES);
+  const pathname = usePathname() || '';
+  const isLoginRoute = pathname === '/admin/login';
+
+  const [machines, setMachines] = useState<RvmMachine[]>([]);
+  const [priorityMachines, setPriorityMachines] = useState<RvmMachine[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
+  const [rewardRules, setRewardRules] = useState<RewardRule[]>([]);
+  const [rewardItems, setRewardItems] = useState<RewardItem[]>([]);
+  const [batches, setBatches] = useState<MaterialBatch[]>([]);
+  const [dashboardData, setDashboardData] = useState<AdminDashboardDto | null>(null);
+  const [analyticsData, setAnalyticsData] = useState<AdminAnalyticsDto | null>(null);
+  const [loading, setLoading] = useState(!isLoginRoute);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
-  const hasHydratedRef = useRef(false);
+  const hasHydratedThemeRef = useRef(false);
 
-  // Hydrate persisted state from localStorage on client mount
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const showToast = useCallback(
+    (title: string, description: string, type: ToastMessage['type'] = 'info') => {
+      const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
+      setToasts((prev) => [...prev, { id, title, description, type }]);
+      setTimeout(() => {
+        dismissToast(id);
+      }, 4500);
+    },
+    [dismissToast]
+  );
+
+  // Hydrate theme preference
   useEffect(() => {
     queueMicrotask(() => {
-      setMachines(getStoredMachines());
-      setTransactions(getStoredTransactions());
-      setAnomalies(getStoredAnomalies());
-      setRewardRules(getStoredRewardRules());
-      setBatches(getStoredBatches());
-
       const savedTheme = localStorage.getItem('sirkula_theme');
       if (savedTheme === 'dark' || savedTheme === 'light') {
         setTheme(savedTheme);
       }
-
-      hasHydratedRef.current = true;
+      hasHydratedThemeRef.current = true;
     });
   }, []);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    if (hasHydratedRef.current) {
+    root.classList.toggle('dark', theme === 'dark');
+    if (hasHydratedThemeRef.current) {
       localStorage.setItem('sirkula_theme', theme);
     }
   }, [theme]);
@@ -103,200 +184,270 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const dismissToast = (id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
+  const applyAdminBundle = useCallback((bundle: Awaited<ReturnType<typeof loadAdminBundleData>>) => {
+    setDashboardData(bundle.dash);
+    setAnalyticsData(bundle.analytics);
+    setMachines(bundle.machines);
+    setPriorityMachines(bundle.priorityMachines);
+    setTransactions(bundle.transactions);
+    setAnomalies(bundle.anomalies);
+    setRewardRules(bundle.rewardRules);
+    setRewardItems(bundle.rewardItems);
+    setBatches(bundle.batches);
+  }, []);
 
-  const showToast = (title: string, description: string, type: ToastMessage['type'] = 'info') => {
-    const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
-    setToasts((prev) => [...prev, { id, title, description, type }]);
-    setTimeout(() => {
-      dismissToast(id);
-    }, 4500);
-  };
-
-  // Sync to localStorage after hydration
-  useEffect(() => {
-    if (hasHydratedRef.current) {
-      localStorage.setItem('sirkula_admin_machines', JSON.stringify(machines));
+  const refreshAll = useCallback(async () => {
+    if (isLoginRoute) return;
+    setLoading(true);
+    try {
+      const bundle = await loadAdminBundleData();
+      applyAdminBundle(bundle);
+    } catch (err) {
+      console.error('Failed to load admin data:', err);
+      showToast(
+        'Gagal Memuat Data Admin',
+        err instanceof Error ? err.message : 'Pastikan sesi admin aktif dan terhubung ke Supabase.',
+        'error'
+      );
+    } finally {
+      setLoading(false);
     }
-  }, [machines]);
-
-  useEffect(() => {
-    if (hasHydratedRef.current) {
-      localStorage.setItem('sirkula_admin_transactions', JSON.stringify(transactions));
-    }
-  }, [transactions]);
-
-  useEffect(() => {
-    if (hasHydratedRef.current) {
-      localStorage.setItem('sirkula_admin_anomalies', JSON.stringify(anomalies));
-    }
-  }, [anomalies]);
-
-  useEffect(() => {
-    if (hasHydratedRef.current) {
-      localStorage.setItem('sirkula_admin_reward_rules', JSON.stringify(rewardRules));
-    }
-  }, [rewardRules]);
+  }, [isLoginRoute, applyAdminBundle, showToast]);
 
   useEffect(() => {
-    if (hasHydratedRef.current) {
-      localStorage.setItem('sirkula_admin_batches', JSON.stringify(batches));
-    }
-  }, [batches]);
+    if (isLoginRoute) return;
+    let cancelled = false;
+    loadAdminBundleData()
+      .then((bundle) => {
+        if (cancelled) return;
+        setDashboardData(bundle.dash);
+        setAnalyticsData(bundle.analytics);
+        setMachines(bundle.machines);
+        setPriorityMachines(bundle.priorityMachines);
+        setTransactions(bundle.transactions);
+        setAnomalies(bundle.anomalies);
+        setRewardRules(bundle.rewardRules);
+        setRewardItems(bundle.rewardItems);
+        setBatches(bundle.batches);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed to load admin data:', err);
+        showToast(
+          'Gagal Memuat Data Admin',
+          err instanceof Error ? err.message : 'Pastikan sesi admin aktif dan terhubung ke Supabase.',
+          'error'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-  const kpis = calculateKpis(machines, transactions);
-
-  // Live transaction simulation
-  const simulateLiveTransaction = () => {
-    const randomMachine = machines[Math.floor(Math.random() * machines.length)];
-    const roll = Math.random();
-    const material: 'PET' | 'ALUMINUM' | 'CUP' =
-      roll < 0.4 ? 'PET' : roll < 0.75 ? 'ALUMINUM' : 'CUP';
-    const isAccepted = Math.random() > 0.08;
-
-    const txId = `SRK-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-M01-${Date.now().toString().slice(-6)}`;
-    const weightG =
-      material === 'PET'
-        ? Number((18 + Math.random() * 8).toFixed(1))
-        : material === 'ALUMINUM'
-          ? Number((14 + Math.random() * 4).toFixed(1))
-          : Number((8 + Math.random() * 5).toFixed(1));
-    const rewardPoints = isAccepted ? (material === 'PET' ? 10 : material === 'ALUMINUM' ? 20 : 5) : 0;
-    const labelMap = {
-      PET: 'Botol Plastik PET',
-      ALUMINUM: 'Kaleng Aluminium',
-      CUP: 'Plastik Cup',
+    return () => {
+      cancelled = true;
     };
+  }, [isLoginRoute, showToast]);
 
-    const newTx: Transaction = {
-      id: txId,
-      sessionId: `SES-${Math.floor(1000 + Math.random() * 9000)}`,
-      userId: `USR-${Math.floor(100 + Math.random() * 900)}`,
-      userName: ['Budi Santoso', 'Siti Rahma', 'Ahmad Fauzi', 'Rina Wulandari'][
-        Math.floor(Math.random() * 4)
-      ],
-      machineId: randomMachine.id,
-      machineName: randomMachine.name,
-      timestamp: new Date().toISOString(),
-      material: isAccepted ? material : 'UNKNOWN',
-      materialLabel: isAccepted ? labelMap[material] : 'Objek Ditolak (Kontaminasi)',
-      weightG,
-      weightKg: Number((weightG / 1000).toFixed(4)),
-      status: isAccepted ? 'ACCEPTED' : 'REJECTED',
-      statusLabel: isAccepted ? 'Diterima & Terverifikasi' : 'Ditolak Sensor',
-      rewardPoints,
-      aiConfidence: isAccepted ? Number((0.92 + Math.random() * 0.07).toFixed(2)) : 0.42,
-      modelVersion: 'SirkulaCV-v1.0',
-      idempotencyKey: `IDEMP-${txId}`,
-      verificationStages: {
-        qrAuthorized: true,
-        aiInspected: true,
-        weightValidated: isAccepted,
-        actuatorConfirmed: true,
-        ledgerRecorded: isAccepted,
-      },
+  // Realtime listener for new transactions and anomalies
+  useEffect(() => {
+    if (isLoginRoute) return;
+    const supabase = createBrowserSupabaseClient();
+    const channel = supabase
+      .channel('admin-live-events')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'anomaly_events' }, () => {
+        void refreshAll();
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'transactions' }, () => {
+        void refreshAll();
+      })
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
     };
+  }, [isLoginRoute, refreshAll]);
 
-    setTransactions((prev) => [newTx, ...prev]);
-
-    if (isAccepted) {
-      setMachines((prev) =>
-        prev.map((m) => {
-          if (m.id === randomMachine.id) {
-            return {
-              ...m,
-              petCount: material === 'PET' ? m.petCount + 1 : m.petCount,
-              aluCount: material === 'ALUMINUM' ? m.aluCount + 1 : m.aluCount,
-              cupCount: material === 'CUP' ? (m.cupCount ?? 0) + 1 : m.cupCount,
-              petKg: material === 'PET' ? Number((m.petKg + weightG / 1000).toFixed(2)) : m.petKg,
-              aluKg: material === 'ALUMINUM' ? Number((m.aluKg + weightG / 1000).toFixed(2)) : m.aluKg,
-              cupKg: material === 'CUP' ? Number(((m.cupKg ?? 0) + weightG / 1000).toFixed(2)) : m.cupKg,
-              todayTx: m.todayTx + 1,
-              lastSync: 'Baru saja',
-            };
-          }
-          return m;
-        })
+  const resolveAnomaly = async (id: string, newStatus: AnomalyStatus, notes?: string) => {
+    try {
+      const updated = await patchAdminAnomalyApi(id, { status: newStatus, notes });
+      const machineMap = new Map(machines.map((m) => [m.id, m.name]));
+      setAnomalies((prev) =>
+        prev.map((a) => (a.id === id ? mapAnomalyDtoToUi(updated, machineMap) : a))
+      );
+      showToast('Status Anomali Diperbarui', `${updated.code} diubah menjadi ${newStatus}`, 'info');
+    } catch (err) {
+      showToast(
+        'Gagal Memperbarui Anomali',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
       );
     }
-
-    showToast(
-      isAccepted ? `Setoran Berhasil: +${rewardPoints} Poin` : 'Peringatan Kontaminasi',
-      `${newTx.materialLabel} di ${randomMachine.name}`,
-      isAccepted ? 'success' : 'warning'
-    );
   };
 
-  const resolveAnomaly = (id: string, newStatus: AnomalyStatus) => {
-    setAnomalies((prev) =>
-      prev.map((a) =>
-        a.id === id
-          ? {
-              ...a,
-              status: newStatus,
-              resolvedAt: newStatus === 'RESOLVED' ? new Date().toISOString() : undefined,
-            }
-          : a
-      )
-    );
-    showToast('Status Anomali Diperbarui', `ID: ${id} menjadi "${newStatus}"`, 'info');
+  const toggleRewardRule = async (id: string) => {
+    const current = rewardRules.find((r) => r.id === id);
+    if (!current) return;
+    try {
+      const updated = await patchAdminPointRuleToggle(id, !current.enabled);
+      setRewardRules((prev) => prev.map((r) => (r.id === id ? mapPointRuleDtoToUi(updated) : r)));
+      showToast(
+        'Status Aturan Diperbarui',
+        `${updated.name} kini ${updated.isActive ? 'Aktif' : 'Nonaktif'}.`,
+        'success'
+      );
+    } catch (err) {
+      showToast(
+        'Gagal Mengubah Aturan',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
   };
 
-  const toggleRewardRule = (id: string) => {
-    setRewardRules((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r))
-    );
+  const updateRewardRulePrice = async (id: string, price: number, points: number) => {
+    try {
+      const updatedList = await putAdminPointRules([
+        { id, pointsPerUnit: points, estMarketPricePerKg: price },
+      ]);
+      const updatedMap = new Map(updatedList.map((r) => [r.id, mapPointRuleDtoToUi(r)]));
+      setRewardRules((prev) => prev.map((r) => updatedMap.get(r.id) ?? r));
+      showToast('Aturan Reward Disimpan', 'Harga dan poin material telah diperbarui di DB.', 'success');
+    } catch (err) {
+      showToast(
+        'Gagal Menyimpan Aturan',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
   };
 
-  const updateRewardRulePrice = (id: string, price: number, points: number) => {
-    setRewardRules((prev) =>
-      prev.map((r) =>
-        r.id === id ? { ...r, estMarketPricePerKg: price, pointsPerUnit: points } : r
-      )
-    );
-    showToast('Aturan Reward Disimpan', 'Harga dan poin material telah diperbarui.', 'success');
+  const saveAllRewardRules = async (
+    items: Array<{ id: string; pointsPerUnit: number; estMarketPricePerKg: number }>
+  ) => {
+    try {
+      const updatedList = await putAdminPointRules(items);
+      const updatedMap = new Map(updatedList.map((r) => [r.id, mapPointRuleDtoToUi(r)]));
+      setRewardRules((prev) => prev.map((r) => updatedMap.get(r.id) ?? r));
+      showToast(
+        'Konfigurasi Disimpan',
+        'Seluruh aturan harga pasar dan poin reward berhasil diperbarui di Supabase.',
+        'success'
+      );
+    } catch (err) {
+      showToast(
+        'Gagal Menyimpan Konfigurasi',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
   };
 
-  const resetDemoData = () => {
-    localStorage.removeItem('sirkula_admin_machines');
-    localStorage.removeItem('sirkula_admin_transactions');
-    localStorage.removeItem('sirkula_admin_anomalies');
-    localStorage.removeItem('sirkula_admin_reward_rules');
-    localStorage.removeItem('sirkula_admin_batches');
+  const createBatch = async (input: {
+    machineId: string;
+    materialType: 'PET' | 'ALUMINUM' | 'CUP';
+    destinationPartner?: string;
+    notes?: string;
+  }) => {
+    try {
+      const created = await createAdminBatchApi(input);
+      const machineMap = new Map(machines.map((m) => [m.id, m.name]));
+      setBatches((prev) => [mapBatchDtoToUi(created, machineMap), ...prev]);
+      showToast('Batch Dibuat', `Tiket ${created.batchCode} berhasil disimpan ke Supabase.`, 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast(
+        'Gagal Membuat Batch',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
 
-    setMachines(MOCK_MACHINES);
-    setTransactions(MOCK_TRANSACTIONS);
-    setAnomalies(MOCK_ANOMALIES);
-    setRewardRules(MOCK_REWARD_RULES);
-    setBatches(MOCK_BATCHES);
+  const updateBatch = async (
+    id: string,
+    patch: {
+      status?: 'OPEN' | 'SEALED' | 'IN_TRANSIT' | 'DELIVERED';
+      physicalWeightG?: number;
+      destinationPartner?: string;
+      notes?: string;
+    }
+  ) => {
+    try {
+      const updated = await patchAdminBatchApi(id, patch);
+      const machineMap = new Map(machines.map((m) => [m.id, m.name]));
+      setBatches((prev) => prev.map((b) => (b.id === id ? mapBatchDtoToUi(updated, machineMap) : b)));
+      showToast(
+        updated.isAnomaly ? 'Deviasi Berat > 5% Terdeteksi' : 'Batch Diperbarui',
+        updated.isAnomaly
+          ? `Batch ${updated.batchCode} tercatat anomali (selisih ${updated.weightDiffPct?.toFixed(2)}%).`
+          : `Batch ${updated.batchCode} berstatus ${updated.status}.`,
+        updated.isAnomaly ? 'warning' : 'success'
+      );
+      await refreshAll();
+    } catch (err) {
+      showToast(
+        'Gagal Memperbarui Batch',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
 
-    showToast(
-      'Data Direset',
-      'Semua data operasional dikembalikan ke kondisi default prototipe.',
-      'info'
-    );
+  const updateMachine = async (
+    id: string,
+    patch: { status?: 'online' | 'maintenance' | 'offline'; resetBins?: boolean }
+  ) => {
+    try {
+      const updated = await patchAdminMachine(id, patch);
+      setMachines((prev) => prev.map((m) => (m.id === id ? mapMachineDtoToUi(updated) : m)));
+      showToast('Unit Mesin Diperbarui', `${updated.machineCode} berhasil diperbarui.`, 'success');
+    } catch (err) {
+      showToast(
+        'Gagal Memperbarui Mesin',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
+
+  const kpis: AdminKpi = {
+    totalPetKg: dashboardData?.totalPetKg ?? 0,
+    totalPetUnits: dashboardData?.totalPetUnits ?? 0,
+    totalAluKg: dashboardData?.totalAluKg ?? 0,
+    totalAluUnits: dashboardData?.totalAluUnits ?? 0,
+    totalPointsIssued: transactions
+      .filter((t) => t.status === 'ACCEPTED')
+      .reduce((acc, t) => acc + t.rewardPoints, 0),
+    activeMachinesCount: machines.filter((m) => m.status !== 'offline').length,
+    totalMachinesCount: machines.length,
+    cleanRecyclingRatePct: dashboardData?.cleanRecyclingRatePct ?? 0,
   };
 
   return (
     <AdminContext.Provider
       value={{
         machines,
+        priorityMachines,
         transactions,
         anomalies,
         rewardRules,
         rewardItems,
         batches,
+        dashboardData,
+        analyticsData,
         kpis,
+        loading,
         theme,
         toasts,
         toggleTheme,
-        simulateLiveTransaction,
+        refreshAll,
         resolveAnomaly,
         toggleRewardRule,
         updateRewardRulePrice,
-        resetDemoData,
+        saveAllRewardRules,
+        createBatch,
+        updateBatch,
+        updateMachine,
         dismissToast,
         showToast,
       }}

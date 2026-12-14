@@ -1,11 +1,24 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MOCK_USER } from '@/lib/sirkula/mockData';
+import type { UserProfileDto } from '@/types';
+import { fetchUserProfile, updateUserProfileApi } from '@/lib/sirkula/api';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
-import { Mail, Phone, HelpCircle, Shield, LogOut, ChevronRight, Moon, Sun } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  HelpCircle,
+  Shield,
+  LogOut,
+  ChevronRight,
+  Moon,
+  Sun,
+  Check,
+  Pencil,
+} from 'lucide-react';
 
 function subscribeThemeClass(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -17,13 +30,32 @@ function subscribeThemeClass(callback: () => void) {
 }
 
 export const ProfilePage: React.FC = () => {
-  const user = MOCK_USER;
   const router = useRouter();
+  const [profile, setProfile] = useState<UserProfileDto | null>(null);
+  const [email, setEmail] = useState<string>('');
+  const [editing, setEditing] = useState(false);
+  const [fullNameInput, setFullNameInput] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
   const isDark = useSyncExternalStore(
     subscribeThemeClass,
     () => document.documentElement.classList.contains('dark'),
     () => false
   );
+
+  useEffect(() => {
+    const supabase = createBrowserSupabaseClient();
+    void Promise.all([fetchUserProfile(), supabase.auth.getUser()])
+      .then(([p, authRes]) => {
+        setProfile(p);
+        setFullNameInput(p.fullName);
+        setPhoneInput(p.phone ?? '');
+        setEmail(authRes.data.user?.email ?? '');
+      })
+      .catch(console.error);
+  }, []);
 
   const toggleTheme = () => {
     const next = !isDark;
@@ -31,47 +63,131 @@ export const ProfilePage: React.FC = () => {
     localStorage.setItem('sirkula_theme', next ? 'dark' : 'light');
   };
 
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setStatusMsg(null);
+    try {
+      const updated = await updateUserProfileApi({
+        fullName: fullNameInput.trim(),
+        phone: phoneInput.trim() || null,
+      });
+      setProfile(updated);
+      setEditing(false);
+      setStatusMsg('Profil berhasil diperbarui.');
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Gagal memperbarui profil.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    const supabase = createBrowserSupabaseClient();
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  };
+
+  const displayName = profile?.fullName || 'Pengguna SIRKULA';
+
   return (
     <div className="space-y-4 p-4">
       {/* Native App Bar */}
       <div className="pt-2 pb-1">
         <h1 className="text-base font-bold text-foreground">Profil Saya</h1>
-        <p className="text-xs text-muted-foreground">Informasi akun mahasiswa Sirkula.</p>
+        <p className="text-xs text-muted-foreground">Informasi akun ekosistem Sirkula.</p>
       </div>
 
       {/* User Info Card */}
       <div className="mobile-card p-4 flex items-center gap-3.5">
-        <img
-          src={user.avatarUrl}
-          alt={user.name}
-          className="w-13 h-13 rounded-full border-2 border-primary/20 object-cover"
-        />
-        <div className="flex-1">
-          <h2 className="text-sm font-bold text-foreground">{user.name}</h2>
-          <span className="text-[11px] text-muted-foreground font-mono block">{user.id}</span>
+        <div className="w-13 h-13 rounded-full border-2 border-primary/20 bg-primary-soft text-primary flex items-center justify-center font-extrabold text-base shrink-0">
+          {displayName.slice(0, 2).toUpperCase()}
+        </div>
+        <div className="flex-1 min-w-0">
+          <h2 className="text-sm font-bold text-foreground truncate">{displayName}</h2>
+          <span className="text-[11px] text-muted-foreground font-mono block">
+            {profile?.id ? `USR-${profile.id.slice(0, 8).toUpperCase()}` : '...'}
+          </span>
           <span className="mobile-badge mobile-badge-success text-[10px] font-mono mt-1">
-            Member Terverifikasi
+            {profile?.role === 'ADMIN' ? 'Admin Terverifikasi' : 'Member Terverifikasi'}
           </span>
         </div>
+        <button
+          type="button"
+          onClick={() => setEditing(!editing)}
+          className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground"
+          title="Edit Profil"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
       </div>
+
+      {editing && (
+        <form onSubmit={handleSaveProfile} className="mobile-card p-4 space-y-3 text-xs">
+          <div className="space-y-1">
+            <label className="font-semibold text-foreground block">Nama Lengkap</label>
+            <input
+              type="text"
+              value={fullNameInput}
+              onChange={(e) => setFullNameInput(e.target.value)}
+              minLength={2}
+              required
+              className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="font-semibold text-foreground block">No. WhatsApp</label>
+            <input
+              type="tel"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              className="w-full bg-background border border-border rounded-xl px-3 py-2 text-xs text-foreground"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="flex-1 py-2 rounded-xl border border-border font-semibold text-muted-foreground"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="flex-1 py-2 rounded-xl mobile-btn-primary font-bold flex items-center justify-center gap-1"
+            >
+              <Check className="w-3.5 h-3.5" />
+              {saving ? 'Menyimpan...' : 'Simpan'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {statusMsg && (
+        <div className="mobile-card p-3 text-xs text-primary font-medium bg-primary-soft/50 border-primary/20">
+          {statusMsg}
+        </div>
+      )}
 
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="mobile-card p-3">
           <span className="text-base font-bold font-mono text-foreground block">
-            {formatNumber(user.pointsBalance)}
+            {formatNumber(profile?.pointsBalance ?? 0)}
           </span>
           <span className="text-[10px] text-muted-foreground">Poin Aktif</span>
         </div>
         <div className="mobile-card p-3">
           <span className="text-base font-bold font-mono text-foreground block">
-            {user.totalTransactions}
+            {profile?.totalTransactions ?? 0}
           </span>
           <span className="text-[10px] text-muted-foreground">Transaksi</span>
         </div>
         <div className="mobile-card p-3">
           <span className="text-base font-bold font-mono text-foreground block">
-            {formatWeightKg(user.totalWeightKg)}
+            {formatWeightKg(profile?.totalWeightKg ?? 0)}
           </span>
           <span className="text-[10px] text-muted-foreground">Terkumpul</span>
         </div>
@@ -85,11 +201,11 @@ export const ProfilePage: React.FC = () => {
         <div className="space-y-2 text-muted-foreground">
           <div className="flex items-center gap-2.5">
             <Mail className="w-4 h-4 text-primary shrink-0" />
-            <span className="text-foreground">{user.email}</span>
+            <span className="text-foreground">{email || '-'}</span>
           </div>
           <div className="flex items-center gap-2.5">
             <Phone className="w-4 h-4 text-primary shrink-0" />
-            <span className="text-foreground">{user.phone}</span>
+            <span className="text-foreground">{profile?.phone || '-'}</span>
           </div>
         </div>
       </div>
@@ -127,17 +243,17 @@ export const ProfilePage: React.FC = () => {
             <Shield className="w-4 h-4 text-muted-foreground" /> Versi Aplikasi
           </span>
           <span className="text-[10px] font-mono bg-muted px-2 py-0.5 rounded-full border border-border">
-            v2.0 Native
+            V1 Supabase Live
           </span>
         </div>
       </div>
 
       {/* Solid Logout Button */}
       <button
-        onClick={() => router.push('/login')}
+        onClick={handleLogout}
         className="w-full bg-destructive-soft text-destructive hover:bg-destructive/10 font-bold text-xs py-3 rounded-xl border border-destructive/20 transition flex items-center justify-center gap-2"
       >
-        <LogOut className="w-4 h-4" /> Keluar dari Akun Demo
+        <LogOut className="w-4 h-4" /> Keluar dari Akun
       </button>
     </div>
   );

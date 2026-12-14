@@ -1,14 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MOCK_USER } from '@/lib/sirkula/mockData';
+import type { UserProfileDto } from '@/types';
+import { fetchUserProfile } from '@/lib/sirkula/api';
 import { formatWeightKg } from '@/lib/sirkula/formatting';
 import { ArrowLeft, Leaf, Recycle, Info } from 'lucide-react';
 
 export const ImpactPage: React.FC = () => {
   const router = useRouter();
-  const user = MOCK_USER;
+  const [profile, setProfile] = useState<UserProfileDto | null>(null);
+
+  useEffect(() => {
+    void fetchUserProfile().then(setProfile).catch(console.error);
+  }, []);
 
   return (
     <div className="space-y-4 p-4">
@@ -29,7 +34,7 @@ export const ImpactPage: React.FC = () => {
           <Leaf className="w-4 h-4 text-[#72D98D]" /> Kontribusi Terukur
         </div>
         <h2 className="text-3xl font-black font-mono text-white">
-          {formatWeightKg(user.totalWeightKg)}
+          {formatWeightKg(profile?.totalWeightKg ?? 0)}
         </h2>
         <p className="text-xs text-[#E6F5F8] leading-relaxed">
           Total kemasan bernilai tinggi yang berhasil Anda kembalikan ke rantai pemulihan bersih Kampus UNS.
@@ -37,25 +42,35 @@ export const ImpactPage: React.FC = () => {
       </div>
 
       {/* Breakdown Cards */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="mobile-card p-4 space-y-1">
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="mobile-card p-3.5 space-y-1">
           <span className="text-[10px] uppercase font-bold font-mono text-primary bg-primary-soft px-2 py-0.5 rounded-full inline-block">
-            Material PET
+            PET
           </span>
           <span className="text-2xl font-black font-mono text-foreground block">
-            {user.totalPetCount}
+            {profile?.totalPetCount ?? 0}
           </span>
-          <span className="text-xs text-muted-foreground">Botol Plastik Bersih</span>
+          <span className="text-[11px] text-muted-foreground">Botol Plastik</span>
         </div>
 
-        <div className="mobile-card p-4 space-y-1">
+        <div className="mobile-card p-3.5 space-y-1">
           <span className="text-[10px] uppercase font-bold font-mono text-primary bg-primary-soft px-2 py-0.5 rounded-full inline-block">
-            Material Aluminium
+            Aluminium
           </span>
           <span className="text-2xl font-black font-mono text-foreground block">
-            {user.totalAluCount}
+            {profile?.totalAluCount ?? 0}
           </span>
-          <span className="text-xs text-muted-foreground">Kaleng Minuman</span>
+          <span className="text-[11px] text-muted-foreground">Kaleng Minuman</span>
+        </div>
+
+        <div className="mobile-card p-3.5 space-y-1">
+          <span className="text-[10px] uppercase font-bold font-mono text-primary bg-primary-soft px-2 py-0.5 rounded-full inline-block">
+            Cup
+          </span>
+          <span className="text-2xl font-black font-mono text-foreground block">
+            {profile?.totalCupCount ?? 0}
+          </span>
+          <span className="text-[11px] text-muted-foreground">Plastik Cup</span>
         </div>
       </div>
 
@@ -66,7 +81,7 @@ export const ImpactPage: React.FC = () => {
           <span>Keterlacakan (Traceability) Batch Material</span>
         </div>
         <p className="leading-relaxed text-muted-foreground">
-          Setiap kemasan yang Anda setorkan diagregasikan ke dalam identitas <strong>Batch Material</strong> di sistem pengelola sebelum diserahkan ke mitra daur ulang resmi (Bank Sampah Induk Surakarta &amp; PT Solo Daur Ulang Mandiri).
+          Setiap kemasan yang Anda setorkan diagregasikan ke dalam identitas <strong>Batch Material</strong> di sistem pengelola sebelum diserahkan ke mitra daur ulang resmi.
         </p>
 
         <div className="bg-card p-3 rounded-xl border border-border flex items-start gap-2 text-[11px] text-muted-foreground mt-2">

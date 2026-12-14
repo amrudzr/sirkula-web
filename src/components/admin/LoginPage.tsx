@@ -1,22 +1,63 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon, Loader2 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { fetchUserProfile } from '@/lib/sirkula/api';
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
   const { theme, toggleTheme, showToast } = useAdmin();
 
-  const [email, setEmail] = useState('admin@sirkula.id');
-  const [password, setPassword] = useState('sirkula2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [zone, setZone] = useState('uns');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'forbidden') {
+      queueMicrotask(() => {
+        setErrorMsg('Akses ditolak: akun yang masuk tidak memiliki role ADMIN.');
+      });
+    }
+  }, []);
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast('Masuk Berhasil', 'Selamat datang di Panel Sirkula Intelligence.', 'success');
-    router.push('/admin/dashboard');
+    setErrorMsg(null);
+    setLoading(true);
+
+    try {
+      const supabase = createBrowserSupabaseClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+
+      if (error) {
+        setErrorMsg('Email atau kata sandi operator tidak valid.');
+        return;
+      }
+
+      const profile = await fetchUserProfile();
+      if (profile.role !== 'ADMIN') {
+        await supabase.auth.signOut();
+        setErrorMsg('Akun ini ber-role USER dan tidak memiliki akses ke Panel Admin.');
+        return;
+      }
+
+      showToast('Masuk Berhasil', `Selamat datang, ${profile.fullName}.`, 'success');
+      router.push('/admin/dashboard');
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal masuk ke panel admin.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -142,7 +183,7 @@ export const LoginPage: React.FC = () => {
                   <label className="label" htmlFor="password">
                     Kata Sandi
                   </label>
-                  <span className="text-xs text-muted">Sesi Prototipe</span>
+                  <span className="text-xs text-muted">Supabase Auth Role ADMIN</span>
                 </div>
                 <input
                   className="input"
@@ -151,8 +192,18 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  disabled={loading}
                 />
               </div>
+
+              {errorMsg && (
+                <div
+                  className="badge badge-destructive"
+                  style={{ width: '100%', justifyContent: 'flex-start', padding: '0.625rem 0.75rem', borderRadius: '0.5rem' }}
+                >
+                  {errorMsg}
+                </div>
+              )}
 
               <div className="field">
                 <label className="label" htmlFor="zone">
@@ -170,17 +221,27 @@ export const LoginPage: React.FC = () => {
 
               <button
                 type="submit"
+                disabled={loading}
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: '0.25rem' }}
               >
-                <span>Masuk ke Dashboard</span>
-                <ArrowRight size={14} />
+                {loading ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    <span>Memverifikasi...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Masuk ke Dashboard</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
               </button>
             </form>
           </div>
 
           <div className="card-footer" style={{ justifyContent: 'center', textAlign: 'center' }}>
-            <span>Prototipe antarmuka untuk dokumentasi proposal — tanpa autentikasi eksternal.</span>
+            <span>Terautentikasi melalui Supabase Auth (HttpOnly Cookie Session).</span>
           </div>
         </div>
       </main>

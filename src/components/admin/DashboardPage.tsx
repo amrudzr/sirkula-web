@@ -3,8 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
-  RotateCcw,
-  Sparkles,
+  RefreshCw,
   PackageCheck,
   Scale,
   Wallet,
@@ -19,32 +18,8 @@ import {
 import Chart from 'chart.js/auto';
 import { useAdmin } from './AdminContext';
 
-interface DailyTrendItem {
-  date: string;
-  pet: number;
-  alu: number;
-  rejected: number;
-}
-
-const DAILY_TREND_14D: DailyTrendItem[] = [
-  { date: '25 Okt', pet: 112, alu: 58, rejected: 9 },
-  { date: '26 Okt', pet: 98, alu: 49, rejected: 7 },
-  { date: '27 Okt', pet: 134, alu: 72, rejected: 11 },
-  { date: '28 Okt', pet: 148, alu: 81, rejected: 10 },
-  { date: '29 Okt', pet: 142, alu: 76, rejected: 8 },
-  { date: '30 Okt', pet: 165, alu: 92, rejected: 12 },
-  { date: '31 Okt', pet: 128, alu: 64, rejected: 6 },
-  { date: '01 Nov', pet: 119, alu: 61, rejected: 7 },
-  { date: '02 Nov', pet: 156, alu: 85, rejected: 9 },
-  { date: '03 Nov', pet: 174, alu: 94, rejected: 11 },
-  { date: '04 Nov', pet: 169, alu: 88, rejected: 8 },
-  { date: '05 Nov', pet: 188, alu: 103, rejected: 10 },
-  { date: '06 Nov', pet: 196, alu: 109, rejected: 9 },
-  { date: '07 Nov', pet: 214, alu: 118, rejected: 11 },
-];
-
 export const DashboardPage: React.FC = () => {
-  const { machines, transactions, theme, simulateLiveTransaction, resetDemoData } = useAdmin();
+  const { machines, transactions, dashboardData, theme, refreshAll } = useAdmin();
 
   const [currentTrendMode, setCurrentTrendMode] = useState<'unit' | 'kg'>('unit');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -69,41 +44,27 @@ export const DashboardPage: React.FC = () => {
     return Number(num).toFixed(2).replace('.', ',') + ' kg';
   };
 
-  const baselinePet = 2145;
-  const baselineAlu = 1150;
-  const baselineReward = 559500;
-  const baselineRejected = 128;
+  const petUnits = dashboardData?.totalPetUnits ?? 0;
+  const aluUnits = dashboardData?.totalAluUnits ?? 0;
+  const cupUnits = dashboardData?.totalCupUnits ?? 0;
+  const acceptedUnits = petUnits + aluUnits + cupUnits;
+  const rejectedUnits = transactions.filter((t) => t.status === 'REJECTED').length;
+  const petKg = dashboardData?.totalPetKg ?? 0;
+  const aluKg = dashboardData?.totalAluKg ?? 0;
+  const cupKg = dashboardData?.totalCupKg ?? 0;
+  const totalKg = petKg + aluKg + cupKg;
+  const totalPointsAwarded = transactions
+    .filter((t) => t.status === 'ACCEPTED')
+    .reduce((sum, t) => sum + (t.rewardPoints || 0), 0);
+  const totalRewardRp = totalPointsAwarded * 10;
+  const acceptanceRatePct = (dashboardData?.cleanRecyclingRatePct ?? 0).toFixed(1).replace('.', ',');
 
-  const extraAcceptedPet = transactions.filter(
-    (t) =>
-      (t.status === 'ACCEPTED' || (t.status as string) === 'accepted') && t.material === 'PET'
-  ).length;
-  const extraAcceptedAlu = transactions.filter(
-    (t) =>
-      (t.status === 'ACCEPTED' || (t.status as string) === 'accepted') &&
-      (t.material === 'ALUMINUM' || (t.material as string) === 'ALU')
-  ).length;
-  const extraRejected = transactions.filter(
-    (t) => t.status === 'REJECTED' || (t.status as string) === 'rejected'
-  ).length;
-  const extraReward = transactions
-    .filter((t) => t.status === 'ACCEPTED' || (t.status as string) === 'accepted')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .reduce((sum, t) => sum + (t.rewardPoints ? t.rewardPoints * 10 : (t as any).rewardRp || 0), 0);
-
-  const petUnits = baselinePet + extraAcceptedPet;
-  const aluUnits = baselineAlu + extraAcceptedAlu;
-  const acceptedUnits = petUnits + aluUnits;
-  const rejectedUnits = baselineRejected + extraRejected;
-  const totalTx = acceptedUnits + rejectedUnits + 2;
-  const petKg = petUnits * 0.0195;
-  const aluKg = aluUnits * 0.0142;
-  const totalKg = petKg + aluKg;
-  const totalRewardRp = baselineReward + extraReward;
-  const acceptanceRatePct = ((acceptedUnits / totalTx) * 100).toFixed(1).replace('.', ',');
-
-  const petPct = ((petUnits / acceptedUnits) * 100).toFixed(1).replace('.', ',');
-  const aluPct = ((aluUnits / acceptedUnits) * 100).toFixed(1).replace('.', ',');
+  const petPct =
+    acceptedUnits > 0 ? ((petUnits / acceptedUnits) * 100).toFixed(1).replace('.', ',') : '0,0';
+  const aluPct =
+    acceptedUnits > 0 ? ((aluUnits / acceptedUnits) * 100).toFixed(1).replace('.', ',') : '0,0';
+  const cupPct =
+    acceptedUnits > 0 ? ((cupUnits / acceptedUnits) * 100).toFixed(1).replace('.', ',') : '0,0';
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -124,12 +85,15 @@ export const DashboardPage: React.FC = () => {
         trendChartInstanceRef.current.destroy();
       }
 
-      const labels = DAILY_TREND_14D.map((d) => d.date);
-      const petData = DAILY_TREND_14D.map((d) =>
-        currentTrendMode === 'unit' ? d.pet : Number((d.pet * 0.0195).toFixed(2))
+      const trend = dashboardData?.trend14Days ?? [];
+      const labels = trend.map((d) =>
+        new Date(d.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
       );
-      const aluData = DAILY_TREND_14D.map((d) =>
-        currentTrendMode === 'unit' ? d.alu : Number((d.alu * 0.0142).toFixed(2))
+      const acceptedData = trend.map((d) =>
+        currentTrendMode === 'unit' ? d.acceptedCount : Number(d.weightKg.toFixed(2))
+      );
+      const rejectedData = trend.map((d) =>
+        currentTrendMode === 'unit' ? d.rejectedCount : 0
       );
 
       trendChartInstanceRef.current = new Chart(trendCanvasRef.current, {
@@ -138,8 +102,8 @@ export const DashboardPage: React.FC = () => {
           labels,
           datasets: [
             {
-              label: currentTrendMode === 'unit' ? 'Botol PET (unit)' : 'Botol PET (kg)',
-              data: petData,
+              label: currentTrendMode === 'unit' ? 'Kemasan Diterima (unit)' : 'Berat Terpilah (kg)',
+              data: acceptedData,
               borderColor: palette.pet,
               backgroundColor: palette.petFill,
               borderWidth: 2,
@@ -149,11 +113,8 @@ export const DashboardPage: React.FC = () => {
               pointHoverRadius: 5,
             },
             {
-              label:
-                currentTrendMode === 'unit'
-                  ? 'Kaleng Aluminium (unit)'
-                  : 'Kaleng Aluminium (kg)',
-              data: aluData,
+              label: currentTrendMode === 'unit' ? 'Kemasan Ditolak (unit)' : 'Residu (kg)',
+              data: rejectedData,
               borderColor: palette.alu,
               backgroundColor: palette.aluFill,
               borderWidth: 2,
@@ -204,11 +165,11 @@ export const DashboardPage: React.FC = () => {
       splitChartInstanceRef.current = new Chart(splitCanvasRef.current, {
         type: 'doughnut',
         data: {
-          labels: ['Botol Plastik PET', 'Kaleng Aluminium'],
+          labels: ['Botol Plastik PET', 'Kaleng Aluminium', 'Plastik Cup'],
           datasets: [
             {
-              data: [petUnits, aluUnits],
-              backgroundColor: [palette.pet, palette.alu],
+              data: acceptedUnits > 0 ? [petUnits, aluUnits, cupUnits] : [1, 0, 0],
+              backgroundColor: [palette.pet, palette.alu, '#F59E0B'],
               borderColor: palette.tooltipBg,
               borderWidth: 3,
               hoverOffset: 4,
@@ -239,7 +200,7 @@ export const DashboardPage: React.FC = () => {
       if (trendChartInstanceRef.current) trendChartInstanceRef.current.destroy();
       if (splitChartInstanceRef.current) splitChartInstanceRef.current.destroy();
     };
-  }, [currentTrendMode, theme, petUnits, aluUnits]);
+  }, [currentTrendMode, theme, petUnits, aluUnits, cupUnits, acceptedUnits, dashboardData]);
 
   const renderStatusBadge = (status: string, label?: string) => {
     const isAccepted = status === 'ACCEPTED' || status === 'accepted';
@@ -273,7 +234,8 @@ export const DashboardPage: React.FC = () => {
     if (material === 'PET') return <span className="badge badge-info">PET</span>;
     if (material === 'ALUMINUM' || material === 'ALU')
       return <span className="badge badge-success">Aluminium</span>;
-    return <span className="badge badge-outline">{label || 'Non-MVP'}</span>;
+    if (material === 'CUP') return <span className="badge badge-warning">Cup</span>;
+    return <span className="badge badge-outline">{label || 'Ditolak'}</span>;
   };
 
   const recentTransactions = transactions.slice(0, 5);
@@ -288,25 +250,15 @@ export const DashboardPage: React.FC = () => {
             Metrik agregat pengumpulan material dan kinerja validasi sensor RVM di Kampus UNS.
           </p>
         </div>
-        <div className="page-actions demo-only">
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            id="btn-reset-demo"
-            onClick={resetDemoData}
-            title="Kembalikan data ke kondisi awal"
-          >
-            <RotateCcw size={14} />
-            <span>Reset</span>
-          </button>
+        <div className="page-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            id="btn-simulate-tx"
-            onClick={simulateLiveTransaction}
+            id="btn-refresh-dashboard"
+            onClick={() => void refreshAll()}
           >
-            <Sparkles size={14} />
-            <span>Simulasi Transaksi</span>
+            <RefreshCw size={14} />
+            <span>Refresh Data Live</span>
           </button>
         </div>
       </div>
@@ -327,8 +279,8 @@ export const DashboardPage: React.FC = () => {
             </span>
           </div>
           <div className="kpi-sub">
-            <span className="text-success font-medium">+128 unit</span>
-            <span>hari ini</span>
+            <span className="text-success font-medium">Live Supabase</span>
+            <span>PET + Alu + Cup</span>
           </div>
         </div>
 
@@ -354,7 +306,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="kpi-value">{formatRupiah(totalRewardRp)}</div>
           <div className="kpi-sub">
-            <span>1.130 klaim berhasil</span>
+            <span>{formatNumber(totalPointsAwarded)} poin diterbitkan</span>
           </div>
         </div>
 
@@ -437,6 +389,12 @@ export const DashboardPage: React.FC = () => {
                   <span className="legend-dot alu" /> Aluminium ({aluPct}%)
                 </span>
                 <span className="kv-val mono">{formatNumber(aluUnits)} unit</span>
+              </div>
+              <div className="kv-row">
+                <span className="row-gap-sm">
+                  <span className="legend-dot" style={{ background: '#F59E0B' }} /> Plastik Cup ({cupPct}%)
+                </span>
+                <span className="kv-val mono">{formatNumber(cupUnits)} unit</span>
               </div>
             </div>
           </div>

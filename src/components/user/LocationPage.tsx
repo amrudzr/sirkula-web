@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MOCK_MACHINES } from '@/lib/sirkula/mockData';
+import { fetchPublicMachines, mapMachineDtoToUi } from '@/lib/sirkula/api';
 import { RvmMachine } from '@/lib/sirkula/types';
 import type L from 'leaflet';
 import {
@@ -31,11 +31,22 @@ const CURRENT_USER_LOCATION = {
 
 export const LocationPage: React.FC = () => {
   const router = useRouter();
+  const [machines, setMachines] = useState<RvmMachine[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
-  const [selectedMachine, setSelectedMachine] = useState<RvmMachine | null>(MOCK_MACHINES[0]);
+  const [selectedMachine, setSelectedMachine] = useState<RvmMachine | null>(null);
   const [showRoute, setShowRoute] = useState(false);
+
+  useEffect(() => {
+    void fetchPublicMachines()
+      .then((list) => {
+        const mapped = list.map(mapMachineDtoToUi);
+        setMachines(mapped);
+        setSelectedMachine((prev) => prev ?? mapped[0] ?? null);
+      })
+      .catch(console.error);
+  }, []);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -45,15 +56,15 @@ export const LocationPage: React.FC = () => {
 
   const filteredMachines = useMemo(
     () =>
-      MOCK_MACHINES.filter((m) => {
+      machines.filter((m) => {
         const matchesSearch =
           m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
           m.zone.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          m.id.toLowerCase().includes(searchQuery.toLowerCase());
+          (m.machineCode ?? m.id).toLowerCase().includes(searchQuery.toLowerCase());
         const matchesFilter = filterStatus === 'all' || m.status === filterStatus;
         return matchesSearch && matchesFilter;
       }),
-    [searchQuery, filterStatus]
+    [machines, searchQuery, filterStatus]
   );
 
   // Initialize or update Leaflet Map
@@ -301,7 +312,7 @@ export const LocationPage: React.FC = () => {
                 : 'bg-card text-foreground border-border hover:bg-muted'
             }`}
           >
-            Semua ({MOCK_MACHINES.length})
+            Semua ({machines.length})
           </button>
           <button
             onClick={() => setFilterStatus('online')}

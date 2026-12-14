@@ -1,31 +1,23 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import type { RedemptionItemDto } from '@/types';
+import { fetchUserRedemptions } from '@/lib/sirkula/api';
+import { ArrowLeft, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { formatDateId } from '@/lib/sirkula/formatting';
 
 export const RewardHistoryPage: React.FC = () => {
   const router = useRouter();
+  const [redemptions, setRedemptions] = useState<RedemptionItemDto[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const redemptions = [
-    {
-      id: 'RDM-8941',
-      title: 'Voucher Kantin UNS Rp10.000',
-      points: 100,
-      code: 'SRK-RWD01-7291',
-      status: 'COMPLETED',
-      createdAt: '2026-11-12T13:40:00Z',
-    },
-    {
-      id: 'RDM-8940',
-      title: 'Voucher Fotokopi & Print Rp5.000',
-      points: 50,
-      code: 'SRK-RWD04-1029',
-      status: 'COMPLETED',
-      createdAt: '2026-11-08T10:15:00Z',
-    },
-  ];
+  useEffect(() => {
+    void fetchUserRedemptions()
+      .then(setRedemptions)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <div className="space-y-4 p-4">
@@ -41,30 +33,56 @@ export const RewardHistoryPage: React.FC = () => {
       </div>
 
       <div className="space-y-2.5">
-        {redemptions.map((r) => (
-          <div key={r.id} className="mobile-card p-4 space-y-2.5">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] text-muted-foreground font-mono block">
-                  {r.id} · {formatDateId(r.createdAt)}
-                </span>
-                <h3 className="text-xs font-bold text-foreground mt-0.5">{r.title}</h3>
-              </div>
-              <span className="mobile-badge mobile-badge-success text-[10px] font-mono font-bold">
-                -{r.points} Poin
-              </span>
-            </div>
-
-            <div className="bg-muted/50 p-2.5 rounded-xl border border-border flex items-center justify-between text-xs">
-              <span className="text-muted-foreground text-[11px]">Kode Voucher:</span>
-              <span className="font-mono font-bold text-foreground tracking-wider">{r.code}</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-[10px] text-primary font-medium pt-0.5">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Berhasil Ditukarkan
-            </div>
+        {loading ? (
+          <div className="mobile-card p-4 text-center text-xs text-muted-foreground">
+            Memuat riwayat penukaran...
           </div>
-        ))}
+        ) : redemptions.length === 0 ? (
+          <div className="mobile-card p-4 text-center text-xs text-muted-foreground">
+            Anda belum pernah menukarkan reward.
+          </div>
+        ) : (
+          redemptions.map((r) => (
+            <div key={r.id} className="mobile-card p-4 space-y-2.5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="text-[10px] text-muted-foreground font-mono block">
+                    {formatDateId(r.createdAt)}
+                  </span>
+                  <h3 className="text-xs font-bold text-foreground mt-0.5">
+                    {r.rewardTitle ?? `Reward #${r.rewardId.slice(0, 6)}`}
+                  </h3>
+                </div>
+                <span className="mobile-badge mobile-badge-success text-[10px] font-mono font-bold">
+                  -{r.pointsSpent} Poin
+                </span>
+              </div>
+
+              <div className="bg-muted/50 p-2.5 rounded-xl border border-border flex items-center justify-between text-xs">
+                <span className="text-muted-foreground text-[11px]">Kode Voucher:</span>
+                <span className="font-mono font-bold text-foreground tracking-wider">
+                  {r.voucherCode}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[10px] font-medium pt-0.5">
+                {r.status === 'COMPLETED' ? (
+                  <span className="text-primary flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Selesai Ditukarkan
+                  </span>
+                ) : r.status === 'CANCELLED' ? (
+                  <span className="text-destructive flex items-center gap-1">
+                    <XCircle className="w-3.5 h-3.5" /> Dibatalkan (Poin Dikembalikan)
+                  </span>
+                ) : (
+                  <span className="text-amber-600 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> Menunggu Verifikasi Kasir
+                  </span>
+                )}
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

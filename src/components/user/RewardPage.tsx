@@ -1,19 +1,37 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MOCK_USER, MOCK_REWARD_ITEMS } from '@/lib/sirkula/mockData';
+import type { RewardItem } from '@/lib/sirkula/types';
+import {
+  fetchRewardsCatalog,
+  fetchUserSummary,
+  mapRewardDtoToUi,
+  redeemRewardApi,
+} from '@/lib/sirkula/api';
 import { formatNumber } from '@/lib/sirkula/formatting';
 import { ArrowLeft, Gift, Coins, CheckCircle2, AlertCircle, History, X } from 'lucide-react';
-import { RewardItem } from '@/lib/sirkula/types';
 
 export const RewardPage: React.FC = () => {
   const router = useRouter();
-  const [balance, setBalance] = useState(MOCK_USER.pointsBalance);
+  const [balance, setBalance] = useState(0);
+  const [rewards, setRewards] = useState<RewardItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [redeeming, setRedeeming] = useState(false);
   const [selectedReward, setSelectedReward] = useState<RewardItem | null>(null);
   const [redeemSuccessCode, setRedeemSuccessCode] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    void Promise.all([fetchUserSummary(), fetchRewardsCatalog()])
+      .then(([summary, catalog]) => {
+        setBalance(summary.pointsBalance);
+        setRewards(catalog.map(mapRewardDtoToUi));
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleRedeem = (item: RewardItem) => {
     setSelectedReward(item);
@@ -21,7 +39,7 @@ export const RewardPage: React.FC = () => {
     setRedeemSuccessCode(null);
   };
 
-  const confirmRedeem = () => {
+  const confirmRedeem = async () => {
     if (!selectedReward) return;
 
     if (balance < selectedReward.pointsRequired) {
@@ -29,9 +47,24 @@ export const RewardPage: React.FC = () => {
       return;
     }
 
-    setBalance((prev) => prev - selectedReward.pointsRequired);
-    const code = `SRK-${selectedReward.id}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setRedeemSuccessCode(code);
+    setRedeeming(true);
+    setErrorMsg(null);
+    try {
+      const res = await redeemRewardApi(selectedReward.id);
+      setBalance(res.remainingBalance);
+      setRedeemSuccessCode(res.redemption.voucherCode);
+      setRewards((prev) =>
+        prev.map((r) =>
+          r.id === selectedReward.id
+            ? { ...r, stock: Math.max(0, r.stock - 1), isAvailable: r.stock - 1 > 0 }
+            : r
+        )
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal menukarkan reward.');
+    } finally {
+      setRedeeming(false);
+    }
   };
 
   return (
@@ -61,7 +94,9 @@ export const RewardPage: React.FC = () => {
         <div>
           <span className="text-[11px] text-[#D2F4EA] font-medium block">Saldo Poin Anda</span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
-            <span className="text-2xl font-black font-mono text-white">{formatNumber(balance)}</span>
+            <span className="text-2xl font-black font-mono text-white">
+              {loading ? '...' : formatNumber(balance)}
+            </span>
             <span className="text-xs font-semibold text-[#D2F4EA]">Poin</span>
           </div>
         </div>
@@ -77,46 +112,56 @@ export const RewardPage: React.FC = () => {
         </h2>
 
         <div className="space-y-2.5">
-          {MOCK_REWARD_ITEMS.map((item) => {
-            const canAfford = balance >= item.pointsRequired;
+          {loading ? (
+            <div className="mobile-card p-4 text-center text-xs text-muted-foreground">
+              Memuat katalog reward...
+            </div>
+          ) : rewards.length === 0 ? (
+            <div className="mobile-card p-4 text-center text-xs text-muted-foreground">
+              Belum ada item reward aktif saat ini.
+            </div>
+          ) : (
+            rewards.map((item) => {
+              const canAfford = balance >= item.pointsRequired && item.stock > 0;
 
-            return (
-              <div key={item.id} className="mobile-card p-4 space-y-2.5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[9px] uppercase font-bold font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded-full inline-block mb-1">
-                      {item.category}
-                    </span>
-                    <h3 className="text-xs font-bold text-foreground">{item.title}</h3>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
-                      {item.description}
-                    </p>
+              return (
+                <div key={item.id} className="mobile-card p-4 space-y-2.5">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="text-[9px] uppercase font-bold font-mono bg-muted text-muted-foreground px-2 py-0.5 rounded-full inline-block mb-1">
+                        {item.category}
+                      </span>
+                      <h3 className="text-xs font-bold text-foreground">{item.title}</h3>
+                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                        {item.description}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 pl-2">
+                      <span className="text-sm font-bold font-mono text-primary block">
+                        {formatNumber(item.pointsRequired)}
+                      </span>
+                      <span className="text-[9px] text-muted-foreground font-medium">Poin</span>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0 pl-2">
-                    <span className="text-sm font-bold font-mono text-primary block">
-                      {formatNumber(item.pointsRequired)}
-                    </span>
-                    <span className="text-[9px] text-muted-foreground font-medium">Poin</span>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
+                    <span className="text-[11px] text-muted-foreground">Stok tersedia: {item.stock}</span>
+                    <button
+                      onClick={() => handleRedeem(item)}
+                      disabled={!canAfford}
+                      className={`py-1.5 px-4 rounded-xl text-xs font-bold transition ${
+                        canAfford
+                          ? 'mobile-btn-primary shadow-sm'
+                          : 'bg-muted text-muted-foreground cursor-not-allowed'
+                      }`}
+                    >
+                      {item.stock <= 0 ? 'Stok Habis' : canAfford ? 'Tukarkan' : 'Poin Kurang'}
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
-                  <span className="text-[11px] text-muted-foreground">Stok tersedia: {item.stock}</span>
-                  <button
-                    onClick={() => handleRedeem(item)}
-                    disabled={!canAfford}
-                    className={`py-1.5 px-4 rounded-xl text-xs font-bold transition ${
-                      canAfford
-                        ? 'mobile-btn-primary shadow-sm'
-                        : 'bg-muted text-muted-foreground cursor-not-allowed'
-                    }`}
-                  >
-                    {canAfford ? 'Tukarkan' : 'Poin Kurang'}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -154,15 +199,17 @@ export const RewardPage: React.FC = () => {
                 <div className="flex gap-2 pt-2">
                   <button
                     onClick={() => setSelectedReward(null)}
+                    disabled={redeeming}
                     className="flex-1 py-2.5 rounded-xl border border-border text-xs font-semibold text-muted-foreground hover:bg-muted"
                   >
                     Batal
                   </button>
                   <button
                     onClick={confirmRedeem}
-                    className="flex-1 py-2.5 rounded-xl mobile-btn-primary text-xs font-bold shadow-sm"
+                    disabled={redeeming}
+                    className="flex-1 py-2.5 rounded-xl mobile-btn-primary text-xs font-bold shadow-sm disabled:opacity-60"
                   >
-                    Tukarkan
+                    {redeeming ? 'Memproses...' : 'Tukarkan'}
                   </button>
                 </div>
               </>

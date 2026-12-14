@@ -31,7 +31,7 @@ import {
   User,
   ChevronRight,
 } from 'lucide-react';
-import { MOCK_USER } from '@/lib/sirkula/mockData';
+import { fetchPublicMachines } from '@/lib/sirkula/api';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
 
 interface LiveRvmNode {
@@ -45,72 +45,75 @@ interface LiveRvmNode {
   statusLabel: string;
   petPercent: number;
   aluPercent: number;
+  cupPercent: number;
   hours: string;
 }
 
+const HERO_PREVIEW_USER = {
+  id: 'USR-M0523041',
+  name: 'Budi Santoso',
+  avatarUrl: '/logo/logo%20sirkula%20-%201x1.svg',
+  pointsBalance: 1250,
+  totalPetCount: 48,
+  totalAluCount: 31,
+  totalWeightKg: 1.48,
+};
+
 const USER_APP_URL = '/app';
 const ADMIN_APP_URL = '/admin/dashboard';
-
-const LIVE_MACHINES: LiveRvmNode[] = [
-  {
-    id: 'RVM-01',
-    code: 'RVM-01',
-    name: 'Perpustakaan & Ruang Publik',
-    location: 'Lobby Utama Lantai 1',
-    lat: -7.55835,
-    lng: 110.85602,
-    status: 'online',
-    statusLabel: 'Siap Digunakan',
-    petPercent: 68,
-    aluPercent: 52,
-    hours: '07:30 - 20:00 WIB',
-  },
-  {
-    id: 'RVM-02',
-    code: 'RVM-02',
-    name: 'Koridor Layanan Publik Sains',
-    location: 'Gedung Sains & Koridor Pejalan Kaki',
-    lat: -7.55985,
-    lng: 110.8542,
-    status: 'warning',
-    statusLabel: 'Kapasitas Penuh (89%)',
-    petPercent: 89,
-    aluPercent: 76,
-    hours: '08:00 - 18:00 WIB',
-  },
-  {
-    id: 'RVM-03',
-    code: 'RVM-03',
-    name: 'Pusat Layanan Terpadu & Informasi',
-    location: 'Lobby Ruang Tunggu Pelayanan',
-    lat: -7.5567,
-    lng: 110.8551,
-    status: 'online',
-    statusLabel: 'Siap Digunakan',
-    petPercent: 46,
-    aluPercent: 29,
-    hours: '07:30 - 17:00 WIB',
-  },
-  {
-    id: 'RVM-04',
-    code: 'RVM-04',
-    name: 'Kawasan Sentra Komersial & Vokasi',
-    location: 'Pintu Masuk Sentra Komersial',
-    lat: -7.5612,
-    lng: 110.8584,
-    status: 'offline',
-    statusLabel: 'Pemeliharaan Rutin',
-    petPercent: 21,
-    aluPercent: 18,
-    hours: '08:00 - 17:00 WIB',
-  },
-];
 
 const MAP_CENTER: [number, number] = [-7.5589, 110.8562];
 
 export const LandingPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'app' | 'machine' | 'impact'>('app');
-  const [selectedMachine, setSelectedMachine] = useState<LiveRvmNode>(LIVE_MACHINES[0]);
+  const [liveMachines, setLiveMachines] = useState<LiveRvmNode[]>([]);
+  const [selectedMachine, setSelectedMachine] = useState<LiveRvmNode | null>(null);
+
+  useEffect(() => {
+    void fetchPublicMachines()
+      .then((dtos) => {
+        const mapped: LiveRvmNode[] = dtos.map((m) => {
+          const petPercent = m.petCapacity > 0 ? Math.min(100, Math.round((m.petCount / m.petCapacity) * 100)) : 0;
+          const aluPercent = m.aluCapacity > 0 ? Math.min(100, Math.round((m.aluCount / m.aluCapacity) * 100)) : 0;
+          const cupPercent = m.cupCapacity > 0 ? Math.min(100, Math.round((m.cupCount / m.cupCapacity) * 100)) : 0;
+          const maxPct = Math.max(petPercent, aluPercent, cupPercent);
+          const status: LiveRvmNode['status'] =
+            m.status === 'maintenance' || m.status === 'offline'
+              ? 'offline'
+              : m.status === 'warning' || maxPct >= 80
+                ? 'warning'
+                : 'online';
+          const statusLabel =
+            status === 'offline'
+              ? m.status === 'maintenance'
+                ? 'Maintenance'
+                : 'Offline'
+              : status === 'warning'
+                ? `Hampir Penuh (${maxPct}%)`
+                : 'Siap Digunakan';
+
+          return {
+            id: m.machineCode,
+            code: m.machineCode,
+            name: m.name,
+            location: m.address || m.zone,
+            lat: m.lat,
+            lng: m.lng,
+            status,
+            statusLabel,
+            petPercent,
+            aluPercent,
+            cupPercent,
+            hours: m.operatingHours,
+          };
+        });
+        setLiveMachines(mapped);
+        setSelectedMachine((prev) =>
+          prev ? mapped.find((item) => item.id === prev.id) ?? mapped[0] ?? null : mapped[0] ?? null
+        );
+      })
+      .catch(console.error);
+  }, []);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -157,8 +160,8 @@ export const LandingPage: React.FC = () => {
       markersRef.current = {};
 
       // Create custom live radar pulse markers
-      LIVE_MACHINES.forEach((machine) => {
-        const isSelected = selectedMachine.id === machine.id;
+      liveMachines.forEach((machine) => {
+        const isSelected = selectedMachine?.id === machine.id;
 
         const customIcon = leaflet.divIcon({
           className: 'custom-rvm-live-pin',
@@ -208,7 +211,7 @@ export const LandingPage: React.FC = () => {
       cancelled = true;
       if (invalidateTimer) clearTimeout(invalidateTimer);
     };
-  }, [selectedMachine]);
+  }, [liveMachines, selectedMachine]);
 
   useEffect(() => {
     return () => {
@@ -445,14 +448,14 @@ export const LandingPage: React.FC = () => {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <img
-                              src={MOCK_USER.avatarUrl}
-                              alt={MOCK_USER.name}
+                              src={HERO_PREVIEW_USER.avatarUrl}
+                              alt={HERO_PREVIEW_USER.name}
                               className="w-9 h-9 rounded-full border-2 border-[#0472A2]/20 object-cover shrink-0"
                             />
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="text-xs font-bold text-[#082F49] truncate">
-                                  Halo, {MOCK_USER.name.split(' ')[0]}!
+                                  Halo, {HERO_PREVIEW_USER.name.split(' ')[0]}!
                                 </span>
                                 <span className="text-[9px] font-semibold bg-[#E6F5F8] text-[#0472A2] px-1.5 py-0.5 rounded-full shrink-0">
                                   Member
@@ -476,13 +479,13 @@ export const LandingPage: React.FC = () => {
                               <Coins className="w-3.5 h-3.5 text-[#72D98D]" /> Saldo Poin Sirkula
                             </span>
                             <span className="text-[9px] bg-[#063B5B]/60 text-[#72D98D] px-2 py-0.5 rounded-full font-mono border border-[#72D98D]/25">
-                              {MOCK_USER.id}
+                              {HERO_PREVIEW_USER.id}
                             </span>
                           </div>
 
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-2xl font-black font-mono tracking-tight text-white">
-                              {formatNumber(MOCK_USER.pointsBalance)}
+                              {formatNumber(HERO_PREVIEW_USER.pointsBalance)}
                             </span>
                             <span className="text-[11px] font-semibold text-[#D2F4EA]">Poin Aktif</span>
                           </div>
@@ -530,19 +533,19 @@ export const LandingPage: React.FC = () => {
                           <div className="grid grid-cols-3 gap-1.5">
                             <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
                               <span className="text-sm font-black font-mono text-[#082F49] block">
-                                {MOCK_USER.totalPetCount}
+                                {HERO_PREVIEW_USER.totalPetCount}
                               </span>
                               <span className="text-[9.5px] text-[#5A7184] font-medium">Botol PET</span>
                             </div>
                             <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
                               <span className="text-sm font-black font-mono text-[#082F49] block">
-                                {MOCK_USER.totalAluCount}
+                                {HERO_PREVIEW_USER.totalAluCount}
                               </span>
                               <span className="text-[9.5px] text-[#5A7184] font-medium">Kaleng Alu</span>
                             </div>
                             <div className="bg-white border border-[#DCE6EC] rounded-xl p-2 text-center shadow-2xs">
                               <span className="text-sm font-black font-mono text-[#082F49] block">
-                                {formatWeightKg(MOCK_USER.totalWeightKg)}
+                                {formatWeightKg(HERO_PREVIEW_USER.totalWeightKg)}
                               </span>
                               <span className="text-[9.5px] text-[#5A7184] font-medium">Total Berat</span>
                             </div>
@@ -1014,8 +1017,8 @@ export const LandingPage: React.FC = () => {
 
           {/* Machine Quick Selection Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {LIVE_MACHINES.map((machine) => {
-              const isSelected = selectedMachine.id === machine.id;
+            {liveMachines.map((machine) => {
+              const isSelected = selectedMachine?.id === machine.id;
               return (
                 <button
                   key={machine.id}
@@ -1075,95 +1078,116 @@ export const LandingPage: React.FC = () => {
 
             {/* Right: Selected Machine Info (5 cols on lg) */}
             <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between text-left space-y-6">
-              {/* Header Info */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
-                    {selectedMachine.id}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                      selectedMachine.status === 'online'
-                        ? 'bg-[#E6F5F8] text-[#0472A2] border border-[#2E959F]/30'
-                        : selectedMachine.status === 'warning'
-                        ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
-                        : 'bg-rose-50 text-rose-700 border border-rose-200/60'
-                    }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        selectedMachine.status === 'online'
-                          ? 'bg-[#50B799] animate-pulse'
-                          : selectedMachine.status === 'warning'
-                          ? 'bg-amber-500'
-                          : 'bg-rose-500'
-                      }`}
-                    />
-                    {selectedMachine.statusLabel}
-                  </span>
-                </div>
+              {selectedMachine ? (
+                <>
+                  {/* Header Info */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
+                        {selectedMachine.id}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                          selectedMachine.status === 'online'
+                            ? 'bg-[#E6F5F8] text-[#0472A2] border border-[#2E959F]/30'
+                            : selectedMachine.status === 'warning'
+                            ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200/60'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            selectedMachine.status === 'online'
+                              ? 'bg-[#50B799] animate-pulse'
+                              : selectedMachine.status === 'warning'
+                              ? 'bg-amber-500'
+                              : 'bg-rose-500'
+                          }`}
+                        />
+                        {selectedMachine.statusLabel}
+                      </span>
+                    </div>
 
-                <div>
-                  <h3 className="text-xl font-bold text-[#082F49]">
-                    {selectedMachine.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#0472A2] shrink-0" />
-                    <span>{selectedMachine.location}</span>
-                  </p>
-                  <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span>Jam Operasional: {selectedMachine.hours}</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Minimalist Capacity Meters */}
-              <div className="space-y-3.5 py-4 border-y border-slate-100">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Ketersediaan Tampungan:
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-700 font-medium">Wadah Botol PET</span>
-                    <span className="font-semibold text-slate-900">{selectedMachine.petPercent}% Terisi</span>
+                    <div>
+                      <h3 className="text-xl font-bold text-[#082F49]">
+                        {selectedMachine.name}
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#0472A2] shrink-0" />
+                        <span>{selectedMachine.location}</span>
+                      </p>
+                      <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>Jam Operasional: {selectedMachine.hours}</span>
+                      </p>
+                    </div>
                   </div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        selectedMachine.petPercent > 85 ? 'bg-amber-500' : 'bg-[#0472A2]'
-                      }`}
-                      style={{ width: `${selectedMachine.petPercent}%` }}
-                    />
-                  </div>
-                </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-700 font-medium">Wadah Kaleng Aluminium</span>
-                    <span className="font-semibold text-slate-900">{selectedMachine.aluPercent}% Terisi</span>
-                  </div>
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div
-                      className="bg-[#50B799] h-full rounded-full transition-all duration-500"
-                      style={{ width: `${selectedMachine.aluPercent}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
+                  {/* Minimalist Capacity Meters */}
+                  <div className="space-y-3.5 py-4 border-y border-slate-100">
+                    <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                      Ketersediaan Tampungan:
+                    </div>
 
-              {/* Clean Action Button */}
-              <div>
-                <Link
-                  href={`/app/scan?machine=${selectedMachine.code}`}
-                  className="w-full bg-[#0472A2] hover:bg-[#004DA1] text-white font-bold py-3.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm text-center"
-                >
-                  <QrCode className="w-4 h-4" />
-                  <span>Buka Scanner di Mesin Ini</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-700 font-medium">Wadah Botol PET</span>
+                        <span className="font-semibold text-slate-900">{selectedMachine.petPercent}% Terisi</span>
+                      </div>
+                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${
+                            selectedMachine.petPercent > 85 ? 'bg-amber-500' : 'bg-[#0472A2]'
+                          }`}
+                          style={{ width: `${selectedMachine.petPercent}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-700 font-medium">Wadah Kaleng Aluminium</span>
+                        <span className="font-semibold text-slate-900">{selectedMachine.aluPercent}% Terisi</span>
+                      </div>
+                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div
+                          className="bg-[#50B799] h-full rounded-full transition-all duration-500"
+                          style={{ width: `${selectedMachine.aluPercent}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-700 font-medium">Wadah Plastik Cup</span>
+                        <span className="font-semibold text-slate-900">{selectedMachine.cupPercent}% Terisi</span>
+                      </div>
+                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div
+                          className="bg-amber-500 h-full rounded-full transition-all duration-500"
+                          style={{ width: `${selectedMachine.cupPercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Clean Action Button */}
+                  <div>
+                    <Link
+                      href={`/app/scan?machine=${selectedMachine.code}`}
+                      className="w-full bg-[#0472A2] hover:bg-[#004DA1] text-white font-bold py-3.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm text-center"
+                    >
+                      <QrCode className="w-4 h-4" />
+                      <span>Buka Scanner di Mesin Ini</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="my-auto text-center text-xs text-slate-500 py-12">
+                  Memuat data titik Smart RVM dari Supabase...
+                </div>
+              )}
             </div>
           </div>
         </div>
