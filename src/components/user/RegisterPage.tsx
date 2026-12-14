@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, UserPlus } from 'lucide-react';
+import { apiFetch } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 
 export const RegisterPage: React.FC = () => {
@@ -32,9 +33,8 @@ export const RegisterPage: React.FC = () => {
       }
 
       const normalizedEmail = email.trim().toLowerCase();
-      const res = await fetch('/api/v1/auth/register', {
+      await apiFetch('/api/v1/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
           email: normalizedEmail,
@@ -42,12 +42,6 @@ export const RegisterPage: React.FC = () => {
           password,
         }),
       });
-
-      const payload = (await res.json().catch(() => ({}))) as { message?: string };
-      if (!res.ok) {
-        setErrorMessage(payload.message ?? 'Gagal mendaftarkan akun baru.');
-        return;
-      }
 
       const supabase = createBrowserSupabaseClient();
       const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -123,6 +117,7 @@ export const RegisterPage: React.FC = () => {
               placeholder="Budi Santoso"
               autoComplete="name"
               minLength={2}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
@@ -139,6 +134,7 @@ export const RegisterPage: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@student.uns.ac.id"
               autoComplete="email"
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
@@ -156,6 +152,7 @@ export const RegisterPage: React.FC = () => {
               placeholder="081234567890"
               autoComplete="tel"
               minLength={6}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
@@ -173,6 +170,7 @@ export const RegisterPage: React.FC = () => {
               placeholder="Minimal 8 karakter"
               autoComplete="new-password"
               minLength={8}
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />

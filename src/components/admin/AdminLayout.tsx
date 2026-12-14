@@ -177,10 +177,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const openAnomalies = anomalies.filter(
-    (a) => a.actionStatus === 'Dibuka' || (a.status && a.status !== 'RESOLVED')
+    (a) => a.status !== 'RESOLVED'
   ).length;
 
-  const onlineMachines = machines.filter((m) => m.status !== 'offline').length || 3;
+  const onlineMachines = machines.filter((m) => m.status !== 'offline').length;
 
   return (
     <div className="app-shell">
@@ -260,9 +260,9 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           </div>
 
           <div className="topbar-right">
-            <span className="badge badge-outline" title="Prototipe UNS Innovation Hackathon 2026">
+            <span className="badge badge-outline" title="Terhubung ke Database Supabase SIRKULA">
               <span className="badge-dot" style={{ color: 'hsl(var(--primary))' }} />
-              Data Ilustrasi Prototipe
+              Supabase Live API
             </span>
 
             <button

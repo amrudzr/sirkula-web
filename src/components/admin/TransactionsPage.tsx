@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import {
   Search,
   Download,
-  Plus,
+  RefreshCw,
   CheckCircle2,
   XCircle,
   X,
@@ -15,11 +15,11 @@ import { useAdmin } from './AdminContext';
 import { Transaction } from '@/lib/sirkula/types';
 
 export const TransactionsPage: React.FC = () => {
-  const { transactions, simulateLiveTransaction, showToast } = useAdmin();
+  const { transactions, refreshAll, showToast } = useAdmin();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'accepted' | 'rejected'>('all');
-  const [materialFilter, setMaterialFilter] = useState<'all' | 'PET' | 'ALUMINUM' | 'UNKNOWN'>('all');
+  const [materialFilter, setMaterialFilter] = useState<'all' | 'PET' | 'ALUMINUM' | 'CUP' | 'UNKNOWN'>('all');
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -29,9 +29,9 @@ export const TransactionsPage: React.FC = () => {
     return transactions.filter((tx) => {
       const searchLower = searchTerm.toLowerCase();
       const matchesSearch =
+        (tx.transactionCode ?? tx.id).toLowerCase().includes(searchLower) ||
         tx.id.toLowerCase().includes(searchLower) ||
         (tx.userName?.toLowerCase() || '').includes(searchLower) ||
-        (tx.userId?.toLowerCase() || '').includes(searchLower) ||
         (tx.machineName?.toLowerCase() || '').includes(searchLower);
 
       if (!matchesSearch) return false;
@@ -59,62 +59,13 @@ export const TransactionsPage: React.FC = () => {
   };
 
   const handleExportCsv = () => {
-    if (filteredTransactions.length === 0) {
-      showToast('Data Kosong', 'Tidak ada data untuk diekspor.', 'warning');
-      return;
-    }
-
-    const headers = [
-      'Transaction ID',
-      'Session ID',
-      'Timestamp',
-      'User ID',
-      'User Name',
-      'Machine ID',
-      'Machine Name',
-      'Material',
-      'Weight (g)',
-      'Weight (kg)',
-      'Status',
-      'Reward Points',
-      'AI Confidence',
-      'Idempotency Key',
-    ];
-
-    const rows = filteredTransactions.map((tx) => [
-      tx.id,
-      tx.sessionId,
-      tx.timestamp,
-      tx.userId,
-      `"${tx.userName}"`,
-      tx.machineId,
-      `"${tx.machineName}"`,
-      tx.material,
-      tx.weightG,
-      tx.weightKg,
-      tx.status,
-      tx.rewardPoints,
-      tx.aiConfidence,
-      tx.idempotencyKey,
-    ]);
-
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `sirkula_transaksi_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = '/api/v1/admin/transactions/export';
+    link.download = `sirkula_transaksi_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    showToast(
-      'Ekspor Berhasil',
-      `${filteredTransactions.length} transaksi diekspor ke format CSV.`,
-      'success'
-    );
+    showToast('Mengunduh CSV', 'Mengekspor seluruh transaksi audit dari server.', 'success');
   };
 
   return (
@@ -142,11 +93,11 @@ export const TransactionsPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={simulateLiveTransaction}
+            onClick={() => void refreshAll()}
             className="flex items-center gap-1.5 rounded-lg bg-[#0472A2] px-3.5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
           >
-            <Plus className="h-4 w-4" />
-            <span>Simulasi Transaksi</span>
+            <RefreshCw className="h-4 w-4" />
+            <span>Muat Ulang</span>
           </button>
         </div>
       </div>
@@ -189,7 +140,7 @@ export const TransactionsPage: React.FC = () => {
             <select
               value={materialFilter}
               onChange={(e) => {
-                setMaterialFilter(e.target.value as 'all' | 'PET' | 'ALUMINUM' | 'UNKNOWN');
+                setMaterialFilter(e.target.value as 'all' | 'PET' | 'ALUMINUM' | 'CUP' | 'UNKNOWN');
                 setCurrentPage(1);
               }}
               className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition focus:border-[#0472A2] focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
@@ -197,6 +148,7 @@ export const TransactionsPage: React.FC = () => {
               <option value="all">Semua Material</option>
               <option value="PET">Botol Plastik PET</option>
               <option value="ALUMINUM">Kaleng Aluminium</option>
+              <option value="CUP">Plastik Cup</option>
               <option value="UNKNOWN">Residu Ditolak</option>
             </select>
           </div>
@@ -239,7 +191,7 @@ export const TransactionsPage: React.FC = () => {
                     className="cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
                   >
                     <td className="px-4 py-3 font-mono">
-                      <div className="font-semibold text-slate-900 dark:text-white">{tx.id}</div>
+                      <div className="font-semibold text-slate-900 dark:text-white">{tx.transactionCode ?? tx.id}</div>
                       <div className="text-[10px] text-slate-400">
                         {new Date(tx.timestamp).toLocaleString('id-ID', {
                           day: '2-digit',
@@ -251,8 +203,8 @@ export const TransactionsPage: React.FC = () => {
                     </td>
 
                     <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900 dark:text-white">{tx.userName}</div>
-                      <div className="font-mono text-[10px] text-slate-400">{tx.userId}</div>
+                      <div className="font-medium text-slate-900 dark:text-white">{tx.userName || 'Pengguna Sesi'}</div>
+                      <div className="font-mono text-[10px] text-slate-400">{tx.sessionId.slice(0, 8)}</div>
                     </td>
 
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
@@ -270,6 +222,12 @@ export const TransactionsPage: React.FC = () => {
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#EAF8F2] px-2 py-0.5 font-medium text-[#2E959F] dark:bg-[#0B2A38] dark:text-[#50B799]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#50B799]" />
                           Aluminium
+                        </span>
+                      )}
+                      {tx.material === 'CUP' && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                          Plastik Cup
                         </span>
                       )}
                       {tx.material === 'UNKNOWN' && (

@@ -19,9 +19,18 @@ const MAP_CENTER: [number, number] = [-7.5589, 110.8562];
 const SERVER_CENTER: [number, number] = [-7.5592, 110.8558];
 
 export const MapPage: React.FC = () => {
-  const { machines, simulateLiveTransaction } = useAdmin();
-  const [selectedMachine, setSelectedMachine] = useState<RvmMachine>(machines[0]);
+  const { machines, refreshAll } = useAdmin();
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [showTopology, setShowTopology] = useState(true);
+
+  const selectedMachine =
+    (selectedMachineId ? machines.find((m) => m.id === selectedMachineId) : null) ??
+    machines[0] ??
+    null;
+
+  const setSelectedMachine = (machine: RvmMachine | null) => {
+    setSelectedMachineId(machine?.id ?? null);
+  };
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -430,11 +439,11 @@ export const MapPage: React.FC = () => {
           <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
             <button
               type="button"
-              onClick={simulateLiveTransaction}
+              onClick={() => void refreshAll()}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0472A2] px-4 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[#004DA1]"
             >
               <Zap className="h-4 w-4" />
-              <span>Simulasikan Setoran Sensor di Unit Ini</span>
+              <span>Muat Ulang Telemetri Live</span>
             </button>
           </div>
         </div>

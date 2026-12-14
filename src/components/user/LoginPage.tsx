@@ -101,6 +101,7 @@ export const LoginPage: React.FC = () => {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@student.uns.ac.id"
               autoComplete="email"
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />
@@ -122,6 +123,7 @@ export const LoginPage: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan kata sandi"
               autoComplete="current-password"
+              disabled={isSubmitting}
               className="w-full bg-card border border-border rounded-xl px-4 py-3 text-xs text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary font-mono shadow-xs"
               required
             />

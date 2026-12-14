@@ -24,7 +24,7 @@ const UNS_CENTER: [number, number] = [-7.5589, 110.8562];
 const DEFAULT_ZOOM = 16;
 
 export const MachinesPage: React.FC = () => {
-  const { machines, theme, showToast } = useAdmin();
+  const { machines, theme, showToast, updateMachine, refreshAll } = useAdmin();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -57,7 +57,9 @@ export const MachinesPage: React.FC = () => {
   const totalPetKg = machines.reduce((acc, m) => acc + m.petKg, 0);
   const totalAluKg = machines.reduce((acc, m) => acc + m.aluKg, 0);
   const avgUptime = (
-    machines.reduce((acc, m) => acc + m.uptimePct, 0) / machines.length
+    machines.length > 0
+      ? machines.reduce((acc, m) => acc + m.uptimePct, 0) / machines.length
+      : 100
   )
     .toFixed(1)
     .replace('.', ',');
@@ -358,18 +360,19 @@ export const MachinesPage: React.FC = () => {
     }
   };
 
-  const handlePing = () => {
+  const handlePing = async () => {
     if (!selectedMachine) return;
+    await refreshAll();
     if (selectedMachine.status === 'offline') {
       showToast(
-        `Ping ${selectedMachine.id} Timeout`,
-        'Unit belum merespons. Buffer lokal aman.',
+        `Ping ${selectedMachine.machineCode ?? selectedMachine.id} Timeout`,
+        'Unit sedang berstatus offline di database.',
         'warning'
       );
     } else {
       showToast(
-        `Heartbeat ${selectedMachine.id} Normal`,
-        'Respons HTTP 200 OK diterima dalam 28 ms.',
+        `Heartbeat ${selectedMachine.machineCode ?? selectedMachine.id} Normal`,
+        `Data telemetri terakhir (${selectedMachine.lastSync}) dimuat ulang dari Supabase.`,
         'success'
       );
     }
@@ -755,6 +758,24 @@ export const MachinesPage: React.FC = () => {
             </div>
 
             <div className="sheet-footer">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => void updateMachine(selectedMachine.id, { resetBins: true })}
+              >
+                Reset Wadah
+              </button>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() =>
+                  void updateMachine(selectedMachine.id, {
+                    status: selectedMachine.status === 'maintenance' ? 'online' : 'maintenance',
+                  })
+                }
+              >
+                {selectedMachine.status === 'maintenance' ? 'Set Online' : 'Mode Maintenance'}
+              </button>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"

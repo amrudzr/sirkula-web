@@ -2,7 +2,17 @@
 
 import React, { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { Scan, ShieldCheck, Coins, Truck, ArrowRight, Sun, Moon, AlertCircle } from 'lucide-react';
+import {
+  Scan,
+  ShieldCheck,
+  Coins,
+  Truck,
+  ArrowRight,
+  Sun,
+  Moon,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import { useAdmin } from './AdminContext';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 
@@ -55,7 +65,10 @@ export const LoginPage: React.FC = () => {
       }
 
       const meRes = await fetch('/api/v1/users/me', { cache: 'no-store' });
-      const meData = (await meRes.json().catch(() => null)) as { role?: string } | null;
+      const meData = (await meRes.json().catch(() => null)) as {
+        role?: string;
+        fullName?: string;
+      } | null;
 
       if (!meRes.ok || meData?.role !== 'ADMIN') {
         await supabase.auth.signOut();
@@ -64,7 +77,11 @@ export const LoginPage: React.FC = () => {
         return;
       }
 
-      showToast('Masuk Berhasil', 'Selamat datang di Panel Sirkula Intelligence.', 'success');
+      showToast(
+        'Masuk Berhasil',
+        `Selamat datang${meData.fullName ? `, ${meData.fullName}` : ' di Panel Sirkula Intelligence'}.`,
+        'success'
+      );
       router.refresh();
       router.push('/admin/dashboard');
     } catch (err) {
@@ -213,6 +230,7 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@sirkula.id"
                   autoComplete="email"
+                  disabled={isSubmitting}
                   required
                 />
               </div>
@@ -222,7 +240,7 @@ export const LoginPage: React.FC = () => {
                   <label className="label" htmlFor="password">
                     Kata Sandi
                   </label>
-                  <span className="text-xs text-muted">Supabase Auth</span>
+                  <span className="text-xs text-muted">Supabase Auth Role ADMIN</span>
                 </div>
                 <input
                   className="input"
@@ -232,6 +250,7 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi"
                   autoComplete="current-password"
+                  disabled={isSubmitting}
                   required
                 />
               </div>
@@ -256,14 +275,23 @@ export const LoginPage: React.FC = () => {
                 className="btn btn-primary"
                 style={{ width: '100%', marginTop: '0.25rem' }}
               >
-                <span>{isSubmitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}</span>
-                <ArrowRight size={14} />
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" />
+                    <span>Memverifikasi...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Masuk ke Dashboard</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
               </button>
             </form>
           </div>
 
           <div className="card-footer" style={{ justifyContent: 'center', textAlign: 'center' }}>
-            <span>Akses terbatas untuk Operator / Admin SIRKULA terverifikasi.</span>
+            <span>Terautentikasi melalui Supabase Auth (HttpOnly Cookie Session).</span>
           </div>
         </div>
       </main>

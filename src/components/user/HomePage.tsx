@@ -1,8 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { MOCK_USER, MOCK_TRANSACTIONS } from '@/lib/sirkula/mockData';
+import type { UserProfileDto, UserSummaryDto } from '@/types';
+import type { Transaction } from '@/lib/sirkula/types';
+import {
+  fetchPublicMachines,
+  fetchUserProfile,
+  fetchUserSummary,
+  mapTransactionDtoToUi,
+} from '@/lib/sirkula/api';
+import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { formatNumber, formatWeightKg, formatDateId } from '@/lib/sirkula/formatting';
 import {
   QrCode,
@@ -17,24 +25,97 @@ import {
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
-  const user = MOCK_USER;
-  const recentTx = MOCK_TRANSACTIONS.slice(0, 3);
+  const [profile, setProfile] = useState<UserProfileDto | null>(null);
+  const [summary, setSummary] = useState<UserSummaryDto | null>(null);
+  const [recentTx, setRecentTx] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadData = useCallback(async () => {
+    try {
+      const [me, sum, machines] = await Promise.all([
+        fetchUserProfile(),
+        fetchUserSummary(),
+        fetchPublicMachines(),
+      ]);
+      const machineMap = new Map(machines.map((m) => [m.id, m.name]));
+      setProfile(me);
+      setSummary(sum);
+      setRecentTx(sum.recentTransactions.map((tx) => mapTransactionDtoToUi(tx, machineMap)));
+    } catch (err) {
+      console.error('Failed to load user home data:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([fetchUserProfile(), fetchUserSummary(), fetchPublicMachines()])
+      .then(([me, sum, machines]) => {
+        if (cancelled) return;
+        const machineMap = new Map(machines.map((m) => [m.id, m.name]));
+        setProfile(me);
+        setSummary(sum);
+        setRecentTx(sum.recentTransactions.map((tx) => mapTransactionDtoToUi(tx, machineMap)));
+      })
+      .catch((err) => {
+        if (!cancelled) console.error('Failed to load user home data:', err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!profile?.id) return;
+    const supabase = createBrowserSupabaseClient();
+    const channel = supabase
+      .channel(`home-ledger-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'point_ledger',
+          filter: `user_id=eq.${profile.id}`,
+        },
+        () => {
+          void loadData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [profile?.id, loadData]);
+
+  const displayName = profile?.fullName || 'Pengguna';
+  const pointsBalance = summary?.pointsBalance ?? profile?.pointsBalance ?? 0;
+  const petCount = summary?.categoryCounts.PET ?? profile?.totalPetCount ?? 0;
+  const aluCount = summary?.categoryCounts.ALUMINUM ?? profile?.totalAluCount ?? 0;
+  const cupCount = summary?.categoryCounts.CUP ?? profile?.totalCupCount ?? 0;
+  const totalWeightKg = profile?.totalWeightKg ?? 0;
 
   return (
     <div className="space-y-4 p-4">
       {/* 1. Mobile App Top Greeting (No web navbar) */}
       <div className="flex items-center justify-between pt-2">
         <div className="flex items-center gap-3">
-          <img
-            src={user.avatarUrl}
-            alt={user.name}
-            className="w-11 h-11 rounded-full border-2 border-primary/20 object-cover"
-          />
+          <div className="w-11 h-11 rounded-full border-2 border-primary/20 bg-primary-soft text-primary flex items-center justify-center font-extrabold text-sm">
+            {displayName.slice(0, 2).toUpperCase()}
+          </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h1 className="text-sm font-bold text-foreground">Halo, {user.name.split(' ')[0]}!</h1>
+              <h1 className="text-sm font-bold text-foreground">
+                Halo, {displayName.split(' ')[0]}!
+              </h1>
               <span className="text-[10px] font-semibold bg-primary-soft text-primary px-1.5 py-0.5 rounded-full">
-                Member
+                {profile?.role === 'ADMIN' ? 'Admin' : 'Member'}
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground">Siap memulihkan kemasan hari ini?</p>
@@ -57,13 +138,13 @@ export const HomePage: React.FC = () => {
             <Coins className="w-4 h-4 text-[#72D98D]" /> Saldo Poin Sirkula
           </span>
           <span className="text-[10px] bg-[#063B5B]/60 text-[#72D98D] px-2 py-0.5 rounded-full font-mono border border-[#72D98D]/25">
-            {user.id}
+            {profile?.id ? `USR-${profile.id.slice(0, 6).toUpperCase()}` : 'LOADING'}
           </span>
         </div>
 
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-black font-mono tracking-tight text-white">
-            {formatNumber(user.pointsBalance)}
+            {loading ? '...' : formatNumber(pointsBalance)}
           </span>
           <span className="text-xs font-semibold text-[#D2F4EA]">Poin Aktif</span>
         </div>
@@ -94,7 +175,7 @@ export const HomePage: React.FC = () => {
           </span>
           <h2 className="text-sm font-bold text-foreground">Setor di Mesin RVM</h2>
           <p className="text-[11px] text-muted-foreground leading-tight">
-            Pindai QR pada layar Smart RVM untuk inisiasi sesi setor botol &amp; kaleng.
+            Pindai QR pada layar Smart RVM untuk inisiasi sesi setor botol, kaleng, &amp; cup.
           </p>
         </div>
         <Link
@@ -117,20 +198,24 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="mobile-card p-3 text-center">
-            <span className="text-lg font-black font-mono text-foreground block">{user.totalPetCount}</span>
-            <span className="text-[11px] text-muted-foreground font-medium">Botol PET</span>
+        <div className="grid grid-cols-4 gap-2">
+          <div className="mobile-card p-2.5 text-center">
+            <span className="text-base font-black font-mono text-foreground block">{petCount}</span>
+            <span className="text-[10px] text-muted-foreground font-medium">PET</span>
           </div>
-          <div className="mobile-card p-3 text-center">
-            <span className="text-lg font-black font-mono text-foreground block">{user.totalAluCount}</span>
-            <span className="text-[11px] text-muted-foreground font-medium">Kaleng Alu</span>
+          <div className="mobile-card p-2.5 text-center">
+            <span className="text-base font-black font-mono text-foreground block">{aluCount}</span>
+            <span className="text-[10px] text-muted-foreground font-medium">Alu</span>
           </div>
-          <div className="mobile-card p-3 text-center">
-            <span className="text-lg font-black font-mono text-foreground block">
-              {formatWeightKg(user.totalWeightKg)}
+          <div className="mobile-card p-2.5 text-center">
+            <span className="text-base font-black font-mono text-foreground block">{cupCount}</span>
+            <span className="text-[10px] text-muted-foreground font-medium">Cup</span>
+          </div>
+          <div className="mobile-card p-2.5 text-center">
+            <span className="text-base font-black font-mono text-foreground block">
+              {formatWeightKg(totalWeightKg)}
             </span>
-            <span className="text-[11px] text-muted-foreground font-medium">Total Berat</span>
+            <span className="text-[10px] text-muted-foreground font-medium">Berat</span>
           </div>
         </div>
       </div>
@@ -147,49 +232,61 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="space-y-2">
-          {recentTx.map((tx) => (
-            <Link
-              key={tx.id}
-              href={`/app/transaction/${tx.id}`}
-              className="mobile-card p-3 flex items-center justify-between hover:border-primary/40 active:scale-99 transition"
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold font-mono text-xs ${
-                    tx.status === 'ACCEPTED'
-                      ? 'bg-primary-soft text-primary'
-                      : 'bg-destructive-soft text-destructive'
-                  }`}
-                >
-                  {tx.material === 'PET' ? 'PET' : tx.material === 'ALUMINUM' ? 'ALU' : 'UNK'}
+          {!loading && recentTx.length === 0 ? (
+            <div className="mobile-card p-4 text-center text-xs text-muted-foreground">
+              Belum ada aktivitas penyetoran. Pindai QR di Smart RVM untuk memulai!
+            </div>
+          ) : (
+            recentTx.map((tx) => (
+              <Link
+                key={tx.id}
+                href={`/app/transaction/${tx.id}`}
+                className="mobile-card p-3 flex items-center justify-between hover:border-primary/40 active:scale-99 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold font-mono text-xs ${
+                      tx.status === 'ACCEPTED'
+                        ? 'bg-primary-soft text-primary'
+                        : 'bg-destructive-soft text-destructive'
+                    }`}
+                  >
+                    {tx.material === 'PET'
+                      ? 'PET'
+                      : tx.material === 'ALUMINUM'
+                        ? 'ALU'
+                        : tx.material === 'CUP'
+                          ? 'CUP'
+                          : 'UNK'}
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-foreground">{tx.materialLabel}</h4>
+                    <span className="text-[10px] text-muted-foreground block">
+                      {tx.machineName} · {formatDateId(tx.timestamp)}
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-foreground">{tx.materialLabel}</h4>
-                  <span className="text-[10px] text-muted-foreground block">
-                    {tx.machineName} · {formatDateId(tx.timestamp)}
+
+                <div className="text-right">
+                  <span
+                    className={`text-xs font-bold font-mono block ${
+                      tx.rewardPoints > 0 ? 'text-primary' : 'text-muted-foreground'
+                    }`}
+                  >
+                    {tx.rewardPoints > 0 ? `+${tx.rewardPoints} Poin` : '0 Poin'}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground flex items-center justify-end gap-1">
+                    {tx.status === 'ACCEPTED' ? (
+                      <CheckCircle2 className="w-3 h-3 text-primary inline" />
+                    ) : (
+                      <XCircle className="w-3 h-3 text-destructive inline" />
+                    )}
+                    {tx.status === 'ACCEPTED' ? 'Diterima' : 'Ditolak'}
                   </span>
                 </div>
-              </div>
-
-              <div className="text-right">
-                <span
-                  className={`text-xs font-bold font-mono block ${
-                    tx.rewardPoints > 0 ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                >
-                  {tx.rewardPoints > 0 ? `+${tx.rewardPoints} Poin` : '0 Poin'}
-                </span>
-                <span className="text-[10px] text-muted-foreground flex items-center justify-end gap-1">
-                  {tx.status === 'ACCEPTED' ? (
-                    <CheckCircle2 className="w-3 h-3 text-primary inline" />
-                  ) : (
-                    <XCircle className="w-3 h-3 text-destructive inline" />
-                  )}
-                  {tx.status === 'ACCEPTED' ? 'Diterima' : 'Ditolak'}
-                </span>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))
+          )}
         </div>
       </div>
 
@@ -197,7 +294,7 @@ export const HomePage: React.FC = () => {
       <div className="mobile-card p-3 bg-muted/40 border border-border flex items-start gap-2.5">
         <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          <strong>Tips Setor:</strong> Pastikan botol kosong dari sisa air. Sensor timbangan RVM otomatis menolak botol yang masih terisi cairan.
+          <strong>Tips Setor:</strong> Pastikan kemasan kosong dari sisa air. Sensor timbangan RVM otomatis menolak kemasan yang masih terisi cairan.
         </p>
       </div>
     </div>

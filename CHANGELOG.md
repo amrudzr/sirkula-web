@@ -4,6 +4,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 
 ## [Unreleased]
 
+### Added
+- Integrasi penuh Frontend (Landing Map, User App `/app/*`, dan Admin Dashboard `/admin/*`) ke endpoint `/api/v1/*` dan Supabase Realtime melalui `src/lib/sirkula/api.ts`, menggantikan `mockData.ts`.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

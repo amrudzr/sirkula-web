@@ -167,7 +167,7 @@ export const AnomaliesPage: React.FC = () => {
                       className="transition hover:bg-slate-50/50 dark:hover:bg-slate-800/40"
                     >
                       <td className="px-5 py-4 font-mono">
-                        <div className="font-semibold text-slate-900 dark:text-white">{anom.id}</div>
+                        <div className="font-semibold text-slate-900 dark:text-white">{anom.code || anom.id}</div>
                         <div className="text-[10px] text-slate-400">
                           {new Date(anom.occurredAt).toLocaleDateString('id-ID', {
                             day: '2-digit',
@@ -239,13 +239,24 @@ export const AnomaliesPage: React.FC = () => {
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {anom.status !== 'RESOLVED' ? (
-                            <button
-                              type="button"
-                              onClick={() => handleStatusChange(anom.id, 'RESOLVED')}
-                              className="rounded-md bg-[#0472A2] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#004DA1]"
-                            >
-                              Tandai Selesai
-                            </button>
+                            <>
+                              {anom.status === 'PENDING' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(anom.id, 'INVESTIGATING')}
+                                  className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-100"
+                                >
+                                  Investigasi
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleStatusChange(anom.id, 'RESOLVED')}
+                                className="rounded-md bg-[#0472A2] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#004DA1]"
+                              >
+                                Tandai Selesai
+                              </button>
+                            </>
                           ) : (
                             <button
                               type="button"
