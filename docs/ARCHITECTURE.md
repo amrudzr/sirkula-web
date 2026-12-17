@@ -1,8 +1,9 @@
 # Arsitektur Sistem — SIRKULA V1
 
 **Status Dokumen:** Terkunci untuk Implementasi V1 (*Single Source of Truth* IT & Integrasi Edge)  
-**Acuan Bisnis & Lapangan:** `BRD-SIRKULA.md`, `WorkSheet-SirkuLarp.md`, `Checklist_Bahan_SIRKULA_V1.xlsx - Checklist Bahan.csv`  
+**Acuan Bisnis & Lapangan:** `BRD-SIRKULA.md`, `WorkSheet-SirkuLarp.md`, `Checklist_Bahan_SIRKULA_V1 (1).xlsx` (sheet `Checklist Bahan` & `Panduan Singkat` — BOM Mekanik & Elektronik Final)  
 **Acuan Keputusan & Rencana:** `adr-sirkula-v1.md` (`ADR-0001` s.d. `ADR-0004`), `implementation_plan.md`  
+**Panduan Perakitan & Wiring AIoT:** [BLUEPRINT-PERAKITAN-AIOT.md](./BLUEPRINT-PERAKITAN-AIOT.md)  
 **Prinsip Dokumen:** Ketat berbasis data terverifikasi (*no improvisation*), YAGNI untuk Prototipe V1 + pilot `4` minggu, serta menandai spesifikasi perangkat keras yang belum dikunci di sumber secara eksplisit sebagai `TBD`.
 
 ---
@@ -22,8 +23,8 @@ Kebutuhan arsitektural SIRKULA V1 diturunkan langsung dari bukti pengukuran lapa
 | Cakupan | Ketentuan V1 (`BRD-SIRKULA.md` Bagian 4.2 & `WorkSheet-SirkuLarp.md` Lembar 2 B / 5 A) |
 |---|---|
 | **In-Scope V1 (Perangkat Lunak & Bisnis)** | Hanya `3` kebutuhan prioritas (`BR-01` s.d. `BR-03`) beserta pengukuran pilot `4` minggu: **(1) `BR-01`** pemilahan otomatis `3` kategori bernilai (`Botol PET` / `PET`, `Kaleng Aluminium` / `ALUMINUM`, `Plastik Cup` / `CUP`) dan `1` jalur tolak (`Ditolak` / `UNKNOWN`) ke `4× wadah 20L`; **(2) `BR-02`** wajib scan QR dinamis via *Web App Pengguna*, kredit poin `≤ 10 detik`, riwayat transaksi, dan modul penukaran *reward*; **(3) `BR-03`** pencatatan `100%` ID transaksi unik `SRK-YYYYMMDD-MXX-SEQ`, pengelompokan *batch* per jenis material, monitoring/deteksi anomali, dan pencatatan penyaluran dengan selisih berat `≤ 5%`. |
-| **In-Scope V1 (Perangkat Keras Dibangun)** | `ESP32 DevKit V1 38-Pin`, `NVIDIA Jetson` (sewa Lab Kampus UNS), `Webcam Logitech C270` + `Lampu LED Bar USB 5V` + `2× Stiker Vinyl A3+` kalibrasi ukuran, `Load Cell 5 kg + HX711`, sensor induktif `LJ12A3-4-Z/BX`, `1× Servo DS3218 20kg` (pengarah 4 jalur + diverter PLA 3D-print `105 g`), `1× Servo MG996R` (pintu masuk/pelepas), `Display TFT LCD ILI9341`, `4× Push Button PBS-33B`, `Buzzer Aktif 5V`, serta integrasi penuh ke `Web App` dan `Admin Dashboard`. |
-| **Out-of-Scope V1 (Ditunda / Ditolak)** | 1) Jalur pengembalian fisik kemasan yang ditolak (kemasan berisi cairan atau objek asing tetap diarahkan servo ke wadah ke-4 `Ditolak`).<br>2) Sensor level fisik penuh wadah (diganti penghitung/estimasi lunak kapasitas di Admin & antrean prioritas *batch* `≥ 60%`).<br>3) Skema setor tanpa scan QR atau *anonymous deposit* (pintu masuk `MG996R` tetap terkunci sebelum sesi QR `ACTIVE`).<br>4) Modul akun dan login terpisah bagi `6` petugas kebersihan (penimbangan fisik *batch* dan input `physical_weight_g` berstatus *Admin-Only* per `ADR-0003`). |
+| **In-Scope V1 (Perangkat Keras Dibangun)** | `ESP32 DevKit`, `NVIDIA Jetson` (pinjam Lab Kampus UNS, tipe & adaptor menyesuaikan), `Webcam Logitech C270` (atau setara) + `Lampu LED 5V` ruang inspeksi, `Load Cell single-point 5 kg + HX711` + platform timbang terpisah, sensor induktif `LJ12A3-4-Z/BX` (terpasang di kepala *pusher* untuk deteksi logam jarak dekat), `2× Servo MG995` (`1×` pengarah *rotary chute* di atas `Lazy Susan bearing 30 cm` + corong pusat & saluran U; `1×` *pusher* berlapis karet/foam), flap input pasif gravitasi + *ramp* landai, rangka kayu + papan/plywood, `4× tempat sampah/wadah` susunan *arc*, `Display TFT LCD ILI9341`, `4× Push Button`, `Buzzer Aktif 5V`, serta integrasi penuh ke `Web App` dan `Admin Dashboard`. |
+| **Out-of-Scope V1 (Ditunda / Ditolak)** | 1) Jalur pengembalian fisik kemasan yang ditolak (kemasan berisi cairan atau objek asing tetap diarahkan *rotary chute* & *pusher* ke wadah ke-4 `Ditolak`).<br>2) Sensor level fisik penuh wadah (diganti penghitung/estimasi lunak kapasitas di Admin & antrean prioritas *batch* `≥ 60%`).<br>3) Skema setor tanpa scan QR atau *anonymous deposit* (pintu input memakai *flap* pasif gravitasi tanpa servo pengunci; jika ada kemasan masuk saat `IDLE_QR_READY` sebelum sesi QR `ACTIVE`, mesin hanya memicu peringatan pada layar `ILI9341` & `Buzzer 5V` tanpa pemilahan/kredit poin).<br>4) Modul akun dan login terpisah bagi `6` petugas kebersihan (penimbangan fisik *batch* dan input `physical_weight_g` berstatus *Admin-Only* per `ADR-0003`). |
 
 ### 1.3 Target SLA & Metrik Keberhasilan
 
@@ -55,7 +56,7 @@ Seluruh keputusan fundamental SIRKULA V1 telah dikunci pada `2026-12-06` dalam `
 | ID ADR | Judul & Status | Keputusan Final | Alasan & *Tradeoffs* | Alternatif yang Ditolak |
 |---|---|---|---|---|
 | **ADR-0001** | Gunakan Fullstack Next.js (Vercel) + Supabase sebagai Platform Utama (**Accepted**, `2026-12-06`) | Mengadopsi *Modular Monolith* Next.js App Router di Vercel Hobby (`Rp 0`) + Supabase Cloud Free (`Rp 0`) untuk Auth, PostgreSQL, RLS, dan Realtime. | Mematuhi YAGNI V1, meniadakan provisioning VPS, menghindari OOM VPS 1–2 GB RAM, serta mencapai push poin `< 2 detik` (di bawah SLA `≤ 10 detik`). **Tradeoff/Mitigasi:** wajib memakai `supabase-js` HTTP Data API atau PgBouncer (`port 6543`) agar serverless tidak kehabisan koneksi Postgres, serta endpoint `GET /api/v1/health` untuk mencegah *auto-pause* 7 hari pada Supabase Free. | **Laravel + Go di Cloud VPS Niagahoster `Rp 90.000/bulan`:** ditolak karena overhead administrasi server memperpanjang *critical path* menuju Demo Day dan memakan biaya berulang. |
-| **ADR-0002** | Signed Dynamic QR Token + Supabase Realtime Sinkronisasi Dua Arah (**Accepted**, `2026-12-06`) | QR Dinamis dibuat **secara lokal oleh `NVIDIA Jetson`** sebagai token HMAC ringkas (`M01.<ts36>.<hmac8>`, URL `~38` karakter) di layar `TFT LCD ILI9341` (rotasi `120s`, *single-use*). Scan di *Web App* (`POST /api/v1/sessions/claim`) memicu Realtime push (`< 500 ms`) ke `Jetson` untuk membuka pintu `MG996R`. Sesi *multi-item* ditutup dua arah lewat tombol **"Selesai"** (*Web App* atau `BTN-1`) plus *idle timeout* `120s`. | Menghilangkan *chicken-and-egg* ketergantungan Wi-Fi saat me-render QR di layar kecil `2.4"/2.8"` dan menghilangkan kebutuhan `Jetson` melakukan HTTP polling terus-menerus ke Vercel Serverless. **Tradeoff:** jam sistem `Jetson` harus tersinkronisasi (`NTP`) agar validasi token HMAC (`ts36`) akurat dalam jendela toleransi. | 1) **QR Dinamis di-generate Server:** membutuhkan koneksi stabil saat idle dan polling berat.<br>2) **QR Statis / Setor Tanpa QR:** rentan penyalahgunaan foto QR jarak jauh dan melanggar kebijakan V1 (*no anonymous deposit*). |
+| **ADR-0002** | Signed Dynamic QR Token + Supabase Realtime Sinkronisasi Dua Arah (**Accepted**, `2026-12-06`; *disesuaikan ke flap input pasif*) | QR Dinamis dibuat **secara lokal oleh `NVIDIA Jetson`** sebagai token HMAC ringkas (`M01.<ts36>.<hmac8>`, URL `~38` karakter) di layar `TFT LCD ILI9341` (rotasi `120s`, *single-use*). Scan di *Web App* (`POST /api/v1/sessions/claim`) memicu Realtime push (`< 500 ms`) ke `Jetson` untuk mengaktifkan sesi setor di `ILI9341` & `Buzzer 5V` (kemasan yang diletakkan sebelum sesi `ACTIVE` hanya memicu peringatan layar/buzzer). Sesi *multi-item* ditutup dua arah lewat tombol **"Selesai"** (*Web App* atau `BTN-1`) plus *idle timeout* `120s`. | Menghilangkan *chicken-and-egg* ketergantungan Wi-Fi saat me-render QR di layar kecil `2.4"/2.8"` dan menghilangkan kebutuhan `Jetson` melakukan HTTP polling terus-menerus ke Vercel Serverless. **Tradeoff:** jam sistem `Jetson` harus tersinkronisasi (`NTP`) agar validasi token HMAC (`ts36`) akurat dalam jendela toleransi. | 1) **QR Dinamis di-generate Server:** membutuhkan koneksi stabil saat idle dan polling berat.<br>2) **QR Statis / Setor Tanpa QR:** rentan penyalahgunaan foto QR jarak jauh dan melanggar kebijakan V1 (*no anonymous deposit*). |
 | **ADR-0003** | Tarif Poin & Reward Dinamis + *Admin-Only Batch Physical Weight* (**Accepted**, `2026-12-06`) | Tarif poin (`points_per_unit`), estimasi harga jual mitra (`est_market_price_per_kg`), status aktif aturan di `material_point_rules`, serta katalog `rewards` dikelola dinamis dari *Admin Dashboard*. Setiap transaksi menyimpan *snapshot* poin pada `transactions.points_awarded` dan `point_ledger.delta_points`. Input `physical_weight_g` saat pengosongan wadah `20L` (cek deviasi `≤ 5%`) hanya dilakukan oleh role `ADMIN`. | Perubahan tarif poin maupun harga mitra di masa depan tidak merusak integritas audit poin historis. Hanya membutuhkan 2 role (`USER` & `ADMIN`), menjaga kesederhanaan V1 tanpa modul login terpisah untuk `6` petugas kebersihan. **Tradeoff:** petugas lapangan harus melaporkan hasil timbang fisik kepada Admin untuk diinput ke sistem. | 1) ***Hardcode* tarif poin di kode/edge:** tidak fleksibel terhadap fluktuasi harga pengepul.<br>2) **Role & aplikasi login khusus Petugas Kebersihan:** melanggar batas ruang lingkup YAGNI V1. |
 | **ADR-0004** | Konsolidasi Seluruh Repo (`Roid-obi/Sirkula` & `duitin-sampah-hackathon`) ke 1 Project Next.js App Router (**Accepted**, `2026-12-06`) | Menyatukan Landing (`/`), User PWA (`/login`, `/register`, `/app/*`), Admin Dashboard (`/admin/*`), Backend API (`/api/v1/*`), dan `supabase/` ke **1 project tunggal Next.js App Router** via *Route Groups* `(landing)`, `(user)`, `(admin)`. **`amrudzr/duitin-sampah-hackathon` berstatus *Superseded (Design Reference)*** karena `Roid-obi/Sirkula/apps/admin` telah mem-porting 100% UI dan CSS-nya (`tokens.css`, `base.css`, `map.css`, `components.css`) ke React + Tailwind. | **Pros:** 1 repo, 1 Vercel project, 1 origin (Zero CORS, `@supabase/ssr` *HttpOnly* cookie auth, shared `src/types` + `Zod` tanpa Turborepo build step). **Cons/Tradeoffs:** biaya migrasi awal (`react-router-dom` → `next/navigation`), wajib `next/dynamic(..., { ssr: false })` untuk Leaflet & Chart.js, isolasi CSS antar *Route Group*, serta *shared blast radius* saat build. | **Option 2 (Pertahankan 3 Vite SPA `Roid-obi/Sirkula` + tambah `apps/api`):** 4 deployment Vercel, konfigurasi CORS per endpoint, dan auth lintas subdomain.<br>**Option 3 (Porting langsung HTML statis `duitin-sampah-hackathon`):** mengulang pekerjaan React + Tailwind yang sudah selesai di `apps/admin`. |
 
@@ -92,7 +93,7 @@ flowchart TB
     actorAdmin["Admin / Operator - Browser Desktop"]
 
     subgraph edge["Lapisan Edge AIoT - Mesin SIRKULA"]
-        esp["Kontainer Firmware: ESP32 DevKit V1 - HX711, LJ12A3, Servo DS3218 dan MG996R, TFT ILI9341, 4x PBS-33B, Buzzer 5V"]
+        esp["Kontainer Firmware: ESP32 DevKit - HX711, LJ12A3 di Pusher, 2x Servo MG995 Rotary Chute dan Pusher, TFT ILI9341, 4x Push Button, Buzzer 5V"]
         jetson["Kontainer Edge Compute: NVIDIA Jetson - AI Vision C270, Signed QR HMAC, Antrean SQLite Lokal, Realtime Client"]
         esp <-->|"Serial UART / USB JSON"| jetson
     end
@@ -128,25 +129,25 @@ flowchart TB
 ```
 
 ### 3.3 Protokol Komunikasi Edge–Cloud (`ESP32 <-> NVIDIA Jetson <-> Backend`)
-1. **Lapisan Aktuator & Sensor (`ESP32 DevKit V1` ↔ `NVIDIA Jetson` via `Serial UART / USB JSON`):**
-   - `ESP32` bertindak sebagai *real-time hardware controller* yang membaca `Load Cell 5 kg + HX711` (berat gram untuk validasi sisa cairan/kontaminasi), membaca `Inductive Proximity Sensor LJ12A3-4-Z/BX` (deteksi logam kaleng), menggerakkan `MG996R` (pintu masuk/pelepas), menggerakkan `DS3218` (pengarah 4 sudut wadah `20L`), membunyikan `Buzzer Aktif 5V`, memantau `4× Push Button PBS-33B`, serta me-render QR dan status layar ke `TFT LCD ILI9341`.
-   - `NVIDIA Jetson` bertindak sebagai otak *Edge AI* dan gerbang jaringan: membaca frame `Webcam Logitech C270` di dalam ruang deteksi tertutup (`PVC Foam Board 5 mm` + `LED Bar 5V` + `Stiker Vinyl A3+` non-reflektif), melakukan inferensi klasifikasi (`PET`, `ALUMINUM`, `CUP`, `UNKNOWN`), menggabungkan hasil visual + sensor berat + sensor logam untuk keputusan 4 jalur dalam `≤ 8 detik`, menghasilkan token QR HMAC secara lokal, menyimpan transaksi ke **SQLite lokal** sebelum dikirim ke cloud, dan berkomunikasi ke Supabase/Vercel.
-   - Kontrak pesan `Serial UART / USB JSON` menggunakan bingkai JSON baris-per-baris (*newline-delimited JSON*) untuk perintah aktuator (`OPEN_GATE`, `CLOSE_GATE`, `SORT_BIN:{PET|ALUMINUM|CUP|REJECT}`, `DISPLAY_STATE`, `RESET_GATE`) dan event sensor (`ITEM_WEIGHT`, `METAL_FLAG`, `BTN_EVENT`).
+1. **Lapisan Aktuator & Sensor (`ESP32 DevKit` ↔ `NVIDIA Jetson` via `Serial UART / USB JSON`):**
+   - `ESP32` bertindak sebagai *real-time hardware controller* yang membaca `Load Cell 5 kg + HX711` pada platform timbang terpisah (menunggu berat stabil untuk validasi sisa cairan/kontaminasi dan mendeteksi objek masuk), menggerakkan `Servo MG995 Pusher` (langkah *probe* pendek setelah berat stabil agar sensor induktif `LJ12A3-4-Z/BX` yang terpasang di kepala *pusher* dapat membaca keberadaan logam, serta dorongan penuh setelah *rotary chute* terposisi), menggerakkan `Servo MG995 Rotary Chute` di atas `Lazy Susan bearing 30 cm` menuju 1 dari 4 wadah susunan *arc*, membunyikan `Buzzer Aktif 5V`, memantau `4× Push Button`, serta me-render QR dan status layar ke `TFT LCD ILI9341`.
+   - `NVIDIA Jetson` bertindak sebagai otak *Edge AI* dan gerbang jaringan: membaca frame `Webcam Logitech C270` di dalam ruang deteksi tertutup (`rangka kayu + panel plywood` + `Lampu LED 5V`), melakukan inferensi klasifikasi (`PET`, `ALUMINUM`, `CUP`, `UNKNOWN`), menggabungkan hasil visual + sensor berat (`HX711`) + hasil *probe* sensor logam (`LJ12A3-4-Z/BX`) untuk keputusan 4 jalur dalam `≤ 8 detik`, menghasilkan token QR HMAC secara lokal, menyimpan transaksi ke **SQLite lokal** sebelum dikirim ke cloud, dan berkomunikasi ke Supabase/Vercel.
+   - Kontrak pesan `Serial UART / USB JSON` menggunakan bingkai JSON baris-per-baris (*newline-delimited JSON*) untuk perintah aktuator/UI (`PROBE_METAL`, `SORT_BIN:{PET|ALUMINUM|CUP|REJECT}`, `DISPLAY_STATE`, `BUZZER_ALERT`, `RESET_ACTUATORS`) dan event sensor (`IDLE_OBJECT_DETECTED`, `ITEM_WEIGHT`, `METAL_FLAG`, `SORT_DONE`, `BTN_EVENT`). Pada perintah `SORT_BIN`, firmware `ESP32` **memposisikan `MG995` *rotary chute* terlebih dahulu**, baru kemudian menggerakkan **`MG995` *pusher*** mendorong penuh kemasan ke corong pusat dan kembali ke posisi *home*.
 2. **Lapisan Edge–Cloud (`NVIDIA Jetson` ↔ `Next.js API` & `Supabase Realtime`):**
    - *Upstream transaksi & telemetri:* Menggunakan `HTTPS POST` ke `/api/v1/machines/transactions` dan `/api/v1/machines/heartbeat` dengan otentikasi header `X-Machine-Code` + `X-Machine-Key` dan proteksi `Idempotency-Key`.
    - *Downstream aktivasi & sinkronisasi sesi:* Menggunakan koneksi `WSS` **Supabase Realtime** pada tabel `deposit_sessions` (latensi target `< 500 ms`), ditambah *Broadcast* 5-tahap ke channel `session:{session_id}`. Apabila WebSocket terputus, `Jetson` otomatis beralih sementara ke *fallback polling* `GET /api/v1/machines/active-session`.
 
-### 3.4 Spesifikasi Perangkat Keras Terkunci (`WorkSheet Lembar 5 C` vs `Checklist`)
+### 3.4 Spesifikasi Perangkat Keras Final (`Checklist_Bahan_SIRKULA_V1 (1).xlsx`)
 
-| Sub-Sistem | Komponen Terkunci (`WorkSheet Lembar 5 C`) | Peran Sistem & Spesifikasi Kunci | Status / Catatan `TBD` |
+| Sub-Sistem | Komponen Final (`Checklist Bahan` & `Panduan Singkat`) | Peran Sistem & Spesifikasi Kunci | Status / Catatan `TBD` |
 |---|---|---|---|
-| **Kontroler Lokal** | `1× ESP32 DevKit V1 38-Pin USB Type-C` + `1× ESP32 Expansion Shield 38-Pin` | Akuisisi sensor HX711/LJ12A3, kontrol PWM servo, driver SPI TFT, pembacaan `4× PBS-33B`. Simulasi awal Wokwi: `446873455534316545`. | **Pemetaan pin GPIO spesifik: `TBD`** (ditentukan saat perakitan fisik pada expansion shield). |
-| **Edge AI Compute** | `1× Sewa NVIDIA Jetson (Lab Kampus UNS)` | Menjalankan model Computer Vision `C270`, token HMAC QR, antrean SQLite lokal, klien HTTPS & WSS Realtime. | **Model pasti Jetson (Nano/Orin/Xavier) & adaptor daya spesifik: `TBD`** (menyesuaikan unit pinjaman Lab UNS per `Checklist` baris 26 & 35). |
-| **Display & Tombol** | `1× Display TFT LCD 2.4" / 2.8" SPI ILI9341 240x320` + `4× Push Button PBS-33B 12mm` + `1× Buzzer Aktif 5V` | Antarmuka pengguna di bodi mesin (tampilan 5 state layar QR hingga ringkasan sesi, 4 tombol aksi fisik, notifikasi audio). | Terkunci di kontrak state machine Bagian 4.2. |
-| **Visi & Ruang Deteksi** | `1× Webcam Logitech C270 HD 720p 30fps`, `1× LED Bar USB 5V 30cm (6000-6500K)`, `PVC Foam Board 5mm`, `2× Akrilik Marga Cipta 3mm A3`, `Laser Cutting 30 mnt`, `2× Engsel Akrilik`, `2× Stiker Vinyl Matte/Doff A3+` | Ruang inspeksi tertutup bercahaya stabil dengan *background* non-reflektif untuk kalibrasi ukuran objek oleh model CV. | Terkunci di RAB. |
-| **Sensor Validasi** | `1× Load Cell single-point 5 kg + HX711` + `1× Inductive Proximity Sensor NPN NO 4mm LJ12A3-4-Z/BX` | Validasi kekosongan isi/sisa cairan via rentang berat (`min_weight_g`..`max_weight_g`) dan konfirmasi material logam kaleng. | **Rangkaian pembagi tegangan / optocoupler output NPN `LJ12A3` ke GPIO `3.3V` ESP32: wajib diverifikasi saat rakit.** |
-| **Aktuator & Wadah** | `1× Digital Servo DS3218 20kg Waterproof Metal Gear` + `1× Servo MG996R 180 deg Full Metal Gear` + `Printer 3D PLA 105g` + `4× Tempat Sampah 20L (Lion Star C-31 / Shinpo 20L)` | `MG996R` sebagai pintu masuk/pelepas; `DS3218` memutar diverter 3D-print ke 4 wadah `20L` (`PET`, `ALUMINUM`, `CUP`, `Ditolak`). | Lihat Bagian 8.4 terkait konflik mekanik `Checklist` vs `WorkSheet`. |
-| **Rangka & Daya** | `Besi Siku Lubang 36x36mm (3m) + plat siku L`, `20 set Baut/Mur M3/M4 SS304`, `Switching PSU 12V 5A 60W`, `2× Buck Converter XL4015 5A 75W + Heatsink`, `Kabel & Konektor (Dupont, JST XH 2.54mm, Terminal Block, AWG 22)` | Struktur mekanik tanpa las serta distribusi daya 12V ke rel servo melalui 2 unit *step-down converter*. | **Adaptor Jetson, sakelar, sekring, dan `PCB FR4` tidak tercantum di RAB Lembar 5 C** (lihat mitigasi Bagian 8.4). |
+| **Kontroler Lokal** | `1× ESP32 DevKit` | Akuisisi sensor `HX711`/`LJ12A3`, kontrol PWM `2× MG995`, driver SPI `ILI9341`, pembacaan `4× Push Button`, `Buzzer 5V`. Simulasi awal Wokwi: `446873455534316545`. | **Pemetaan pin GPIO spesifik & penggunaan *expansion shield*: `TBD`** (menyesuaikan stok lab & tata letak elektronik). |
+| **Edge AI Compute** | `1× NVIDIA Jetson` (pinjam Lab Kampus UNS) | Menjalankan model Computer Vision `C270`, token HMAC QR, antrean SQLite lokal, klien HTTPS & WSS Realtime. | **Model pasti Jetson (Nano/Orin/Xavier) & adaptor daya spesifik: `TBD`** (menyesuaikan unit pinjaman Lab UNS). |
+| **Display & Tombol** | `1× TFT LCD ILI9341` + `4× Push Button` *(opsional)* + `1× Buzzer Aktif 5V` | Antarmuka pengguna di bodi mesin (5 state layar QR hingga ringkasan sesi, peringatan objek masuk saat idle, tombol aksi fisik, notifikasi audio). | Terkunci di kontrak state machine Bagian 4.2; pemakaian tombol fisik menyesuaikan antarmuka final. |
+| **Visi & Ruang Deteksi** | `1× Webcam Logitech C270` (atau setara) + `1× Lampu LED 5V` | Ruang inspeksi tertutup berpencahayaan stabil `5V` di dalam panel/penutup `plywood` untuk klasifikasi visual kemasan. | Kalibrasi jarak & sudut kamera dilakukan saat uji ruang inspeksi. |
+| **Sensor Validasi & Timbangan** | `1× Load Cell single-point 5 kg` + `1× Modul HX711` + platform timbang & dudukan + `1× Sensor induktif LJ12A3-4-Z/BX` *(di kepala pusher)* | Platform timbang terpisah dari rangka untuk cek berat stabil & sisa cairan (`min_weight_g`..`max_weight_g`); `LJ12A3-4-Z/BX` dipasang di kepala *pusher* untuk konfirmasi logam kaleng via langkah *probe* jarak dekat (`~4 mm`). | **Rangkaian pembagi tegangan / optocoupler output NPN `LJ12A3` ke GPIO `3.3V` ESP32 wajib diverifikasi saat rakit.** |
+| **Input, Aktuator, & Wadah** | `Flap/pintu input pasif + engsel` & `ramp landai`; **Rotary:** `Lazy Susan bearing 30 cm`, `1× Servo MG995` + metal horn + plat tetap/putar + adaptor horn + corong penerima pusat + saluran U (*chute*); **Pusher:** `1× Servo MG995` + metal horn + lengan & kepala pendorong berlapis karet/foam + bracket; `4× Tempat sampah/penampung` susunan *arc* | Input gravitasi tanpa servo; *rotary chute* (`MG995`) memposisikan saluran U ke 1 dari 4 wadah susunan *arc* **terlebih dahulu**, lalu *pusher* (`MG995`) mendorong penuh kemasan setelah pembacaan berat selesai tanpa mendorong platform timbang. | **Sudut PWM per wadah, panjang lengan *pusher*, dan radius wadah: `TBD`** (diukur & diuji bersama kemasan aktual). |
+| **Rangka & Daya** | `Kayu rangka utama` + `papan/plywood` + `sekrup/paku/siku` + `kaki penyangga`; `1× Power supply 12V`, `2× Buck converter` (1 jalur per servo), `1× Catu daya Jetson` sesuai tipe, `1 set Kabel, konektor, terminal, sakelar, dan sekring` | Struktur rangka kayu stabil dengan akses servis; distribusi daya 12V memisahkan jalur daya masing-masing servo `MG995` dari rel logika `ESP32`. | **Kapasitas arus PSU 12V & tipe *buck converter* (`XL4015` atau setara) wajib dihitung dari arus puncak `2× MG995`** (lihat Bagian 8.4). |
 
 ---
 
@@ -162,9 +163,13 @@ sequenceDiagram
     participant DB as Supabase PostgreSQL
     participant RT as Supabase Realtime
     participant J as NVIDIA Jetson
-    participant E as ESP32 dan Servo
+    participant E as ESP32, Sensor, dan 2x MG995
 
     Note over J,E: 1. IDLE_QR_READY - Jetson buat token HMAC M01.ts36.hmac8 dan tampil di ILI9341
+    opt Jika objek masuk saat IDLE (sebelum scan QR)
+        U->>E: Kemasan melewati flap pasif ke platform timbang
+        E->>E: Deteksi beban HX711 -> tampil peringatan di ILI9341 + bunyikan Buzzer 5V (tanpa sortir)
+    end
     U->>API: 2. Scan QR -> POST /api/v1/sessions/claim
     API->>DB: 3. Verifikasi HMAC, cek nonce, lock mesin ACTIVE
     API-->>U: 4. 201 Created beserta session_id
@@ -172,21 +177,31 @@ sequenceDiagram
 
     DB->>RT: 5. WAL trigger deposit_sessions status ACTIVE
     RT-->>J: 6. Push SESSION_ACTIVE kurang dari 500ms
-    J->>E: 7. Perintah buka pintu MG996R dan layar SESSION_ACTIVE
+    J->>E: 7. Aktifkan mode setor SESSION_ACTIVE di ILI9341 + bunyi Buzzer konfirmasi
 
     loop Multi-item setor selama sesi ACTIVE
-        U->>E: 8. Masukkan kemasan ke ruang inspeksi
-        E->>J: 9. Data berat HX711 dan flag logam LJ12A3
+        U->>E: 8. Masukkan kemasan lewat flap pasif & ramp ke platform timbang
+        E-->>J: Broadcast trigger objek masuk -> OBJECT_DETECTED
         J-->>RT: Broadcast OBJECT_DETECTED ke channel session:session_id
         RT-->>U: Tampil tahap 1 di SessionPage
 
-        J-->>RT: Broadcast AI_INSPECTING
-        J->>J: 10. Inferensi AI Vision C270 dan kalibrasi A3+
-        J-->>RT: Broadcast WEIGHT_MEASURING dan VALIDATING
-        J->>J: 11. Cek aturan material_point_rules dan batas siklus <= 8 detik
+        J-->>RT: Broadcast AI_INSPECTING dan WEIGHT_MEASURING
+        par Inspeksi visual & pembacaan berat stabil
+            J->>J: 9a. Inferensi AI Vision Webcam C270
+        and
+            E->>E: 9b. Tunggu berat HX711 stabil lalu kirim ITEM_WEIGHT
+            E-->>J: ITEM_WEIGHT (gram)
+        end
+
+        J-->>RT: Broadcast VALIDATING
+        J->>E: 10. Perintah PROBE_METAL (setelah berat HX711 selesai)
+        E->>E: Gerakkan MG995 Pusher pendek (<= 4mm) untuk baca LJ12A3-4-Z/BX di kepala pusher
+        E-->>J: METAL_FLAG (true/false)
+        J->>J: 11. Gabung visual + berat + logam + material_point_rules (<= 8 detik)
 
         J-->>RT: Broadcast SORTING_ACTUATING
-        J->>E: 12. Gerakkan DS3218 ke 1 dari 4 wadah 20L + bunyikan Buzzer
+        J->>E: 12. SORT_BIN - Putar MG995 Rotary Chute ke wadah target dulu, lalu MG995 Pusher dorong penuh ke corong + Buzzer
+        E-->>J: SORT_DONE (kedua servo kembali ke posisi aman/home)
         J->>J: 13. Simpan transaksi ke SQLite lokal dengan Idempotency-Key
         J->>API: 14. POST /api/v1/machines/transactions
         API->>DB: 15. Panggil RPC atomik record_machine_deposit
@@ -198,10 +213,10 @@ sequenceDiagram
         U->>API: 18a. POST /api/v1/sessions/id/complete
         API->>DB: Update status COMPLETED dengan closed_reason USER_BUTTON
         DB->>RT: WAL trigger COMPLETED
-        RT-->>J: Push SESSION_COMPLETED -> tutup MG996R, tampil SUMMARY 3 detik, rotasi QR baru
+        RT-->>J: Push SESSION_COMPLETED -> tampil SUMMARY 3 detik di ILI9341, rotasi QR baru
     else Jalur B - User tekan BTN-1 di Mesin atau Idle Timeout 120s
         E->>J: 18b. Event BTN-1 atau timer idle 120s habis
-        J->>E: Tutup pintu MG996R dan tampil SUMMARY 3 detik di ILI9341
+        J->>E: Tampil SUMMARY 3 detik di ILI9341 + reset aktuator ke home
         J->>API: POST /api/v1/machines/sessions/id/complete dengan closed_reason MACHINE_BUTTON atau IDLE_TIMEOUT
         API->>DB: Update status COMPLETED
         DB->>RT: WAL trigger COMPLETED
@@ -209,39 +224,39 @@ sequenceDiagram
     end
 ```
 
-### 4.2 State Machine `TFT LCD ILI9341` & Pemetaan `4× Push Button PBS-33B`
+### 4.2 State Machine `TFT LCD ILI9341` & Pemetaan `4× Push Button`
 Layar `TFT LCD ILI9341` (`240×320`) dikendalikan oleh *state machine* 5 tampilan utama berikut agar sinkron penuh dengan status sesi di *Web App* dan *Backend*:
 
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE_QR_READY : Boot sistem / Sesi berakhir
 
-    IDLE_QR_READY --> IDLE_QR_READY : Rotasi QR dinamis 120s atau tekan BTN-2 Refresh QR
-    IDLE_QR_READY --> SESSION_ACTIVE : User scan QR -> Realtime Push ACTIVE -> Buka MG996R
+    IDLE_QR_READY --> IDLE_QR_READY : Rotasi QR dinamis 120s / tekan BTN-2 Refresh QR / objek masuk saat idle -> Peringatan Layar + Buzzer
+    IDLE_QR_READY --> SESSION_ACTIVE : User scan QR -> Realtime Push ACTIVE -> Buzzer & Layar Siap
 
-    SESSION_ACTIVE --> INSPECTING : Kemasan masuk ruang inspeksi
-    INSPECTING --> RESULT : Jetson + ESP32 selesai <= 8s dan POST transaksi
+    SESSION_ACTIVE --> INSPECTING : Kemasan masuk lewat flap pasif ke platform timbang
+    INSPECTING --> RESULT : HX711 stabil -> probe LJ12A3 di Pusher + C270 -> Rotary Chute posisi dulu -> Pusher dorong penuh <= 8s
     RESULT --> SESSION_ACTIVE : Tampil hasil poin/tolak dan lanjut multi-item
 
     SESSION_ACTIVE --> SUMMARY : Klik Selesai Web App / tekan BTN-1 / Idle 120s
-    SUMMARY --> IDLE_QR_READY : Tampil ringkasan 3 detik -> tutup MG996R dan QR baru
+    SUMMARY --> IDLE_QR_READY : Tampil ringkasan 3 detik -> aktuator home & QR baru
 ```
 
 **Spesifikasi 5 State Tampilan `TFT LCD ILI9341`:**
-1. **`IDLE_QR_READY`:** Menampilkan kode QR dinamis berukuran besar (`M01.<ts36>.<hmac8>`, URL `~38` karakter agar cepat dipindai kamera ponsel) beserta instruksi *"Scan QR di Web App SIRKULA untuk membuka pintu"*. Berotasi otomatis setiap `120 detik` dan bersifat *single-use*.
-2. **`SESSION_ACTIVE`:** Menampilkan nama pengguna, jumlah item yang sudah disetor, dan akumulasi poin sesi berjalan, disertai pesan *"Pintu terbuka. Setor kemasan atau tekan Selesai"*.
-3. **`INSPECTING`:** Menampilkan indikator proses *"Memeriksa kemasan..."* selama siklus sensor & AI Vision berlangsung (`≤ 8 detik`).
+1. **`IDLE_QR_READY`:** Menampilkan kode QR dinamis berukuran besar (`M01.<ts36>.<hmac8>`, URL `~38` karakter agar cepat dipindai kamera ponsel) beserta instruksi *"Scan QR di Web App SIRKULA sebelum memasukkan kemasan"*. Berotasi otomatis setiap `120 detik` dan bersifat *single-use*. Jika `HX711` mendeteksi kemasan masuk sebelum QR dipindai, layar memunculkan overlay peringatan *"Scan QR terlebih dahulu!"* disertai bunyi `Buzzer Aktif 5V` tanpa menggerakkan servo pemilah.
+2. **`SESSION_ACTIVE`:** Menampilkan nama pengguna, jumlah item yang sudah disetor, dan akumulasi poin sesi berjalan, disertai pesan *"Sesi aktif. Masukkan kemasan lewat flap input atau tekan Selesai"*.
+3. **`INSPECTING`:** Menampilkan indikator proses *"Memeriksa kemasan..."* selama pembacaan `HX711`, *probe* `LJ12A3-4-Z/BX` di *pusher*, AI Vision `C270`, serta pemilahan oleh `MG995 Rotary Chute` + `MG995 Pusher` berlangsung (`≤ 8 detik`).
 4. **`RESULT`:** Menampilkan keputusan per kemasan secara instan, misalnya *"Diterima: Botol PET (+X poin)"* atau *"Ditolak: Masih berisi cairan / objek asing"*, sebelum kembali ke `SESSION_ACTIVE` untuk kemasan berikutnya.
-5. **`SUMMARY`:** Menampilkan *"Sesi Selesai! Total +Y poin. Terima kasih"* selama `3 detik` saat pintu `MG996R` ditutup, lalu mesin otomatis kembali ke `IDLE_QR_READY` dengan token QR baru.
+5. **`SUMMARY`:** Menampilkan *"Sesi Selesai! Total +Y poin. Terima kasih"* selama `3 detik`, memastikan kedua servo berada di posisi *home*/netral, lalu mesin otomatis kembali ke `IDLE_QR_READY` dengan token QR baru.
 
-**Pemetaan Fungsi `4× Push Button Momentary 12mm PBS-33B`:**
+**Pemetaan Fungsi `4× Push Button` *(opsional sesuai antarmuka fisik)*:**
 
 | Tombol | Warna / Label | Mode Berlaku | Aksi Perangkat Keras & Panggilan Sistem |
 |---|---|---|---|
-| **`BTN-1`** | Hijau / **Selesai** | `SESSION_ACTIVE` | Mengakhiri sesi aktif saat ini, menutup pintu `MG996R`, menampilkan `SUMMARY` (`3 detik`), dan mengirim `POST /api/v1/machines/sessions/[id]/complete` dengan `closed_reason = 'MACHINE_BUTTON'`. |
+| **`BTN-1`** | Hijau / **Selesai** | `SESSION_ACTIVE` | Mengakhiri sesi aktif saat ini, menampilkan `SUMMARY` (`3 detik`), memastikan aktuator di posisi *home*, dan mengirim `POST /api/v1/machines/sessions/[id]/complete` dengan `closed_reason = 'MACHINE_BUTTON'`. |
 | **`BTN-2`** | Biru / **Refresh QR** | `IDLE_QR_READY` | Memaksa rotasi token QR dinamis baru secara instan apabila kode QR di layar gagal terbaca atau pengguna meminta kode baru. |
-| **`BTN-3`** | Kuning / **Kalibrasi Lab** | `IDLE_QR_READY` (tahan `3 detik`) | Mengaktifkan mode diagnostik/kalibrasi uji TKT: menampilkan pembacaan mentah gram `Load Cell HX711` dan status digital `LJ12A3-4-Z/BX` pada layar tanpa mencatat transaksi atau mengkredit poin. |
-| **`BTN-4`** | Merah / **Reset Gate** | Semua mode (darurat) | Melakukan *emergency reset* posisi servo `MG996R` (pintu masuk) dan `DS3218` (pengarah 4 jalur) kembali ke posisi netral apabila terjadi kemacetan mekanik ringan. |
+| **`BTN-3`** | Kuning / **Kalibrasi Lab** | `IDLE_QR_READY` (tahan `3 detik`) | Mengaktifkan mode diagnostik/kalibrasi uji TKT: menampilkan pembacaan mentah gram `Load Cell HX711` dan status digital `LJ12A3-4-Z/BX` (saat *probe* *pusher*) pada layar tanpa mencatat transaksi atau mengkredit poin. |
+| **`BTN-4`** | Merah / **Reset Aktuator** | Semua mode (darurat) | Melakukan *emergency reset* posisi `MG995 Pusher` kembali ke posisi *home* dan `MG995 Rotary Chute` kembali ke posisi netral apabila terjadi kemacetan mekanik ringan. |
 
 ### 4.3 Ketahanan Edge Offline: SQLite Buffering, `Idempotency-Key`, & Fallback Polling
 Untuk memastikan target `100%` transaksi tercatat meski koneksi Wi-Fi kampus mengalami *drop* sesaat di jam sibuk `11.30–13.00`:
@@ -633,7 +648,7 @@ Otentikasi: Supabase Auth cookie (Role `USER`); `GET /api/v1/machines` dan `GET 
 | `GET /api/v1/machines/[id]` | Detail 1 unit mesin sebelum/saat scan QR (`ScanPage`, `SessionPage`). | Mengembalikan detail status, aturan material aktif, dan kapasitas 4 wadah `20L`. |
 | `POST /api/v1/sessions/claim` | Scan QR Dinamis (`M01.<ts36>.<hmac8>`) atau input kode manual (`ScanPage`). | Memverifikasi HMAC secret mesin, batas kadaluarsa token, dan `qr_nonce` *single-use*; mengunci mesin (`ACTIVE`). Mengembalikan `201 Created { session }`. |
 | `GET /api/v1/sessions/[id]` | Detail sesi berjalan & daftar item masuk (`SessionPage` & *fallback polling*). | Mengembalikan status sesi (`ACTIVE` / `COMPLETED`), daftar transaksi sesi, dan total poin sesi. |
-| `POST /api/v1/sessions/[id]/complete` | Tombol **"Selesai"** dari *Web App* (`SessionPage`). | Menutup sesi dengan `closed_reason = 'USER_BUTTON'`; WAL `deposit_sessions` memicu Realtime ke `Jetson` untuk menutup pintu `MG996R`. |
+| `POST /api/v1/sessions/[id]/complete` | Tombol **"Selesai"** dari *Web App* (`SessionPage`). | Menutup sesi dengan `closed_reason = 'USER_BUTTON'`; WAL `deposit_sessions` memicu Realtime ke `Jetson` untuk menampilkan `SUMMARY` (`3 detik`) di `ILI9341` dan merotasi QR baru. |
 | `GET /api/v1/rewards` | Daftar katalog hadiah aktif (`RewardPage`). | Mengembalikan `id`, `title`, `description`, `category`, `pointsCost`, `stock`, `isActive`. |
 | `POST /api/v1/redemptions` | Penukaran poin atomik (`RewardPage`). | Body: `{ rewardId }`. Memanggil RPC `redeem_reward`; mengembalikan `201 Created { voucherCode, pointsSpent, remainingBalance }`. |
 
@@ -683,11 +698,11 @@ Otentikasi: Supabase Auth *HttpOnly* cookie dengan verifikasi **Role `ADMIN`** (
 
 **Kontrak Supabase Realtime Broadcast (`session:{session_id}`):**
 - Untuk menjaga siklus mesin `≤ 8 detik` tanpa membebani Vercel Serverless dengan 5 kali HTTP request per kemasan, `NVIDIA Jetson` mengirim event *Broadcast* ringan langsung ke channel **`session:{session_id}`** sementara status idle sebelum kemasan masuk diwakili oleh `WAITING_INSERT`:
-  1. `OBJECT_DETECTED` — Objek terdeteksi masuk ke ruang inspeksi tertutup.
+  1. `OBJECT_DETECTED` — Objek terdeteksi masuk melewati *flap* pasif & *ramp* landai ke platform timbang ruang inspeksi.
   2. `AI_INSPECTING` — `Webcam C270` + model CV di `Jetson` mengklasifikasikan objek (`PET` / `ALUMINUM` / `CUP` / `UNKNOWN`).
-  3. `WEIGHT_MEASURING` — `Load Cell 5 kg + HX711` mengukur berat aktual untuk mendeteksi sisa cairan atau objek berlebih.
-  4. `VALIDATING` — Penggabungan validasi multi-modal (termasuk status induktif `LJ12A3-4-Z/BX` untuk kaleng dan aturan `material_point_rules`).
-  5. `SORTING_ACTUATING` — `DS3218` mengarahkan kemasan ke salah satu dari 4 wadah `20L`, dilanjutkan `POST /api/v1/machines/transactions` untuk hasil final yang permanen.
+  3. `WEIGHT_MEASURING` — `Load Cell 5 kg + HX711` pada platform timbang terpisah mengukur berat stabil untuk mendeteksi sisa cairan atau objek berlebih.
+  4. `VALIDATING` — Setelah berat stabil, `MG995` *pusher* melakukan gerak pendek (*probe*) agar `LJ12A3-4-Z/BX` di kepala *pusher* membaca status logam, lalu `Jetson` menggabungkan hasil visual + berat + logam + `material_point_rules`.
+  5. `SORTING_ACTUATING` — `MG995` *rotary chute* (`Lazy Susan 30 cm`) memposisikan saluran U ke 1 dari 4 wadah terlebih dahulu, lalu `MG995` *pusher* mendorong penuh kemasan ke corong pusat, dilanjutkan `POST /api/v1/machines/transactions` untuk hasil final yang permanen.
 
 ---
 
@@ -706,16 +721,16 @@ Proyek Supabase Cloud Free Tier otomatis dihentikan (*paused*) apabila tidak men
 - **Fallback Konektivitas Dua Arah:** Ketersediaan `GET /api/v1/machines/active-session` dan `GET /api/v1/users/me/summary` menjamin alur sesi tetap selesai dan poin tetap terlihat `≤ 10 detik` bila WebSocket Realtime sempat terblokir firewall/Wi-Fi.
 - **Observabilitas Operasional:** Telemetri `heartbeat` mencatat `temp_c`, `wifi_rssi`, `cv_model`, dan `uptime_pct` yang dapat dipantau di `/admin/mesin`, sedangkan seluruh kegagalan sensor, siklus melebihi `8 detik`, dan deviasi *batch* `> 5%` otomatis terekam di tabel `anomaly_events` (`/admin/anomali`).
 
-### 8.4 Risiko Perangkat Keras, Daya, & Antarmuka (`BRD` Bagian 8.1 & `Checklist Bahan`)
-Berdasarkan audit langsung terhadap `BRD-SIRKULA.md` Bagian 8.1 dan `Checklist_Bahan_SIRKULA_V1.xlsx - Checklist Bahan.csv`, terdapat risiko fisik terbuka yang berdampak langsung pada kestabilan sistem, pembacaan telemetri, dan kelangsungan suplai daya `ESP32`/`Jetson`:
+### 8.4 Risiko Perangkat Keras, Daya, & Antarmuka (`BRD` Bagian 8.1 & `Checklist_Bahan_SIRKULA_V1 (1).xlsx`)
+Berdasarkan audit terhadap `BRD-SIRKULA.md` Bagian 8.1 dan daftar bahan final pada `Checklist_Bahan_SIRKULA_V1 (1).xlsx` (sheet `Checklist Bahan` & `Panduan Singkat`), terdapat risiko fisik yang wajib dimitigasi sebelum perakitan dan uji TKT 4:
 
 | Risiko Teridentifikasi | Sumber Fakta | Dampak ke Sistem & Telemetri | Mitigasi Wajib Sebelum Uji TKT 4 |
 |---|---|---|---|
-| **Kecukupan PSU `12V 5A (60W)`** | `Checklist` baris 33 (`WorkSheet` RAB mengunci 1 unit `12V 5A`) | Lonjakan arus bersamaan saat `DS3218` (`20kg`) dan `MG996R` bergerak/tertahan (*stall*) dapat menyebabkan *brownout* pada `ESP32`, memutus serial UART, dan merusak pembacaan `HX711`. | Hitung total arus puncak sebelum perakitan; pisahkan rel daya servo dari rel logika `ESP32` dan siapkan kapasitor penyangga/PSU dengan margin arus memadai. |
-| **Rating Arus & Pendinginan `2× XL4015`** | `Checklist` baris 34 | Penurunan tegangan berlebih atau *thermal throttling* pada *buck converter* saat beban servo beruntun dalam siklus `≤ 8 detik`. | Pastikan `1` unit `XL4015` mendedikasikan 1 jalur per servo (`DS3218` dan `MG996R` terpisah) dengan *heatsink* terpasang dan aliran udara memadai. |
-| **Item Daya/Proteksi di Luar RAB `Rp 4.500.000`** | `BRD` 8.1 baris 132; `Checklist` baris 35–36; `WorkSheet` Lembar 2 E#5 vs Lembar 5 C#17 | Adaptor daya khusus `NVIDIA Jetson` (sesuai model pinjaman Lab UNS), sakelar utama & sekring pengaman arus lebih, serta `PCB FR4` (tercantum di Lembar 2 E#5 namun hilang di Lembar 5 C#17) belum masuk hitungan RAB. | Alokasikan penghematan biaya VPS/Domain (`ADR-0001`: `Rp 270.000–413.500`) atau dana cadangan tim untuk pengadaan adaptor `Jetson` (bila tidak sepaket dari Lab UNS), sekring, sakelar, dan `PCB FR4`. |
-| **Proteksi Level Tegangan `LJ12A3-4-Z/BX` ke `ESP32`** | `Checklist` baris 29 | `LJ12A3-4-Z/BX` adalah sensor induktif NPN NO yang lazim disuplai tegangan lebih tinggi (`6–36V` / `5–12V`) daripada batas aman GPIO `3.3V` pada `ESP32 DevKit V1`; koneksi langsung berisiko merusak pin `ESP32`. | Wajib memasang rangkaian antarmuka pengaman (pembagi tegangan presisi / dioda pengaman / *optocoupler* + *pull-up* ke `3.3V`) sebelum menyambung output sensor ke GPIO `ESP32`. |
-| **Konflik Desain Mekanik & Rangka** | `BRD` 8.1 baris 130–131; `Checklist` baris 1–13, 18–23; `WorkSheet` Lembar 2 E#4 vs Lembar 5 C#20 | `Checklist` merancang `Lazy Susan 30cm` + `U-chute` + `2× MG996R` (*rotary* & *pusher* busa) + *flap* pasif + *ramp* + `Rangka Kayu/Plywood`, sedangkan `WorkSheet` Lembar 5 mengunci `1× DS3218` + diverter 3D-print PLA `105g` + `1× MG996R` (pintu masuk) tanpa *pusher*/*ramp*, disertai catatan `Besi hollow 2x2 cm` (Lembar 2) vs `Besi Siku Lubang 36x36 mm` (Lembar 5). | Kunci gambar kerja mekanik final pada desain Lembar 5 (`Besi Siku Lubang 36x36 mm` + `DS3218` diverter PLA + `MG996R` pintu masuk) dan pastikan mekanisme pelepasan gravitasi dari ruang inspeksi ke diverter berjalan lancar tanpa *pusher* agar target `≤ 8 detik` terpenuhi. |
+| **Kecukupan Kapasitas PSU `12V`** | `Checklist` baris 33 (*"jangan anggap 12V 5A pasti cukup"*) | Lonjakan arus saat `2× Servo MG995` bergerak/tertahan (*stall*) bersamaan dengan beban `ESP32`, `ILI9341`, `LED 5V`, `LJ12A3`, dan `Buzzer 5V` dapat menyebabkan *brownout* pada `ESP32`, memutus serial UART, dan mengganggu pembacaan `HX711`. | Hitung total arus puncak sebelum pembelian/perakitan (beri margin aman); pisahkan rel daya servo dari rel logika `ESP32`, pasang kapasitor penyangga serta sekring pengaman. |
+| **Rating Arus & Pendinginan `2× Buck Converter`** | `Checklist` baris 34 & `Panduan Singkat` | Penurunan tegangan berlebih atau *thermal throttling* pada regulator step-down saat beban `2× MG995` beruntun dalam siklus `≤ 8 detik`. | Dedikasikan `1` buck converter per servo (`MG995 Rotary Chute` dan `MG995 Pusher` terpisah); pilih modul sesuai arus aktual servo (`XL4015` hanya dipakai jika rating arus + *heatsink* & aliran udara memadai) dan set tegangan output sesuai spesifikasi `MG995` (`~5–6V`). |
+| **Item Daya/Proteksi & Catu Jetson** | `BRD` 8.1 baris 132; `Checklist` baris 35–36 | Adaptor daya `NVIDIA Jetson` (mengikuti unit pinjaman Lab UNS), kabel/konektor, terminal, sakelar utama, dan sekring tidak selalu tercakup dalam paket RAB awal. | Gunakan adaptor sesuai model Jetson pinjaman Lab UNS dan lengkapi sakelar + sekring utama sebelum uji beban penuh (alokasikan dari penghematan pos VPS/Domain `ADR-0001` bila diperlukan). |
+| **Proteksi Tegangan & Penempatan `LJ12A3-4-Z/BX` di *Pusher*** | `Checklist` baris 29 | 1) `LJ12A3-4-Z/BX` (NPN NO) lazim disuplai `6–36V` sehingga koneksi langsung ke GPIO `3.3V` `ESP32` berisiko merusak pin.<br>2) Jarak deteksi sensor hanya `~4 mm` (lebih pendek untuk aluminium) dan kabel ikut bergerak bersama lengan *pusher*; gerakan *probe* berisiko menyenggol platform timbang atau menjatuhkan kemasan sebelum *rotary chute* terposisi. | 1) Wajib pasang rangkaian antarmuka pengaman (pembagi tegangan / dioda / *optocoupler* + *pull-up* ke `3.3V`).<br>2) Jalankan *probe* **hanya setelah `HX711` stabil** dengan jarak berhenti aman, pastikan jalur kabel fleksibel tidak tersangkut, dan pastikan *rotary chute* selesai memposisikan wadah sebelum *pusher* mendorong penuh. |
+| **Kesesuaian Mekanik Final (`Rangka Kayu` + `Rotary Chute` + `Pusher`)** | `Checklist` baris 1–24 & `Panduan Singkat`; menggantikan rancangan awal `WorkSheet` Lembar 5 | Desain final mengunci `Rangka Kayu/Plywood` + `flap` pasif + `ramp` landai + platform timbang terpisah (`HX711`) + `Lazy Susan 30 cm` + `2× MG995` (*rotary chute* & *pusher*). Risiko utama: kemasan menghantam *load cell*, platform menyentuh rangka, torsi *pusher*/*rotary* kurang saat sudut *arc* jauh, atau siklus melebihi `8 detik`. | Buat *ramp* landai agar kemasan mendarat halus di platform; jaga celah bebas di seluruh sisi platform timbang; pastikan beban gravitasi ditopang `Lazy Susan` (servo hanya memutar); uji sudut 4 wadah susunan *arc* dan kekuatan dorong `MG995` terhadap kemasan aktual sebelum penguncian ukuran rangka. |
 
 ---
 
@@ -742,7 +757,7 @@ Sesuai `BRD-SIRKULA.md` Bagian 9 dan `WorkSheet-SirkuLarp.md` Lembar 5 A#4 (*Def
 
 | ID Uji | Skenario & Prosedur Uji | Target / Kriteria Penerimaan Wajib | Bukti Keluaran |
 |---|---|---|---|
-| **ACC-01** | **Uji E2E Alur Utuh (`Single-Origin` + Simulator / Mesin):** Jalankan *web app* (`/`, `/app/scan`, `/app/session/[id]`, `/admin/*`) bersama `scripts/mock-jetson-sender.py` atau mesin fisik (`scan QR → AI Vision + HX711 + LJ12A3 → DS3218/MG996R → poin Web App → log Admin`). | Alur berjalan mulus dari awal hingga akhir tanpa *workaround*; `Web App` dan `Admin Dashboard` berstatus *online*. | Tangkapan layar / log sesi aktif + video cadangan `2` menit. |
+| **ACC-01** | **Uji E2E Alur Utuh (`Single-Origin` + Simulator / Mesin):** Jalankan *web app* (`/`, `/app/scan`, `/app/session/[id]`, `/admin/*`) bersama `scripts/mock-jetson-sender.py` atau mesin fisik (`scan QR → AI Vision C270 + HX711 stabil + probe LJ12A3 di pusher → MG995 Rotary Chute + MG995 Pusher → poin Web App → log Admin`, serta uji penolakan peringatan layar/buzzer saat objek masuk kondisi idle). | Alur berjalan mulus dari awal hingga akhir tanpa *workaround*; `Web App` dan `Admin Dashboard` berstatus *online*. | Tangkapan layar / log sesi aktif + video cadangan `2` menit. |
 | **ACC-02** | **Uji Keandalan Beruntun (`20` Kemasan):** Masukkan `20` kemasan campuran secara berturut-turut dalam kondisi operasi normal. | `20` kemasan terpilah ke 4 wadah `20L` tanpa intervensi manual maupun kemacetan. | Log transaksi berurutan & rekaman uji. |
 | **ACC-03** | **Uji Akurasi Pemilahan (`100` Kemasan — `Lembar 2 D`):** Uji `100` kemasan campuran (`≥ 25` per kategori `PET`, `ALUMINUM`, `CUP` + objek asing/cairan). | Akurasi pemilahan 3 kategori **`≥ 90%`** (naik dari baseline `18%`). | Tabel *confusion matrix* tercetak & ekspor CSV. |
 | **ACC-04** | **Uji Ketertelusuran ID & Deviasi *Batch* (`50` Transaksi — `Lembar 2 B & 2 D`):** Audit `50` transaksi uji di *Admin Dashboard*, kemudian timbang fisik wadah `20L` dan input `physical_weight_g`. | **`100%`** transaksi memiliki ID unik `SRK-YYYYMMDD-MXX-SEQ`, masuk *batch* sesuai jenis, dan selisih berat log mesin vs timbangan fisik **`≤ 5%`**. | Ekspor CSV dari `/api/v1/admin/transactions/export` + catatan *batch* di `/admin/pengumpulan`. |
