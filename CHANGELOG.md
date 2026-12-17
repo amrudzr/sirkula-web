@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Dokumentasi blueprint perakitan perangkat keras AIoT SIRKULA V1 (`aiot-sirkula/README.md` dan `aiot-sirkula/docs/BLUEPRINT-PERAKITAN-AIOT.{md,docx}`).
 - Integrasi penuh Frontend (Landing Map, User App `/app/*`, dan Admin Dashboard `/admin/*`) ke endpoint `/api/v1/*` dan Supabase Realtime melalui `src/lib/sirkula/api.ts`, menggantikan `mockData.ts`.
 
 ## [0.2.0] - 2026-12-14
