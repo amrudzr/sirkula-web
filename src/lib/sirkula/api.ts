@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import type {
   AdminAnalyticsDto,
   AdminBatchesDto,
@@ -39,18 +40,77 @@ export class ApiClientError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (init?.body && !headers.has('Content-Type')) {
+export interface ApiToastOptions<T = unknown> {
+  silent?: boolean;
+  loading?: string;
+  success?: string | ((data: T) => string);
+  error?: string | ((err: ApiClientError) => string);
+  id?: string;
+}
+
+export interface ApiRequestInit<T = unknown> extends RequestInit {
+  toast?: boolean | ApiToastOptions<T>;
+}
+
+function resolveToastMessage<T>(
+  value: string | ((arg: T) => string) | undefined,
+  arg: T,
+  fallback: string
+): string {
+  if (typeof value === 'function') return value(arg);
+  return value ?? fallback;
+}
+
+export async function apiFetch<T>(path: string, init?: ApiRequestInit<T>): Promise<T> {
+  const { toast: toastConfig, ...fetchInit } = init ?? {};
+  const headers = new Headers(fetchInit.headers);
+  if (fetchInit.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, {
-    credentials: 'same-origin',
-    cache: 'no-store',
-    ...init,
-    headers,
-  });
+  const method = (fetchInit.method ?? 'GET').toUpperCase();
+  const isMutation = method !== 'GET' && method !== 'HEAD';
+  const isBrowser = typeof window !== 'undefined';
+  const isSilent =
+    !isBrowser ||
+    toastConfig === false ||
+    (typeof toastConfig === 'object' && Boolean(toastConfig.silent));
+  const toastOpts: ApiToastOptions<T> =
+    typeof toastConfig === 'object' && toastConfig !== null ? toastConfig : {};
+
+  let loadingToastId: string | undefined;
+  if (!isSilent && (isMutation || Boolean(toastOpts.loading))) {
+    loadingToastId = toast.loading(
+      toastOpts.loading ?? 'Memproses permintaan...',
+      toastOpts.id ? { id: toastOpts.id } : undefined
+    );
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...fetchInit,
+      headers,
+    });
+  } catch (err) {
+    const netMessage =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Koneksi jaringan terputus. Periksa internet Anda.';
+    const apiErr = new ApiClientError(0, 'NETWORK_ERROR', netMessage);
+    if (!isSilent) {
+      const errorText = resolveToastMessage(toastOpts.error, apiErr, apiErr.message);
+      toast.error(
+        errorText,
+        loadingToastId
+          ? { id: loadingToastId }
+          : { id: toastOpts.id ?? `api-err:${path}` }
+      );
+    }
+    throw apiErr;
+  }
 
   if (!res.ok) {
     let code = 'HTTP_ERROR';
@@ -70,10 +130,33 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
       // keep default error text
     }
 
-    throw new ApiClientError(res.status, code, message, details);
+    const apiErr = new ApiClientError(res.status, code, message, details);
+    if (!isSilent) {
+      const errorText = resolveToastMessage(toastOpts.error, apiErr, apiErr.message);
+      toast.error(
+        errorText,
+        loadingToastId
+          ? { id: loadingToastId }
+          : { id: toastOpts.id ?? `api-err:${path}` }
+      );
+    }
+    throw apiErr;
   }
 
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  if (!isSilent && (isMutation || Boolean(toastOpts.success) || Boolean(loadingToastId))) {
+    const successText = resolveToastMessage(toastOpts.success, data, 'Berhasil diproses.');
+    toast.success(
+      successText,
+      loadingToastId
+        ? { id: loadingToastId }
+        : toastOpts.id
+          ? { id: toastOpts.id }
+          : undefined
+    );
+  }
+
+  return data;
 }
 
 const MATERIAL_LABELS: Record<MaterialCategory, string> = {
@@ -270,9 +353,12 @@ export function mapAnomalyDtoToUi(
 }
 
 // Public & User APIs
-export const fetchPublicMachines = () => apiFetch<MachineDto[]>('/api/v1/machines');
-export const fetchPublicMachineById = (id: string) => apiFetch<MachineDto>(`/api/v1/machines/${id}`);
-export const fetchUserProfile = () => apiFetch<UserProfileDto>('/api/v1/users/me');
+export const fetchPublicMachines = (init?: ApiRequestInit<MachineDto[]>) =>
+  apiFetch<MachineDto[]>('/api/v1/machines', init);
+export const fetchPublicMachineById = (id: string, init?: ApiRequestInit<MachineDto>) =>
+  apiFetch<MachineDto>(`/api/v1/machines/${id}`, init);
+export const fetchUserProfile = (init?: ApiRequestInit<UserProfileDto>) =>
+  apiFetch<UserProfileDto>('/api/v1/users/me', init);
 export const updateUserProfileApi = (patch: {
   fullName?: string;
   phone?: string | null;
@@ -280,52 +366,89 @@ export const updateUserProfileApi = (patch: {
   apiFetch<UserProfileDto>('/api/v1/users/me', {
     method: 'PATCH',
     body: JSON.stringify(patch),
+    toast: {
+      loading: 'Menyimpan perubahan profil...',
+      success: 'Profil berhasil diperbarui.',
+    },
   });
-export const fetchUserSummary = () => apiFetch<UserSummaryDto>('/api/v1/users/me/summary');
-export const fetchUserTransactions = (params?: {
-  status?: string;
-  material?: string;
-  page?: number;
-  limit?: number;
-}) => {
+export const fetchUserSummary = (init?: ApiRequestInit<UserSummaryDto>) =>
+  apiFetch<UserSummaryDto>('/api/v1/users/me/summary', init);
+export const fetchUserTransactions = (
+  params?: {
+    status?: string;
+    material?: string;
+    page?: number;
+    limit?: number;
+  },
+  init?: ApiRequestInit<PaginatedTransactionsDto>
+) => {
   const sp = new URLSearchParams();
   if (params?.status) sp.set('status', params.status);
   if (params?.material) sp.set('material', params.material);
   if (params?.page) sp.set('page', String(params.page));
   if (params?.limit) sp.set('limit', String(params.limit));
   const qs = sp.toString();
-  return apiFetch<PaginatedTransactionsDto>(`/api/v1/users/me/transactions${qs ? `?${qs}` : ''}`);
+  return apiFetch<PaginatedTransactionsDto>(
+    `/api/v1/users/me/transactions${qs ? `?${qs}` : ''}`,
+    init
+  );
 };
-export const fetchUserTransactionDetail = (id: string) =>
-  apiFetch<TransactionDetailDto>(`/api/v1/users/me/transactions/${id}`);
-export const fetchUserRedemptions = () => apiFetch<RedemptionItemDto[]>('/api/v1/users/me/redemptions');
-export const fetchRewardsCatalog = () => apiFetch<RewardDto[]>('/api/v1/rewards');
+export const fetchUserTransactionDetail = (
+  id: string,
+  init?: ApiRequestInit<TransactionDetailDto>
+) => apiFetch<TransactionDetailDto>(`/api/v1/users/me/transactions/${id}`, init);
+export const fetchUserRedemptions = (init?: ApiRequestInit<RedemptionItemDto[]>) =>
+  apiFetch<RedemptionItemDto[]>('/api/v1/users/me/redemptions', init);
+export const fetchRewardsCatalog = (init?: ApiRequestInit<RewardDto[]>) =>
+  apiFetch<RewardDto[]>('/api/v1/rewards', init);
 export const redeemRewardApi = (rewardId: string) =>
   apiFetch<{ redemption: RedemptionItemDto; remainingBalance: number }>('/api/v1/redemptions', {
     method: 'POST',
     body: JSON.stringify({ rewardId }),
+    toast: {
+      loading: 'Menukarkan poin reward...',
+      success: (res) => `Penukaran berhasil! Kode voucher: ${res.redemption.voucherCode}`,
+    },
   });
 
 export const claimSessionApi = (qrToken: string) =>
   apiFetch<{ session: DepositSessionDto }>('/api/v1/sessions/claim', {
     method: 'POST',
     body: JSON.stringify({ qrToken }),
+    toast: {
+      loading: 'Menghubungkan ke mesin RVM...',
+      success: 'Terhubung ke mesin RVM! Silakan masukkan kemasan.',
+    },
   });
-export const fetchSessionDetailApi = (sessionId: string) =>
+export const fetchSessionDetailApi = (
+  sessionId: string,
+  init?: ApiRequestInit<{
+    session: DepositSessionDto;
+    transactions: TransactionSummaryDto[];
+    totalSessionPoints: number;
+  }>
+) =>
   apiFetch<{
     session: DepositSessionDto;
     transactions: TransactionSummaryDto[];
     totalSessionPoints: number;
-  }>(`/api/v1/sessions/${sessionId}`);
+  }>(`/api/v1/sessions/${sessionId}`, init);
 export const completeSessionApi = (sessionId: string) =>
   apiFetch<DepositSessionDto>(`/api/v1/sessions/${sessionId}/complete`, {
     method: 'POST',
+    toast: {
+      loading: 'Menutup sesi setor & mengunci pintu mesin...',
+      success: 'Sesi setor selesai dan poin tercatat.',
+    },
   });
 
 // Admin APIs
-export const fetchAdminDashboard = () => apiFetch<AdminDashboardDto>('/api/v1/admin/dashboard');
-export const fetchAdminAnalytics = () => apiFetch<AdminAnalyticsDto>('/api/v1/admin/analytics');
-export const fetchAdminMachines = () => apiFetch<MachineDto[]>('/api/v1/admin/machines');
+export const fetchAdminDashboard = (init?: ApiRequestInit<AdminDashboardDto>) =>
+  apiFetch<AdminDashboardDto>('/api/v1/admin/dashboard', init);
+export const fetchAdminAnalytics = (init?: ApiRequestInit<AdminAnalyticsDto>) =>
+  apiFetch<AdminAnalyticsDto>('/api/v1/admin/analytics', init);
+export const fetchAdminMachines = (init?: ApiRequestInit<MachineDto[]>) =>
+  apiFetch<MachineDto[]>('/api/v1/admin/machines', init);
 export const patchAdminMachine = (
   id: string,
   body: { status?: 'online' | 'maintenance' | 'offline'; resetBins?: boolean }
@@ -333,14 +456,21 @@ export const patchAdminMachine = (
   apiFetch<MachineDto>(`/api/v1/admin/machines/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Memperbarui status unit mesin...',
+      success: (m) => `Unit ${m.machineCode} berhasil diperbarui.`,
+    },
   });
-export const fetchAdminTransactions = (params?: {
-  search?: string;
-  status?: string;
-  material?: string;
-  page?: number;
-  limit?: number;
-}) => {
+export const fetchAdminTransactions = (
+  params?: {
+    search?: string;
+    status?: string;
+    material?: string;
+    page?: number;
+    limit?: number;
+  },
+  init?: ApiRequestInit<PaginatedTransactionsDto>
+) => {
   const sp = new URLSearchParams();
   if (params?.search) sp.set('search', params.search);
   if (params?.status) sp.set('status', params.status);
@@ -348,9 +478,13 @@ export const fetchAdminTransactions = (params?: {
   if (params?.page) sp.set('page', String(params.page));
   if (params?.limit) sp.set('limit', String(params.limit));
   const qs = sp.toString();
-  return apiFetch<PaginatedTransactionsDto>(`/api/v1/admin/transactions${qs ? `?${qs}` : ''}`);
+  return apiFetch<PaginatedTransactionsDto>(
+    `/api/v1/admin/transactions${qs ? `?${qs}` : ''}`,
+    init
+  );
 };
-export const fetchAdminPointRules = () => apiFetch<PointRuleDto[]>('/api/v1/admin/point-rules');
+export const fetchAdminPointRules = (init?: ApiRequestInit<PointRuleDto[]>) =>
+  apiFetch<PointRuleDto[]>('/api/v1/admin/point-rules', init);
 export const putAdminPointRules = (
   items: Array<{
     id: string;
@@ -363,13 +497,22 @@ export const putAdminPointRules = (
   apiFetch<PointRuleDto[]>('/api/v1/admin/point-rules', {
     method: 'PUT',
     body: JSON.stringify(items),
+    toast: {
+      loading: 'Menyimpan aturan harga & poin...',
+      success: 'Aturan harga pasar dan poin reward berhasil disimpan.',
+    },
   });
 export const patchAdminPointRuleToggle = (id: string, isActive: boolean) =>
   apiFetch<PointRuleDto>(`/api/v1/admin/point-rules/${id}`, {
     method: 'PATCH',
     body: JSON.stringify({ isActive }),
+    toast: {
+      loading: 'Mengubah status aturan material...',
+      success: (r) => `${r.name} kini ${r.isActive ? 'Aktif' : 'Nonaktif'}.`,
+    },
   });
-export const fetchAdminRewards = () => apiFetch<RewardDto[]>('/api/v1/admin/rewards');
+export const fetchAdminRewards = (init?: ApiRequestInit<RewardDto[]>) =>
+  apiFetch<RewardDto[]>('/api/v1/admin/rewards', init);
 export const createAdminRewardApi = (body: {
   title: string;
   description: string;
@@ -382,6 +525,10 @@ export const createAdminRewardApi = (body: {
   apiFetch<RewardDto>('/api/v1/admin/rewards', {
     method: 'POST',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Menambahkan reward baru...',
+      success: (r) => `Reward "${r.title}" berhasil ditambahkan ke katalog.`,
+    },
   });
 export const patchAdminRewardApi = (
   id: string,
@@ -398,9 +545,13 @@ export const patchAdminRewardApi = (
   apiFetch<RewardDto>(`/api/v1/admin/rewards/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Memperbarui reward...',
+      success: (r) => `Reward "${r.title}" berhasil diperbarui.`,
+    },
   });
-export const fetchAdminRedemptions = () =>
-  apiFetch<RedemptionItemDto[]>('/api/v1/admin/redemptions');
+export const fetchAdminRedemptions = (init?: ApiRequestInit<RedemptionItemDto[]>) =>
+  apiFetch<RedemptionItemDto[]>('/api/v1/admin/redemptions', init);
 export const patchAdminRedemptionStatusApi = (
   id: string,
   status: 'COMPLETED' | 'CANCELLED'
@@ -408,8 +559,16 @@ export const patchAdminRedemptionStatusApi = (
   apiFetch<RedemptionItemDto>(`/api/v1/admin/redemptions/${id}`, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
+    toast: {
+      loading: 'Memperbarui status klaim voucher...',
+      success: (r) =>
+        r.status === 'COMPLETED'
+          ? `Voucher ${r.voucherCode} diselesaikan.`
+          : `Voucher ${r.voucherCode} dibatalkan & poin dikembalikan.`,
+    },
   });
-export const fetchAdminBatches = () => apiFetch<AdminBatchesDto>('/api/v1/admin/batches');
+export const fetchAdminBatches = (init?: ApiRequestInit<AdminBatchesDto>) =>
+  apiFetch<AdminBatchesDto>('/api/v1/admin/batches', init);
 export const createAdminBatchApi = (body: {
   machineId: string;
   materialType: 'PET' | 'ALUMINUM' | 'CUP';
@@ -419,6 +578,10 @@ export const createAdminBatchApi = (body: {
   apiFetch<BatchDto>('/api/v1/admin/batches', {
     method: 'POST',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Membuat tiket batch material...',
+      success: (b) => `Batch ${b.batchCode} berhasil disimpan.`,
+    },
   });
 export const patchAdminBatchApi = (
   id: string,
@@ -432,8 +595,16 @@ export const patchAdminBatchApi = (
   apiFetch<BatchDto>(`/api/v1/admin/batches/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Memperbarui status batch...',
+      success: (b) =>
+        b.isAnomaly
+          ? `Batch ${b.batchCode} tercatat anomali (selisih ${b.weightDiffPct?.toFixed(2)}%).`
+          : `Batch ${b.batchCode} diperbarui (${b.status}).`,
+    },
   });
-export const fetchAdminAnomalies = () => apiFetch<AnomalyEventDto[]>('/api/v1/admin/anomalies');
+export const fetchAdminAnomalies = (init?: ApiRequestInit<AnomalyEventDto[]>) =>
+  apiFetch<AnomalyEventDto[]>('/api/v1/admin/anomalies', init);
 export const patchAdminAnomalyApi = (
   id: string,
   body: { status: 'PENDING' | 'INVESTIGATING' | 'RESOLVED'; notes?: string }
@@ -441,4 +612,8 @@ export const patchAdminAnomalyApi = (
   apiFetch<AnomalyEventDto>(`/api/v1/admin/anomalies/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(body),
+    toast: {
+      loading: 'Memperbarui status anomali...',
+      success: (a) => `Anomali ${a.code} diubah menjadi ${a.status}.`,
+    },
   });

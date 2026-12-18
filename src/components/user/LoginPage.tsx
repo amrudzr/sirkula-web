@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 
@@ -15,12 +16,17 @@ export const LoginPage: React.FC = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage(null);
     setIsSubmitting(true);
+    const toastId = toast.loading('Memproses masuk ke akun...');
+    let isNavigating = false;
 
     try {
       if (!isSupabaseBrowserConfigured()) {
-        router.push('/app');
+        isNavigating = true;
+        toast.success('Masuk berhasil (mode pratinjau lokal).', { id: toastId });
+        router.replace('/app');
         return;
       }
 
@@ -32,22 +38,27 @@ export const LoginPage: React.FC = () => {
 
       if (error) {
         const lower = error.message.toLowerCase();
-        if (lower.includes('invalid login credentials')) {
-          setErrorMessage('Email atau kata sandi tidak cocok. Periksa kembali akun Anda.');
-        } else {
-          setErrorMessage(error.message);
-        }
+        const msg = lower.includes('invalid login credentials')
+          ? 'Email atau kata sandi tidak cocok. Periksa kembali akun Anda.'
+          : error.message;
+        setErrorMessage(msg);
+        toast.error(msg, { id: toastId });
         return;
       }
 
+      isNavigating = true;
+      toast.success('Berhasil masuk! Membuka aplikasi...', { id: toastId });
+      router.replace('/app');
       router.refresh();
-      router.push('/app');
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Gagal masuk ke akun. Coba beberapa saat lagi.'
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Gagal masuk ke akun. Coba beberapa saat lagi.';
+      setErrorMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
-      setIsSubmitting(false);
+      if (!isNavigating) {
+        setIsSubmitting(false);
+      }
     }
   };
 

@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import toast from 'react-hot-toast';
 import type { AdminAnalyticsDto, AdminDashboardDto, RedemptionItemDto, RewardCategory } from '@/types';
 import {
   RvmMachine,
@@ -42,12 +43,7 @@ import {
 } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
-interface ToastMessage {
-  id: string;
-  title: string;
-  description: string;
-  type: 'success' | 'warning' | 'info' | 'error';
-}
+type AdminToastType = 'success' | 'warning' | 'info' | 'error';
 
 interface AdminIdentity {
   fullName: string;
@@ -69,7 +65,6 @@ interface AdminContextType {
   kpis: AdminKpi;
   loading: boolean;
   theme: 'light' | 'dark';
-  toasts: ToastMessage[];
   toggleTheme: () => void;
   refreshAll: () => Promise<void>;
   resolveAnomaly: (id: string, newStatus: AnomalyStatus, notes?: string) => Promise<void>;
@@ -117,8 +112,7 @@ interface AdminContextType {
     id: string,
     patch: { status?: 'online' | 'maintenance' | 'offline'; resetBins?: boolean }
   ) => Promise<void>;
-  dismissToast: (id: string) => void;
-  showToast: (title: string, description: string, type?: ToastMessage['type']) => void;
+  showToast: (title: string, description: string, type?: AdminToastType) => void;
 }
 
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
@@ -138,16 +132,16 @@ async function loadAdminBundleData() {
     profileDto,
     authRes,
   ] = await Promise.all([
-    fetchAdminDashboard(),
-    fetchAdminAnalytics(),
-    fetchAdminMachines(),
-    fetchAdminTransactions({ limit: 100 }),
-    fetchAdminAnomalies(),
-    fetchAdminPointRules(),
-    fetchAdminRewards(),
-    fetchAdminRedemptions(),
-    fetchAdminBatches(),
-    fetchUserProfile().catch(() => null),
+    fetchAdminDashboard({ toast: false }),
+    fetchAdminAnalytics({ toast: false }),
+    fetchAdminMachines({ toast: false }),
+    fetchAdminTransactions({ limit: 100 }, { toast: false }),
+    fetchAdminAnomalies({ toast: false }),
+    fetchAdminPointRules({ toast: false }),
+    fetchAdminRewards({ toast: false }),
+    fetchAdminRedemptions({ toast: false }),
+    fetchAdminBatches({ toast: false }),
+    fetchUserProfile({ toast: false }).catch(() => null),
     supabase.auth.getUser().catch(() => ({ data: { user: null } })),
   ]);
 
@@ -189,24 +183,22 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [dashboardData, setDashboardData] = useState<AdminDashboardDto | null>(null);
   const [analyticsData, setAnalyticsData] = useState<AdminAnalyticsDto | null>(null);
   const [loading, setLoading] = useState(!isLoginRoute);
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
   const hasHydratedThemeRef = useRef(false);
 
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
-
   const showToast = useCallback(
-    (title: string, description: string, type: ToastMessage['type'] = 'info') => {
-      const id = 'toast-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
-      setToasts((prev) => [...prev, { id, title, description, type }]);
-      setTimeout(() => {
-        dismissToast(id);
-      }, 4500);
+    (title: string, description: string, type: AdminToastType = 'info') => {
+      const message = description ? `${title}: ${description}` : title;
+      if (type === 'error') {
+        toast.error(message);
+      } else if (type === 'success') {
+        toast.success(message);
+      } else {
+        toast(message);
+      }
     },
-    [dismissToast]
+    []
   );
 
   // Hydrate theme preference
@@ -329,13 +321,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setAnomalies((prev) =>
         prev.map((a) => (a.id === id ? mapAnomalyDtoToUi(updated, machineMap) : a))
       );
-      showToast('Status Anomali Diperbarui', `${updated.code} diubah menjadi ${newStatus}`, 'info');
-    } catch (err) {
-      showToast(
-        'Gagal Memperbarui Anomali',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -345,17 +332,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       const updated = await patchAdminPointRuleToggle(id, !current.enabled);
       setRewardRules((prev) => prev.map((r) => (r.id === id ? mapPointRuleDtoToUi(updated) : r)));
-      showToast(
-        'Status Aturan Diperbarui',
-        `${updated.name} kini ${updated.isActive ? 'Aktif' : 'Nonaktif'}.`,
-        'success'
-      );
-    } catch (err) {
-      showToast(
-        'Gagal Mengubah Aturan',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -366,13 +344,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ]);
       const updatedMap = new Map(updatedList.map((r) => [r.id, mapPointRuleDtoToUi(r)]));
       setRewardRules((prev) => prev.map((r) => updatedMap.get(r.id) ?? r));
-      showToast('Aturan Reward Disimpan', 'Harga dan poin material telah diperbarui di DB.', 'success');
-    } catch (err) {
-      showToast(
-        'Gagal Menyimpan Aturan',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -383,17 +356,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const updatedList = await putAdminPointRules(items);
       const updatedMap = new Map(updatedList.map((r) => [r.id, mapPointRuleDtoToUi(r)]));
       setRewardRules((prev) => prev.map((r) => updatedMap.get(r.id) ?? r));
-      showToast(
-        'Konfigurasi Disimpan',
-        'Seluruh aturan harga pasar dan poin reward berhasil diperbarui di Supabase.',
-        'success'
-      );
-    } catch (err) {
-      showToast(
-        'Gagal Menyimpan Konfigurasi',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -408,13 +372,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       const created = await createAdminRewardApi(input);
       setRewardItems((prev) => [mapRewardDtoToUi(created), ...prev]);
-      showToast('Reward Ditambahkan', `${created.title} kini tersedia di katalog.`, 'success');
-    } catch (err) {
-      showToast(
-        'Gagal Menambah Reward',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -432,13 +391,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       const updated = await patchAdminRewardApi(id, patch);
       setRewardItems((prev) => prev.map((r) => (r.id === id ? mapRewardDtoToUi(updated) : r)));
-      showToast('Reward Diperbarui', `${updated.title} berhasil diperbarui.`, 'success');
-    } catch (err) {
-      showToast(
-        'Gagal Memperbarui Reward',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -448,18 +402,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setAdminRedemptions((prev) =>
         prev.map((r) => (r.id === id ? { ...r, status: updated.status } : r))
       );
-      showToast(
-        status === 'COMPLETED' ? 'Voucher Diselesaikan' : 'Voucher Dibatalkan & Poin Dikembalikan',
-        `Kode ${updated.voucherCode} kini berstatus ${updated.status}.`,
-        status === 'COMPLETED' ? 'success' : 'info'
-      );
       await refreshAll();
-    } catch (err) {
-      showToast(
-        'Gagal Memperbarui Voucher',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -473,14 +418,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const created = await createAdminBatchApi(input);
       const machineMap = new Map(machines.map((m) => [m.id, m.name]));
       setBatches((prev) => [mapBatchDtoToUi(created, machineMap), ...prev]);
-      showToast('Batch Dibuat', `Tiket ${created.batchCode} berhasil disimpan ke Supabase.`, 'success');
       await refreshAll();
-    } catch (err) {
-      showToast(
-        'Gagal Membuat Batch',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -497,20 +437,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const updated = await patchAdminBatchApi(id, patch);
       const machineMap = new Map(machines.map((m) => [m.id, m.name]));
       setBatches((prev) => prev.map((b) => (b.id === id ? mapBatchDtoToUi(updated, machineMap) : b)));
-      showToast(
-        updated.isAnomaly ? 'Deviasi Berat > 5% Terdeteksi' : 'Batch Diperbarui',
-        updated.isAnomaly
-          ? `Batch ${updated.batchCode} tercatat anomali (selisih ${updated.weightDiffPct?.toFixed(2)}%).`
-          : `Batch ${updated.batchCode} berstatus ${updated.status}.`,
-        updated.isAnomaly ? 'warning' : 'success'
-      );
       await refreshAll();
-    } catch (err) {
-      showToast(
-        'Gagal Memperbarui Batch',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -521,13 +450,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     try {
       const updated = await patchAdminMachine(id, patch);
       setMachines((prev) => prev.map((m) => (m.id === id ? mapMachineDtoToUi(updated) : m)));
-      showToast('Unit Mesin Diperbarui', `${updated.machineCode} berhasil diperbarui.`, 'success');
-    } catch (err) {
-      showToast(
-        'Gagal Memperbarui Mesin',
-        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
-        'error'
-      );
+    } catch {
+      // error toast handled by apiFetch
     }
   };
 
@@ -561,7 +485,6 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         kpis,
         loading,
         theme,
-        toasts,
         toggleTheme,
         refreshAll,
         resolveAnomaly,
@@ -574,7 +497,6 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         createBatch,
         updateBatch,
         updateMachine,
-        dismissToast,
         showToast,
       }}
     >

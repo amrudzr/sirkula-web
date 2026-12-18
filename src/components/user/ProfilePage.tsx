@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import type { UserProfileDto } from '@/types';
 import { fetchUserProfile, updateUserProfileApi } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
@@ -90,28 +91,48 @@ export const ProfilePage: React.FC = () => {
   const handleInstallPwa = async () => {
     const outcome = await triggerInstall();
     if (outcome === 'accepted' || outcome === 'already-installed') {
-      setStatusMsg('Aplikasi Sirkula sudah terpasang di perangkat Anda.');
+      const msg = 'Aplikasi Sirkula sudah terpasang di perangkat Anda.';
+      setStatusMsg(msg);
+      toast.success(msg);
     } else if (outcome === 'ios-guide') {
-      setStatusMsg('Di Safari iOS: ketuk ikon Share (⎋) lalu pilih "Add to Home Screen".');
+      const msg = 'Di Safari iOS: ketuk ikon Share (⎋) lalu pilih "Add to Home Screen".';
+      setStatusMsg(msg);
+      toast(msg);
     } else if (outcome === 'in-app-browser') {
-      setStatusMsg('Buka halaman ini di Chrome atau Safari utama untuk memasang aplikasi.');
+      const msg = 'Buka halaman ini di Chrome atau Safari utama untuk memasang aplikasi.';
+      setStatusMsg(msg);
+      toast(msg);
     } else if (outcome === 'manual-guide') {
-      setStatusMsg('Buka menu browser (⋮) lalu pilih "Install app / Tambahkan ke layar utama".');
+      const msg = 'Buka menu browser (⋮) lalu pilih "Install app / Tambahkan ke layar utama".';
+      setStatusMsg(msg);
+      toast(msg);
     } else {
-      setStatusMsg('Instalasi aplikasi dibatalkan.');
+      const msg = 'Instalasi aplikasi dibatalkan.';
+      setStatusMsg(msg);
+      toast.error(msg);
     }
   };
 
   const handleLogout = async () => {
+    if (isSigningOut) return;
     setIsSigningOut(true);
+    const toastId = toast.loading('Keluar dari akun...');
     try {
       if (isSupabaseBrowserConfigured()) {
         const supabase = createBrowserSupabaseClient();
-        await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          toast.error(error.message, { id: toastId });
+          setIsSigningOut(false);
+          return;
+        }
       }
-    } finally {
+      toast.success('Berhasil keluar dari akun.', { id: toastId });
+      router.replace('/login');
       router.refresh();
-      router.push('/login');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal keluar dari akun.', { id: toastId });
+      setIsSigningOut(false);
     }
   };
 

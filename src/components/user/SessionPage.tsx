@@ -54,13 +54,15 @@ export const SessionPage: React.FC = () => {
   const loadSession = useCallback(async () => {
     if (!sessionId) return;
     try {
-      const data = await fetchSessionDetailApi(sessionId);
+      const data = await fetchSessionDetailApi(sessionId, { toast: false });
       setSession(data.session);
       setTransactions(data.transactions);
       setTotalSessionPoints(data.totalSessionPoints);
 
       if (!machine && data.session.machineId) {
-        const m = await fetchPublicMachineById(data.session.machineId).catch(() => null);
+        const m = await fetchPublicMachineById(data.session.machineId, { toast: false }).catch(
+          () => null
+        );
         if (m) setMachine(m);
       }
     } catch (err) {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { Toaster } from 'react-hot-toast';
 
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -154,6 +155,7 @@ export const PwaProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }}
     >
       {children}
+      <Toaster />
     </PwaContext.Provider>
   );
 };

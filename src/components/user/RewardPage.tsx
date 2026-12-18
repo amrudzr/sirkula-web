@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import type { RewardItem } from '@/lib/sirkula/types';
 import {
   fetchRewardsCatalog,
@@ -43,7 +44,9 @@ export const RewardPage: React.FC = () => {
     if (!selectedReward) return;
 
     if (balance < selectedReward.pointsRequired) {
-      setErrorMsg('Maaf, saldo poin Anda belum mencukupi untuk menukar reward ini.');
+      const msg = 'Maaf, saldo poin Anda belum mencukupi untuk menukar reward ini.';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
