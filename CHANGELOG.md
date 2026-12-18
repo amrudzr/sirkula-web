@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Dukungan PWA mobile sisi pengguna (`src/app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/icons/*`, `PwaProvider`) serta modal pilihan 2 akses (`Langsung Gunakan di Web` vs `Install Aplikasi Mobile PWA`) pada CTA **Mulai Setor Kemasan** & **Buka Aplikasi Web Pengguna** (`StartDepositModal.tsx`, `LandingPage.tsx`) dan opsi pasang di `ProfilePage.tsx`.
 - Manajemen katalog reward CRUD (`POST /api/v1/admin/rewards`, `PATCH /api/v1/admin/rewards/[id]`) serta antrean verifikasi/refund klaim voucher (`GET /api/v1/admin/redemptions`, `PATCH /api/v1/admin/redemptions/[id]`) pada `RewardsPage.tsx`.
 - Identitas admin dinamis di `AdminLayout.tsx` dan kelengkapan informasi kategori Plastik Cup pada `SetorPage.tsx` & `HelpPage.tsx`.
 

@@ -7,6 +7,7 @@ import type { UserProfileDto } from '@/types';
 import { fetchUserProfile, updateUserProfileApi } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
+import { usePwaInstall } from '@/components/pwa/PwaProvider';
 import {
   Mail,
   Phone,
@@ -18,6 +19,7 @@ import {
   Sun,
   Check,
   Pencil,
+  Download,
 } from 'lucide-react';
 
 function subscribeThemeClass(callback: () => void) {
@@ -39,6 +41,7 @@ export const ProfilePage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const { isInstalled, triggerInstall } = usePwaInstall();
 
   const isDark = useSyncExternalStore(
     subscribeThemeClass,
@@ -81,6 +84,21 @@ export const ProfilePage: React.FC = () => {
       setStatusMsg(err instanceof Error ? err.message : 'Gagal memperbarui profil.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleInstallPwa = async () => {
+    const outcome = await triggerInstall();
+    if (outcome === 'accepted' || outcome === 'already-installed') {
+      setStatusMsg('Aplikasi Sirkula sudah terpasang di perangkat Anda.');
+    } else if (outcome === 'ios-guide') {
+      setStatusMsg('Di Safari iOS: ketuk ikon Share (⎋) lalu pilih "Add to Home Screen".');
+    } else if (outcome === 'in-app-browser') {
+      setStatusMsg('Buka halaman ini di Chrome atau Safari utama untuk memasang aplikasi.');
+    } else if (outcome === 'manual-guide') {
+      setStatusMsg('Buka menu browser (⋮) lalu pilih "Install app / Tambahkan ke layar utama".');
+    } else {
+      setStatusMsg('Instalasi aplikasi dibatalkan.');
     }
   };
 
@@ -245,6 +263,29 @@ export const ProfilePage: React.FC = () => {
           </span>
           <span className="text-[11px] text-primary font-bold">Ubah</span>
         </button>
+
+        {/* PWA Install Row */}
+        {isInstalled ? (
+          <div className="p-3.5 flex items-center justify-between text-muted-foreground">
+            <span className="flex items-center gap-2.5 font-medium text-foreground">
+              <Download className="w-4 h-4 text-primary" /> Aplikasi Mobile (PWA)
+            </span>
+            <span className="text-[10px] font-mono bg-primary-soft text-primary px-2 py-0.5 rounded-full font-semibold">
+              Terpasang
+            </span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleInstallPwa}
+            className="w-full p-3.5 flex items-center justify-between hover:bg-muted/40 transition text-left"
+          >
+            <span className="flex items-center gap-2.5 text-foreground font-medium">
+              <Download className="w-4 h-4 text-primary" /> Install Aplikasi Mobile (PWA)
+            </span>
+            <span className="text-[11px] text-primary font-bold">Pasang</span>
+          </button>
+        )}
 
         <div className="p-3.5 flex items-center justify-between text-muted-foreground">
           <span className="flex items-center gap-2.5 font-medium">
