@@ -1,12 +1,94 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Save, Sliders, TrendingUp, CheckCircle2 } from 'lucide-react';
+import {
+  Save,
+  Sliders,
+  TrendingUp,
+  CheckCircle2,
+  Plus,
+  Pencil,
+  X,
+  TicketCheck,
+  XCircle,
+  Clock,
+} from 'lucide-react';
+import type { RewardCategory } from '@/types';
+import type { RewardItem } from '@/lib/sirkula/types';
 import { useAdmin } from './AdminContext';
 
 export const RewardsPage: React.FC = () => {
-  const { rewardRules, rewardItems, updateRewardRulePrice, saveAllRewardRules, toggleRewardRule } =
-    useAdmin();
+  const {
+    rewardRules,
+    rewardItems,
+    adminRedemptions,
+    updateRewardRulePrice,
+    saveAllRewardRules,
+    toggleRewardRule,
+    createReward,
+    updateReward,
+    updateRedemptionStatus,
+  } = useAdmin();
+
+  const [rewardModalOpen, setRewardModalOpen] = useState(false);
+  const [editingReward, setEditingReward] = useState<RewardItem | null>(null);
+  const [rwTitle, setRwTitle] = useState('');
+  const [rwDescription, setRwDescription] = useState('');
+  const [rwCategory, setRwCategory] = useState<RewardCategory>('Voucher');
+  const [rwPointsCost, setRwPointsCost] = useState<number>(50);
+  const [rwStock, setRwStock] = useState<number>(20);
+  const [rwIsActive, setRwIsActive] = useState<boolean>(true);
+  const [redemptionFilter, setRedemptionFilter] = useState<'ALL' | 'PENDING' | 'COMPLETED' | 'CANCELLED'>('ALL');
+
+  const openCreateRewardModal = () => {
+    setEditingReward(null);
+    setRwTitle('');
+    setRwDescription('');
+    setRwCategory('Voucher');
+    setRwPointsCost(50);
+    setRwStock(20);
+    setRwIsActive(true);
+    setRewardModalOpen(true);
+  };
+
+  const openEditRewardModal = (item: RewardItem) => {
+    setEditingReward(item);
+    setRwTitle(item.title);
+    setRwDescription(item.description);
+    setRwCategory(item.category);
+    setRwPointsCost(item.pointsRequired);
+    setRwStock(item.stock);
+    setRwIsActive(item.isAvailable || item.stock === 0);
+    setRewardModalOpen(true);
+  };
+
+  const handleSubmitReward = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingReward) {
+      await updateReward(editingReward.id, {
+        title: rwTitle.trim(),
+        description: rwDescription.trim(),
+        category: rwCategory,
+        pointsCost: Math.max(1, rwPointsCost),
+        stock: Math.max(0, rwStock),
+        isActive: rwIsActive,
+      });
+    } else {
+      await createReward({
+        title: rwTitle.trim(),
+        description: rwDescription.trim(),
+        category: rwCategory,
+        pointsCost: Math.max(1, rwPointsCost),
+        stock: Math.max(0, rwStock),
+        isActive: rwIsActive,
+      });
+    }
+    setRewardModalOpen(false);
+  };
+
+  const filteredRedemptions = adminRedemptions.filter((r) =>
+    redemptionFilter === 'ALL' ? true : r.status === redemptionFilter
+  );
 
   const [editableRules, setEditableRules] = useState<{
     [id: string]: { price: number; points: number };
@@ -405,9 +487,19 @@ export const RewardsPage: React.FC = () => {
               Item reward yang tampil di aplikasi pengguna untuk ditukarkan dengan poin hasil setoran.
             </p>
           </div>
-          <span className="text-xs font-medium text-slate-500">
-            {rewardItems.length} Item Tersedia
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              {rewardItems.length} Item Tersedia
+            </span>
+            <button
+              type="button"
+              onClick={openCreateRewardModal}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#0472A2] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#004DA1]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Tambah Reward
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -435,15 +527,245 @@ export const RewardsPage: React.FC = () => {
                 <span className="text-slate-500">
                   Stok: <strong className="text-slate-800 dark:text-slate-200">{item.stock} unit</strong>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E959F] dark:text-[#72D98D]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Aktif di App
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E959F] dark:text-[#72D98D]">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {item.isAvailable ? 'Aktif' : 'Stok 0 / Off'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openEditRewardModal(item)}
+                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    Edit
+                  </button>
+                </div>
               </div>
             </div>
           ))}
         </div>
       </div>
+
+      {/* Voucher Redemption Verification Queue */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <TicketCheck className="h-4 w-4 text-[#0472A2] dark:text-[#72D98D]" />
+              Verifikasi Klaim Voucher Pengguna
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Selesaikan klaim voucher atau batalkan untuk mengembalikan poin &amp; stok secara atomik.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs">
+            {(['ALL', 'PENDING', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setRedemptionFilter(tab)}
+                className={`rounded-md px-2.5 py-1 font-medium transition ${
+                  redemptionFilter === tab
+                    ? 'bg-[#0472A2] text-white'
+                    : 'border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {tab === 'ALL' ? `Semua (${adminRedemptions.length})` : tab}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-200 bg-slate-50/75 text-[11px] font-semibold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
+              <tr>
+                <th className="px-5 py-3">Kode Voucher</th>
+                <th className="px-5 py-3">Pengguna</th>
+                <th className="px-5 py-3">Item Reward</th>
+                <th className="px-5 py-3">Poin</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3 text-right">Aksi Admin</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              {filteredRedemptions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-slate-500">
+                    Belum ada klaim voucher untuk filter ini.
+                  </td>
+                </tr>
+              ) : (
+                filteredRedemptions.map((rdm) => (
+                  <tr key={rdm.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                    <td className="px-5 py-3.5 font-mono font-bold text-slate-900 dark:text-white">
+                      {rdm.voucherCode}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-700 dark:text-slate-200">
+                      {rdm.userName ?? rdm.userId?.slice(0, 8) ?? '-'}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-700 dark:text-slate-200">
+                      {rdm.rewardTitle ?? rdm.rewardId.slice(0, 8)}
+                    </td>
+                    <td className="px-5 py-3.5 font-mono font-semibold text-[#0472A2] dark:text-[#72D98D]">
+                      -{rdm.pointsSpent} pts
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {rdm.status === 'COMPLETED' && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F8] px-2.5 py-0.5 text-[11px] font-semibold text-[#0472A2]">
+                          <CheckCircle2 className="h-3 w-3" /> COMPLETED
+                        </span>
+                      )}
+                      {rdm.status === 'PENDING' && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
+                          <Clock className="h-3 w-3" /> PENDING
+                        </span>
+                      )}
+                      {rdm.status === 'CANCELLED' && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                          <XCircle className="h-3 w-3" /> CANCELLED
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      {rdm.status === 'PENDING' ? (
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => void updateRedemptionStatus(rdm.id, 'COMPLETED')}
+                            className="rounded-md bg-[#0472A2] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#004DA1]"
+                          >
+                            Selesaikan
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void updateRedemptionStatus(rdm.id, 'CANCELLED')}
+                            className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+                          >
+                            Batalkan &amp; Refund
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">Terkunci</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add / Edit Reward Modal */}
+      {rewardModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                {editingReward ? 'Edit Item Reward' : 'Tambah Item Reward Baru'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setRewardModalOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitReward} className="mt-4 space-y-3.5 text-xs">
+              <div>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Judul Reward</label>
+                <input
+                  type="text"
+                  value={rwTitle}
+                  onChange={(e) => setRwTitle(e.target.value)}
+                  minLength={2}
+                  required
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-slate-700 dark:text-slate-300">Deskripsi</label>
+                <textarea
+                  rows={2}
+                  value={rwDescription}
+                  onChange={(e) => setRwDescription(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="font-semibold text-slate-700 dark:text-slate-300">Kategori</label>
+                  <select
+                    value={rwCategory}
+                    onChange={(e) => setRwCategory(e.target.value as RewardCategory)}
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  >
+                    <option value="Voucher">Voucher</option>
+                    <option value="Food">Food</option>
+                    <option value="Merchandise">Merchandise</option>
+                    <option value="E-Wallet">E-Wallet</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-semibold text-slate-700 dark:text-slate-300">Biaya Poin</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={rwPointsCost}
+                    onChange={(e) => setRwPointsCost(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                    required
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-semibold text-slate-700 dark:text-slate-300">Stok</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={rwStock}
+                    onChange={(e) => setRwStock(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                    required
+                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 font-mono text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 pt-1 font-medium text-slate-700 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={rwIsActive}
+                  onChange={(e) => setRwIsActive(e.target.checked)}
+                />
+                Tampilkan aktif di Katalog Pengguna
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRewardModalOpen(false)}
+                  className="rounded-lg border border-slate-200 px-4 py-2 font-semibold text-slate-700"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#0472A2] px-4 py-2 font-semibold text-white hover:bg-[#004DA1]"
+                >
+                  {editingReward ? 'Simpan Perubahan' : 'Buat Reward'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

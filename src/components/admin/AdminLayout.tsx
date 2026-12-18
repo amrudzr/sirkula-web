@@ -158,7 +158,17 @@ function TopbarBreadcrumb() {
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
-  const { machines, anomalies, theme, toggleTheme, toasts, dismissToast } = useAdmin();
+  const { machines, anomalies, adminIdentity, theme, toggleTheme, toasts, dismissToast } = useAdmin();
+
+  const adminName = adminIdentity?.fullName || 'Operator SIRKULA';
+  const adminEmail = adminIdentity?.email || 'operator@sirkula.id';
+  const adminInitials = adminName
+    .split(' ')
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || 'SR';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -215,10 +225,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
 
         <div className="sidebar-footer">
           <div className="admin-profile">
-            <div className="admin-avatar">SR</div>
+            <div className="admin-avatar">{adminInitials}</div>
             <div className="admin-meta">
-              <div className="admin-name">Operator Kampus UNS</div>
-              <div className="admin-role">admin@sirkula.id</div>
+              <div className="admin-name">{adminName}</div>
+              <div className="admin-role">{adminEmail}</div>
             </div>
           </div>
           <button

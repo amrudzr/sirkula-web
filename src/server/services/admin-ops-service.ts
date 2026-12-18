@@ -250,6 +250,19 @@ export async function updateAdminReward(
   return mapRewardDto(data as DbRewardRow);
 }
 
+export async function listAdminRedemptions(
+  adminSupabase: SupabaseClient
+): Promise<RedemptionItemDto[]> {
+  const { data, error } = await adminSupabase
+    .from('reward_redemptions')
+    .select('id, user_id, reward_id, voucher_code, points_spent, status, created_at, rewards(title), profiles(full_name)')
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+  return (data ?? []).map((row) => mapRedemptionDto(row as DbRedemptionRow));
+}
+
 export async function updateRedemptionStatusAdmin(
   adminSupabase: SupabaseClient,
   redemptionId: string,

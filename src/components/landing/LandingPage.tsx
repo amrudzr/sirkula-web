@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type L from 'leaflet';
 import {
   QrCode,
@@ -33,6 +34,8 @@ import {
 } from 'lucide-react';
 import { fetchPublicMachines } from '@/lib/sirkula/api';
 import { formatNumber, formatWeightKg } from '@/lib/sirkula/formatting';
+import { StartDepositModal } from '@/components/landing/StartDepositModal';
+import { usePwaInstall } from '@/components/pwa/PwaProvider';
 
 interface LiveRvmNode {
   id: string;
@@ -65,9 +68,20 @@ const ADMIN_APP_URL = '/admin/dashboard';
 const MAP_CENTER: [number, number] = [-7.5589, 110.8562];
 
 export const LandingPage: React.FC = () => {
+  const router = useRouter();
+  const { isStandalone } = usePwaInstall();
+  const [depositModalOpen, setDepositModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'app' | 'machine' | 'impact'>('app');
   const [liveMachines, setLiveMachines] = useState<LiveRvmNode[]>([]);
   const [selectedMachine, setSelectedMachine] = useState<LiveRvmNode | null>(null);
+
+  const handleOpenStartDeposit = () => {
+    if (isStandalone) {
+      router.push(USER_APP_URL);
+      return;
+    }
+    setDepositModalOpen(true);
+  };
 
   useEffect(() => {
     void fetchPublicMachines()
@@ -284,14 +298,15 @@ export const LandingPage: React.FC = () => {
 
           {/* User App Action CTA */}
           <div className="flex items-center gap-2">
-            <Link
-              href={USER_APP_URL}
-              className="bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
+            <button
+              type="button"
+              onClick={handleOpenStartDeposit}
+              className="bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
             >
               <Smartphone className="w-3.5 h-3.5" />
               <span>Mulai Setor Kemasan</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           </div>
         </div>
       </header>
@@ -316,12 +331,13 @@ export const LandingPage: React.FC = () => {
 
           {/* Clean User CTAs */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
-            <Link
-              href={USER_APP_URL}
-              className="w-full sm:w-auto bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-7 py-3.5 rounded-2xl text-xs font-extrabold shadow-lg shadow-[#0472A2]/25 transition flex items-center justify-center gap-2"
+            <button
+              type="button"
+              onClick={handleOpenStartDeposit}
+              className="w-full sm:w-auto bg-gradient-to-r from-[#2E959F] via-[#0472A2] to-[#004DA1] hover:brightness-110 text-white px-7 py-3.5 rounded-2xl text-xs font-extrabold shadow-lg shadow-[#0472A2]/25 transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <Smartphone className="w-4 h-4" /> Buka Aplikasi Web Pengguna
-            </Link>
+            </button>
             <a
               href="#lokasi"
               className="w-full sm:w-auto bg-white border border-slate-200 hover:bg-[#F4F9FB] text-[#082F49] px-6 py-3.5 rounded-2xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
@@ -1332,6 +1348,12 @@ export const LandingPage: React.FC = () => {
         <span>Demo Admin</span>
         <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#0472A2] transition" />
       </Link>
+
+      <StartDepositModal
+        open={depositModalOpen}
+        onClose={() => setDepositModalOpen(false)}
+        userAppUrl={USER_APP_URL}
+      />
     </div>
   );
 };

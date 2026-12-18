@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0472A2" />
+    <title>Sirkula — Koneksi Terputus</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(180deg, #eaf8f2 0%, #f4f9fb 100%);
+        color: #082f49;
+      }
+      .card {
+        width: 100%;
+        max-width: 380px;
+        background: #ffffff;
+        border: 1px solid #dce6ec;
+        border-radius: 20px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(4, 114, 162, 0.1);
+      }
+      .logo {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        display: block;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      p {
+        margin: 0 0 20px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #5a7184;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        background: linear-gradient(90deg, #2e959f 0%, #0472a2 55%, #004da1 100%);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="/icons/icon-192x192.png" alt="Sirkula" />
+      <h1>Anda Sedang Offline</h1>
+      <p>
+        Koneksi internet diperlukan untuk memindai QR mesin Smart RVM dan menyinkronkan poin Sirkula Anda secara real-time.
+      </p>
+      <button type="button" onclick="window.location.reload()">Coba Muat Ulang</button>
+    </main>
+  </body>
+</html>

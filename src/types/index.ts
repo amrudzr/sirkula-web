@@ -194,6 +194,8 @@ export interface RedemptionItemDto {
   id: string;
   rewardId: string;
   rewardTitle?: string;
+  userId?: string;
+  userName?: string;
   voucherCode: string;
   pointsSpent: number;
   status: RedemptionStatus;

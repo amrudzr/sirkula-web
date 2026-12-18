@@ -370,6 +370,45 @@ export const patchAdminPointRuleToggle = (id: string, isActive: boolean) =>
     body: JSON.stringify({ isActive }),
   });
 export const fetchAdminRewards = () => apiFetch<RewardDto[]>('/api/v1/admin/rewards');
+export const createAdminRewardApi = (body: {
+  title: string;
+  description: string;
+  category: RewardDto['category'];
+  pointsCost: number;
+  imageUrl?: string | null;
+  stock: number;
+  isActive: boolean;
+}) =>
+  apiFetch<RewardDto>('/api/v1/admin/rewards', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+export const patchAdminRewardApi = (
+  id: string,
+  body: {
+    title?: string;
+    description?: string;
+    category?: RewardDto['category'];
+    pointsCost?: number;
+    imageUrl?: string | null;
+    stock?: number;
+    isActive?: boolean;
+  }
+) =>
+  apiFetch<RewardDto>(`/api/v1/admin/rewards/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+export const fetchAdminRedemptions = () =>
+  apiFetch<RedemptionItemDto[]>('/api/v1/admin/redemptions');
+export const patchAdminRedemptionStatusApi = (
+  id: string,
+  status: 'COMPLETED' | 'CANCELLED'
+) =>
+  apiFetch<RedemptionItemDto>(`/api/v1/admin/redemptions/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
 export const fetchAdminBatches = () => apiFetch<AdminBatchesDto>('/api/v1/admin/batches');
 export const createAdminBatchApi = (body: {
   machineId: string;

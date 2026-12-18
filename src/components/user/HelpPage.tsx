@@ -10,7 +10,7 @@ export const HelpPage: React.FC = () => {
   const faqs = [
     {
       q: 'Material apa saja yang diterima oleh mesin RVM Sirkula?',
-      a: 'Saat ini Smart RVM Sirkula menerima botol plastik minuman PET (bening maupun berwarna) dan kaleng minuman aluminium dalam kondisi kosong.',
+      a: 'Saat ini Smart RVM Sirkula menerima botol plastik minuman PET, kaleng minuman aluminium, dan plastik cup minuman dalam kondisi kosong.',
     },
     {
       q: 'Mengapa botol saya ditolak (reject)?',
