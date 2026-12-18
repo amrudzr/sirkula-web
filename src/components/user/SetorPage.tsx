@@ -107,6 +107,7 @@ export const SetorPage: React.FC = () => {
             <ul className="text-muted-foreground text-[11px] space-y-1 list-disc list-inside">
               <li>Botol plastik PET</li>
               <li>Kaleng aluminium</li>
+              <li>Plastik cup minuman</li>
               <li>Kondisi kosong</li>
             </ul>
           </div>

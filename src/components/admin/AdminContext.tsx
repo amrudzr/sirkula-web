@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import type { AdminAnalyticsDto, AdminDashboardDto } from '@/types';
+import type { AdminAnalyticsDto, AdminDashboardDto, RedemptionItemDto, RewardCategory } from '@/types';
 import {
   RvmMachine,
   Transaction,
@@ -15,14 +15,17 @@ import {
 import type { AdminKpi } from '@/lib/sirkula/adminStore';
 import {
   createAdminBatchApi,
+  createAdminRewardApi,
   fetchAdminAnalytics,
   fetchAdminAnomalies,
   fetchAdminBatches,
   fetchAdminDashboard,
   fetchAdminMachines,
   fetchAdminPointRules,
+  fetchAdminRedemptions,
   fetchAdminRewards,
   fetchAdminTransactions,
+  fetchUserProfile,
   mapAnomalyDtoToUi,
   mapBatchDtoToUi,
   mapMachineDtoToUi,
@@ -33,6 +36,8 @@ import {
   patchAdminBatchApi,
   patchAdminMachine,
   patchAdminPointRuleToggle,
+  patchAdminRedemptionStatusApi,
+  patchAdminRewardApi,
   putAdminPointRules,
 } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -44,6 +49,11 @@ interface ToastMessage {
   type: 'success' | 'warning' | 'info' | 'error';
 }
 
+interface AdminIdentity {
+  fullName: string;
+  email: string;
+}
+
 interface AdminContextType {
   machines: RvmMachine[];
   priorityMachines: RvmMachine[];
@@ -51,6 +61,8 @@ interface AdminContextType {
   anomalies: AnomalyEvent[];
   rewardRules: RewardRule[];
   rewardItems: RewardItem[];
+  adminRedemptions: RedemptionItemDto[];
+  adminIdentity: AdminIdentity | null;
   batches: MaterialBatch[];
   dashboardData: AdminDashboardDto | null;
   analyticsData: AdminAnalyticsDto | null;
@@ -66,6 +78,26 @@ interface AdminContextType {
   saveAllRewardRules: (
     items: Array<{ id: string; pointsPerUnit: number; estMarketPricePerKg: number }>
   ) => Promise<void>;
+  createReward: (input: {
+    title: string;
+    description: string;
+    category: RewardCategory;
+    pointsCost: number;
+    stock: number;
+    isActive: boolean;
+  }) => Promise<void>;
+  updateReward: (
+    id: string,
+    patch: {
+      title?: string;
+      description?: string;
+      category?: RewardCategory;
+      pointsCost?: number;
+      stock?: number;
+      isActive?: boolean;
+    }
+  ) => Promise<void>;
+  updateRedemptionStatus: (id: string, status: 'COMPLETED' | 'CANCELLED') => Promise<void>;
   createBatch: (input: {
     machineId: string;
     materialType: 'PET' | 'ALUMINUM' | 'CUP';
@@ -92,6 +124,7 @@ interface AdminContextType {
 const AdminContext = createContext<AdminContextType | undefined>(undefined);
 
 async function loadAdminBundleData() {
+  const supabase = createBrowserSupabaseClient();
   const [
     dash,
     analytics,
@@ -100,7 +133,10 @@ async function loadAdminBundleData() {
     anomalyDtos,
     ruleDtos,
     rewardDtos,
+    redemptionDtos,
     batchBundle,
+    profileDto,
+    authRes,
   ] = await Promise.all([
     fetchAdminDashboard(),
     fetchAdminAnalytics(),
@@ -109,7 +145,10 @@ async function loadAdminBundleData() {
     fetchAdminAnomalies(),
     fetchAdminPointRules(),
     fetchAdminRewards(),
+    fetchAdminRedemptions(),
     fetchAdminBatches(),
+    fetchUserProfile().catch(() => null),
+    supabase.auth.getUser().catch(() => ({ data: { user: null } })),
   ]);
 
   const machineNameMap = new Map(machineDtos.map((m) => [m.id, m.name]));
@@ -123,6 +162,13 @@ async function loadAdminBundleData() {
     anomalies: anomalyDtos.map((a) => mapAnomalyDtoToUi(a, machineNameMap)),
     rewardRules: ruleDtos.map(mapPointRuleDtoToUi),
     rewardItems: rewardDtos.map(mapRewardDtoToUi),
+    adminRedemptions: redemptionDtos,
+    adminIdentity: profileDto
+      ? {
+          fullName: profileDto.fullName,
+          email: authRes.data.user?.email ?? 'operator@sirkula.id',
+        }
+      : null,
     batches: batchBundle.batches.map((b) => mapBatchDtoToUi(b, machineNameMap)),
   };
 }
@@ -137,6 +183,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
   const [rewardRules, setRewardRules] = useState<RewardRule[]>([]);
   const [rewardItems, setRewardItems] = useState<RewardItem[]>([]);
+  const [adminRedemptions, setAdminRedemptions] = useState<RedemptionItemDto[]>([]);
+  const [adminIdentity, setAdminIdentity] = useState<AdminIdentity | null>(null);
   const [batches, setBatches] = useState<MaterialBatch[]>([]);
   const [dashboardData, setDashboardData] = useState<AdminDashboardDto | null>(null);
   const [analyticsData, setAnalyticsData] = useState<AdminAnalyticsDto | null>(null);
@@ -193,6 +241,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setAnomalies(bundle.anomalies);
     setRewardRules(bundle.rewardRules);
     setRewardItems(bundle.rewardItems);
+    setAdminRedemptions(bundle.adminRedemptions);
+    setAdminIdentity(bundle.adminIdentity);
     setBatches(bundle.batches);
   }, []);
 
@@ -228,6 +278,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setAnomalies(bundle.anomalies);
         setRewardRules(bundle.rewardRules);
         setRewardItems(bundle.rewardItems);
+        setAdminRedemptions(bundle.adminRedemptions);
+        setAdminIdentity(bundle.adminIdentity);
         setBatches(bundle.batches);
       })
       .catch((err) => {
@@ -258,6 +310,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         void refreshAll();
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'transactions' }, () => {
+        void refreshAll();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reward_redemptions' }, () => {
         void refreshAll();
       })
       .subscribe();
@@ -336,6 +391,72 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     } catch (err) {
       showToast(
         'Gagal Menyimpan Konfigurasi',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
+
+  const createReward = async (input: {
+    title: string;
+    description: string;
+    category: RewardCategory;
+    pointsCost: number;
+    stock: number;
+    isActive: boolean;
+  }) => {
+    try {
+      const created = await createAdminRewardApi(input);
+      setRewardItems((prev) => [mapRewardDtoToUi(created), ...prev]);
+      showToast('Reward Ditambahkan', `${created.title} kini tersedia di katalog.`, 'success');
+    } catch (err) {
+      showToast(
+        'Gagal Menambah Reward',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
+
+  const updateReward = async (
+    id: string,
+    patch: {
+      title?: string;
+      description?: string;
+      category?: RewardCategory;
+      pointsCost?: number;
+      stock?: number;
+      isActive?: boolean;
+    }
+  ) => {
+    try {
+      const updated = await patchAdminRewardApi(id, patch);
+      setRewardItems((prev) => prev.map((r) => (r.id === id ? mapRewardDtoToUi(updated) : r)));
+      showToast('Reward Diperbarui', `${updated.title} berhasil diperbarui.`, 'success');
+    } catch (err) {
+      showToast(
+        'Gagal Memperbarui Reward',
+        err instanceof Error ? err.message : 'Terjadi kesalahan server.',
+        'error'
+      );
+    }
+  };
+
+  const updateRedemptionStatus = async (id: string, status: 'COMPLETED' | 'CANCELLED') => {
+    try {
+      const updated = await patchAdminRedemptionStatusApi(id, status);
+      setAdminRedemptions((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status: updated.status } : r))
+      );
+      showToast(
+        status === 'COMPLETED' ? 'Voucher Diselesaikan' : 'Voucher Dibatalkan & Poin Dikembalikan',
+        `Kode ${updated.voucherCode} kini berstatus ${updated.status}.`,
+        status === 'COMPLETED' ? 'success' : 'info'
+      );
+      await refreshAll();
+    } catch (err) {
+      showToast(
+        'Gagal Memperbarui Voucher',
         err instanceof Error ? err.message : 'Terjadi kesalahan server.',
         'error'
       );
@@ -432,6 +553,8 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         anomalies,
         rewardRules,
         rewardItems,
+        adminRedemptions,
+        adminIdentity,
         batches,
         dashboardData,
         analyticsData,
@@ -445,6 +568,9 @@ export const AdminProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         toggleRewardRule,
         updateRewardRulePrice,
         saveAllRewardRules,
+        createReward,
+        updateReward,
+        updateRedemptionStatus,
         createBatch,
         updateBatch,
         updateMachine,

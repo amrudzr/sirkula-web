@@ -5,6 +5,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Manajemen katalog reward CRUD (`POST /api/v1/admin/rewards`, `PATCH /api/v1/admin/rewards/[id]`) serta antrean verifikasi/refund klaim voucher (`GET /api/v1/admin/redemptions`, `PATCH /api/v1/admin/redemptions/[id]`) pada `RewardsPage.tsx`.
+- Identitas admin dinamis di `AdminLayout.tsx` dan kelengkapan informasi kategori Plastik Cup pada `SetorPage.tsx` & `HelpPage.tsx`.
+
+### Added
 - Dokumentasi blueprint perakitan perangkat keras AIoT SIRKULA V1 (`aiot-sirkula/README.md` dan `aiot-sirkula/docs/BLUEPRINT-PERAKITAN-AIOT.{md,docx}`).
 - Integrasi penuh Frontend (Landing Map, User App `/app/*`, dan Admin Dashboard `/admin/*`) ke endpoint `/api/v1/*` dan Supabase Realtime melalui `src/lib/sirkula/api.ts`, menggantikan `mockData.ts`.
 

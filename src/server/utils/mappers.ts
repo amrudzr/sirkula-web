@@ -301,23 +301,30 @@ export function mapRewardDto(row: DbRewardRow): RewardDto {
 
 export interface DbRedemptionRow {
   id: string;
+  user_id?: string;
   reward_id: string;
   voucher_code: string;
   points_spent: number;
   status: RedemptionStatus;
   created_at: string;
   rewards?: { title?: string } | Array<{ title?: string }> | null;
+  profiles?: { full_name?: string } | Array<{ full_name?: string }> | null;
 }
 
 export function mapRedemptionDto(row: DbRedemptionRow): RedemptionItemDto {
   const joinedTitle = Array.isArray(row.rewards)
     ? row.rewards[0]?.title
     : row.rewards?.title;
+  const joinedUserName = Array.isArray(row.profiles)
+    ? row.profiles[0]?.full_name
+    : row.profiles?.full_name;
 
   return {
     id: row.id,
     rewardId: row.reward_id,
     ...(joinedTitle ? { rewardTitle: joinedTitle } : {}),
+    ...(row.user_id ? { userId: row.user_id } : {}),
+    ...(joinedUserName ? { userName: joinedUserName } : {}),
     voucherCode: row.voucher_code,
     pointsSpent: Number(row.points_spent),
     status: row.status,
