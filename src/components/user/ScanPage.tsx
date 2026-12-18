@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import toast from 'react-hot-toast';
 import type { MachineDto } from '@/types';
 import { claimSessionApi, fetchPublicMachines } from '@/lib/sirkula/api';
 import { ArrowLeft, Flashlight, Camera, AlertCircle, Loader2, QrCode } from 'lucide-react';
@@ -146,7 +147,9 @@ export const ScanPage: React.FC = () => {
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!tokenInput.trim()) {
-      setErrorMsg('Masukkan token QR dinamis atau kode OTP dari layar mesin.');
+      const msg = 'Masukkan token QR dinamis atau kode OTP dari layar mesin.';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
     void claimToken(tokenInput);

@@ -2,6 +2,8 @@
 
 import React, { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { apiFetch } from '@/lib/sirkula/api';
 import {
   Scan,
   ShieldCheck,
@@ -20,7 +22,7 @@ const subscribeNoop = () => () => {};
 
 export const LoginPage: React.FC = () => {
   const router = useRouter();
-  const { theme, toggleTheme, showToast } = useAdmin();
+  const { theme, toggleTheme } = useAdmin();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,13 +44,17 @@ export const LoginPage: React.FC = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage(null);
     setIsSubmitting(true);
+    const toastId = toast.loading('Memverifikasi akun operator...');
+    let isNavigating = false;
 
     try {
       if (!isSupabaseBrowserConfigured()) {
-        showToast('Masuk Berhasil', 'Mode pratinjau lokal (Supabase belum terkonfigurasi).', 'success');
-        router.push('/admin/dashboard');
+        isNavigating = true;
+        toast.success('Masuk berhasil (mode pratinjau lokal).', { id: toastId });
+        router.replace('/admin/dashboard');
         return;
       }
 
@@ -60,36 +66,36 @@ export const LoginPage: React.FC = () => {
 
       if (authError) {
         setErrorMessage('Email atau kata sandi operator salah.');
-        showToast('Gagal Masuk', 'Email atau kata sandi operator tidak valid.', 'error');
+        toast.error('Email atau kata sandi operator tidak valid.', { id: toastId });
         return;
       }
 
-      const meRes = await fetch('/api/v1/users/me', { cache: 'no-store' });
-      const meData = (await meRes.json().catch(() => null)) as {
-        role?: string;
-        fullName?: string;
-      } | null;
+      const meData = await apiFetch<{ role?: string; fullName?: string }>('/api/v1/users/me', {
+        toast: false,
+      }).catch(() => null);
 
-      if (!meRes.ok || meData?.role !== 'ADMIN') {
+      if (!meData || meData.role !== 'ADMIN') {
         await supabase.auth.signOut();
         setErrorMessage('Akun ini tidak memiliki role ADMIN.');
-        showToast('Akses Ditolak', 'Hanya akun operator ADMIN yang diizinkan.', 'error');
+        toast.error('Akses ditolak: hanya akun operator ADMIN yang diizinkan.', { id: toastId });
         return;
       }
 
-      showToast(
-        'Masuk Berhasil',
+      isNavigating = true;
+      toast.success(
         `Selamat datang${meData.fullName ? `, ${meData.fullName}` : ' di Panel Sirkula Intelligence'}.`,
-        'success'
+        { id: toastId }
       );
+      router.replace('/admin/dashboard');
       router.refresh();
-      router.push('/admin/dashboard');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal masuk ke dashboard admin.';
       setErrorMessage(msg);
-      showToast('Terjadi Kesalahan', msg, 'error');
+      toast.error(msg, { id: toastId });
     } finally {
-      setIsSubmitting(false);
+      if (!isNavigating) {
+        setIsSubmitting(false);
+      }
     }
   };
 

@@ -5,7 +5,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [S
 ## [Unreleased]
 
 ### Added
+- Notifikasi toast terpusat menggunakan `react-hot-toast` (desain & animasi ikon bawaan) via `<Toaster />` di `PwaProvider.tsx` serta integrasi otomatis loading/sukses/error pada helper `apiFetch` (`src/lib/sirkula/api.ts`), halaman Auth (`/login`, `/register`, `/admin/login`), aksi User App, dan `AdminContext.tsx`.
 - Dukungan PWA mobile sisi pengguna (`src/app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/icons/*`, `PwaProvider`) serta modal pilihan 2 akses (`Langsung Gunakan di Web` vs `Install Aplikasi Mobile PWA`) pada CTA **Mulai Setor Kemasan** & **Buka Aplikasi Web Pengguna** (`StartDepositModal.tsx`, `LandingPage.tsx`) dan opsi pasang di `ProfilePage.tsx`.
+
+### Fixed
+- Mempertahankan status loading tombol submit saat proses redirect berlangsung pada `LoginPage.tsx` (user & admin), `RegisterPage.tsx`, `ProfilePage.tsx`, dan `AdminLayout.tsx` agar UI tidak kembali ke kondisi normal sebelum halaman tujuan termuat.
 - Manajemen katalog reward CRUD (`POST /api/v1/admin/rewards`, `PATCH /api/v1/admin/rewards/[id]`) serta antrean verifikasi/refund klaim voucher (`GET /api/v1/admin/redemptions`, `PATCH /api/v1/admin/redemptions/[id]`) pada `RewardsPage.tsx`.
 - Identitas admin dinamis di `AdminLayout.tsx` dan kelengkapan informasi kategori Plastik Cup pada `SetorPage.tsx` & `HelpPage.tsx`.
 

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { AlertCircle, ArrowLeft, ArrowRight, Loader2, UserPlus } from 'lucide-react';
 import { apiFetch } from '@/lib/sirkula/api';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
@@ -18,17 +19,25 @@ export const RegisterPage: React.FC = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage(null);
 
     if (password.length < 8) {
-      setErrorMessage('Kata sandi minimal 8 karakter.');
+      const msg = 'Kata sandi minimal 8 karakter.';
+      setErrorMessage(msg);
+      toast.error(msg);
       return;
     }
 
     setIsSubmitting(true);
+    const toastId = toast.loading('Mendaftarkan akun baru...');
+    let isNavigating = false;
+
     try {
       if (!isSupabaseBrowserConfigured()) {
-        router.push('/app');
+        isNavigating = true;
+        toast.success('Pendaftaran berhasil (mode pratinjau lokal).', { id: toastId });
+        router.replace('/app');
         return;
       }
 
@@ -41,7 +50,10 @@ export const RegisterPage: React.FC = () => {
           phone: phone.trim(),
           password,
         }),
+        toast: false,
       });
+
+      toast.loading('Akun dibuat, masuk ke aplikasi...', { id: toastId });
 
       const supabase = createBrowserSupabaseClient();
       const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -50,18 +62,25 @@ export const RegisterPage: React.FC = () => {
       });
 
       if (signInError) {
-        router.push('/login');
+        isNavigating = true;
+        toast.success('Akun berhasil didaftarkan! Silakan masuk.', { id: toastId });
+        router.replace('/login');
         return;
       }
 
+      isNavigating = true;
+      toast.success('Pendaftaran berhasil! Membuka aplikasi...', { id: toastId });
+      router.replace('/app');
       router.refresh();
-      router.push('/app');
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Terjadi kesalahan saat mendaftar. Coba lagi.'
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Terjadi kesalahan saat mendaftar. Coba lagi.';
+      setErrorMessage(msg);
+      toast.error(msg, { id: toastId });
     } finally {
-      setIsSubmitting(false);
+      if (!isNavigating) {
+        setIsSubmitting(false);
+      }
     }
   };
 

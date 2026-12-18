@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import { createBrowserSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
 import {
   LayoutDashboard,
@@ -16,10 +17,6 @@ import {
   Sun,
   Moon,
   PanelLeft,
-  X,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
 
@@ -158,7 +155,7 @@ function TopbarBreadcrumb() {
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const router = useRouter();
-  const { machines, anomalies, adminIdentity, theme, toggleTheme, toasts, dismissToast } = useAdmin();
+  const { machines, anomalies, adminIdentity, theme, toggleTheme } = useAdmin();
 
   const adminName = adminIdentity?.fullName || 'Operator SIRKULA';
   const adminEmail = adminIdentity?.email || 'operator@sirkula.id';
@@ -174,15 +171,27 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   const handleLogout = async () => {
+    if (isSigningOut) return;
     setIsSigningOut(true);
+    const toastId = toast.loading('Keluar dari sesi Admin...');
     try {
       if (isSupabaseBrowserConfigured()) {
         const supabase = createBrowserSupabaseClient();
-        await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          toast.error(error.message, { id: toastId });
+          setIsSigningOut(false);
+          return;
+        }
       }
-    } finally {
+      toast.success('Berhasil keluar dari sesi Admin.', { id: toastId });
+      router.replace('/admin/login');
       router.refresh();
-      router.push('/admin/login');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal keluar dari sesi Admin.', {
+        id: toastId,
+      });
+      setIsSigningOut(false);
     }
   };
 
@@ -291,34 +300,6 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         {/* Page Container */}
         <main className="page-container">{children}</main>
       </div>
-
-      {/* Toast Notification Container */}
-      {toasts.length > 0 && (
-        <div className="toast-container" id="toast-container">
-          {toasts.map((toast) => (
-            <div
-              key={toast.id}
-              className="toast"
-              onClick={() => dismissToast(toast.id)}
-              style={{ cursor: 'pointer' }}
-            >
-              {toast.type === 'error' ? (
-                <X size={18} style={{ color: 'hsl(var(--destructive))' }} />
-              ) : toast.type === 'warning' ? (
-                <AlertTriangle size={18} style={{ color: 'hsl(var(--warning))' }} />
-              ) : toast.type === 'info' ? (
-                <Info size={18} style={{ color: 'hsl(var(--info))' }} />
-              ) : (
-                <CheckCircle2 size={18} style={{ color: 'hsl(var(--primary))' }} />
-              )}
-              <div>
-                <div className="toast-title">{toast.title}</div>
-                {toast.description && <div className="toast-desc">{toast.description}</div>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
